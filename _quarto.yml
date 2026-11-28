@@ -24,6 +24,8 @@ website:
     right:
       - icon: envelope
         href: mailto:abiebadhurahman@gmail.com
+      - icon: instagram
+        href: https://www.instagram.com/abiebadhurahman/
       - icon: rss
         href: moojaboo/index.xml
   page-footer:

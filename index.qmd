@@ -21,6 +21,9 @@ about:
     - icon: journal-text
       text: ResearchGate
       href: https://www.researchgate.net/profile/Abie-Badhurahman-3
+    - icon: instagram
+      text: Instagram
+      href: https://www.instagram.com/abiebadhurahman/
 listing:
   id: featured
   contents: research/projects
