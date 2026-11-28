@@ -13,4 +13,4 @@ This is a template post. To make a new one:
 3. Put the Instagram image in the folder as `cover.jpg` and uncomment the `image` line.
 4. Write the longer explanation here, and link back to the Instagram post at the end.
 
-[Follow on Instagram](https://www.instagram.com/abiebadhurahman/)
+[Follow on Instagram](https://www.instagram.com/abie_badhurahman/)

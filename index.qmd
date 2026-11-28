@@ -23,7 +23,7 @@ about:
       href: https://www.researchgate.net/profile/Abie-Badhurahman-3
     - icon: instagram
       text: Instagram
-      href: https://www.instagram.com/abiebadhurahman/
+      href: https://www.instagram.com/abie_badhurahman/
 listing:
   id: featured
   contents: research/projects
