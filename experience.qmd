@@ -4,6 +4,11 @@ subtitle: "An outline of my work since 2012. Full CV with project list available
 toc: true
 ---
 
+::: {.callout-note appearance="simple"}
+The full CV with the project and client list is available on request: [abiebadhurahman@gmail.com](mailto:abiebadhurahman@gmail.com?subject=CV%20request).
+:::
+
+
 ## Positions
 
 | Period | Organisation | Role |
@@ -75,7 +80,3 @@ With the CoRE MEMC team: Indonesian National Standards (SNI) on acid mine draina
 ### Languages
 
 Indonesian (native), English (IELTS 7.5), German (A2–B1), Korean (A1–A2).
-
-::: {.callout-note appearance="simple"}
-The full CV with the project and client list is available on request: [abiebadhurahman@gmail.com](mailto:abiebadhurahman@gmail.com?subject=CV%20request).
-:::
