@@ -1,0 +1,7 @@
+# Settings applied to every post in moojaboo/
+toc: false
+title-block-banner: true
+# Uncomment after setting up Giscus (https://giscus.app) to enable comments:
+# comments:
+#   giscus:
+#     repo: abie-badhurahman/abie-badhurahman.github.io

@@ -1,0 +1,92 @@
+---
+title: "Publications"
+toc: true
+---
+
+My name is in **bold**. Papers marked *(in Indonesian)* are published in Indonesian.
+
+## Journal articles
+
+- Hede, A. N. H., Kusuma, G. J., Maghfira, S., **Badhurahman, A.**, & Sakti, A. D. (2025). Characterizing acid mine drainage in coal mine sumps using reflectance spectroscopy and PlanetScope SuperDove imagery. *Earth Science Informatics*, 18(3). [doi:10.1007/s12145-025-01826-9](https://doi.org/10.1007/s12145-025-01826-9)
+
+- Wulandari, D., Gautama, R. S., Kusuma, G. J., & **Badhurahman, A.** (2024). Simulasi pengisian lubang bekas tambang Pit D2 Site Binungan 01 Kalimantan Timur (Simulation of void filling in the Binungan 01 Pit D2 site, East Kalimantan). *Jurnal Pertambangan*, 7(4), 191–197. [doi:10.36706/jp.v7i4.1536](https://doi.org/10.36706/jp.v7i4.1536) *(in Indonesian)*
+
+- Syaputra, R., Kusuma, G. J., & **Badhurahman, A.** (2023). Prediction of potential acid mine drainage formation in high sulfidation epithermal deposit using geochemical and mineralogy approaches. *Eksplorium*, 44(1), 33–40. [doi:10.55981/eksplorium.2023.6652](https://doi.org/10.55981/eksplorium.2023.6652)
+
+- Harnanda, S., Kusuma, G. J., **Badhurahman, A.**, & Syaputra, R. (2023). The effect of fly ash ratio addition as layering material using free draining column leach test method on laboratory scale. *Eksplorium*, 44(1), 41–48. [doi:10.55981/eksplorium.2023.44.1.6707](https://doi.org/10.55981/eksplorium.2023.44.1.6707)
+
+- Dyestiana, D. C., **Badhurahman, A.**, & Kusuma, G. J. (2023). Analisis penyisihan kekeruhan dan faktor geokimia dari pencampuran air tambang kekeruhan tinggi dengan air asam tambang (Turbidity removal and geochemical factors from mixing high-turbidity mine water with acid mine drainage). *Jurnal Pertambangan*, 7(1), 5–12. [doi:10.36706/jp.v7i1.1528](https://doi.org/10.36706/jp.v7i1.1528) *(in Indonesian)*
+
+- Akbar, M. A., Kusuma, G., Benggolo, R., & **Badhurahman, A.** (2023). Analisis neraca air pascatambang pada tailing storage facility. *Jurnal Teknologi Mineral dan Batubara*, 19(1), 25–45. [doi:10.30556/jtmb.Vol19.No1.2023.1330](https://doi.org/10.30556/jtmb.Vol19.No1.2023.1330) *(in Indonesian)*
+
+
+- Lestari, L., Kusuma, G., **Badhurahman, A.**, Dwiki, S., & Gautama, R. (2023). Mine void identification using object-based image analysis (OBIA) of satellite imagery Sentinel-2 data. *Journal of Degraded and Mining Lands Management*, 10(2), 4129–4142. [doi:10.15243/jdmlm.2023.102.4129](https://doi.org/10.15243/jdmlm.2023.102.4129)
+
+
+- Hilwani, F., **Badhurahman, A.**, Kusuma, G. J., & Gautama, R. S. (2022). Kinerja penetralan air asam tambang pada open limestone channel dengan penambahan zeolit (Neutralization performance of acid mine drainage in open limestone channel with addition of zeolite). *Jurnal Pertambangan*, 6(3), 142–150. [doi:10.36706/jp.v6i3.1513](https://doi.org/10.36706/jp.v6i3.1513) *(in Indonesian)*
+
+- Jarwinda & **Badhurahman, A.** (2021). Analisis curah hujan rencana dengan menggunakan distribusi Gumbel untuk wilayah Kabupaten Lampung Selatan. *Journal of Science, Technology, and Visual Culture*, 1(1), 51–54. [Link](https://journal.itera.ac.id/index.php/jstvc/article/view/582) *(in Indonesian)*
+
+## Conference papers
+
+### International Mine Water Association (IMWA)
+
+- Paramananda, I. K. D., Hasanah, S., Nisa, L., Kusuma, G. J., Gautama, R. S., **Badhurahman, A.**, Salmawati, Dwiki, S., & Rizki, I. N. (2025). Mine closure strategy for pit lakes formation in Indonesia: Initial framework for open pit coal mine. In Valente, T., Mühlbauer, R., Ordóñez, A., & Wolkersdorfer, Ch. (Eds.), *IMWA 2025 – Time to Come* (pp. 765–771). [PDF](https://www.imwa.info/docs/imwa_2025/IMWA2025_Paramananda_765.pdf)
+
+- Kusuma, G. J., Febriana, D., Dwiki, S., **Badhurahman, A.**, Salmawati, Paramananda, I. K. D., & Gautama, R. S. (2025). Settling characteristics and physic-geochemical stability of fly ash for acid mine drainage neutralization in pit lakes: A laboratory-scale study. In Valente, T., Mühlbauer, R., Ordóñez, A., & Wolkersdorfer, Ch. (Eds.), *IMWA 2025 – Time to Come* (pp. 513–519). [PDF](https://www.imwa.info/docs/imwa_2025/IMWA2025_Kusuma_513.pdf)
+
+- Kusuma, G. J., **Badhurahman, A.**, Dwiki, S., Salmawati, Gautama, R. S., & Paramananda, I. K. D. (2024). Various rainfall forecasting methods for estimation of pit lake flooding duration in Indonesia. In Kleinmann, B., Skousen, J., & Wolkersdorfer, Ch. (Eds.), *West Virginia Mine Drainage Task Force Symposium & 15th IMWA Congress* (pp. 347–352). Morgantown, WV, USA.
+
+- Kusuma, G. J., **Badhurahman, A.**, Dwiki, S., Salmawati, Gautama, R. S., & Wisnugraha, G. (2024). Evaluation of geochemical reaction rates from different wet-dry cycle intervals in laboratory kinetic test. In Kleinmann, B., Skousen, J., & Wolkersdorfer, Ch. (Eds.), *West Virginia Mine Drainage Task Force Symposium & 15th IMWA Congress* (pp. 341–346). Morgantown, WV, USA.
+
+- Paramananda, I. K. D., **Badhurahman, A.**, Kusuma, G. J., Dwiki, S., Salmawati, & Gautama, R. S. (2023). Modelling of coal pit lake quantity and quality for mine closure (case study ON2 area, Lati mine operation, Berau Coal). In Stanley, P., Wolkersdorfer, C., & Wolkersdorfer, K. (Eds.), *IMWA 2023 – The Future* (pp. 409–414). [PDF](https://www.imwa.info/docs/imwa_2023/IMWA2023_Paramananda_409.pdf)
+
+- Kusuma, G. J., **Badhurahman, A.**, Gautama, R. S., Dwiki, S., & Salmawati (2023). Acid mine drainage from epithermal gold deposits: Characterization and classifying for various rock types. In Stanley, P., Wolkersdorfer, C., & Wolkersdorfer, K. (Eds.), *IMWA 2023 – The Future* (pp. 294–298). [PDF](https://www.imwa.info/docs/imwa_2023/IMWA2023_Kusuma_294.pdf)
+
+- Gautama, R. S., Putri, R. A., Kusuma, G. J., **Badhurahman, A.**, & Dwiki, S. (2022). Study of mining void utilization model as a flood control in tropical region. *IMWA 2022 Conference* (pp. 99–104). Christchurch, New Zealand.
+
+- Kusuma, G. J., Gautama, R. S., Dwiki, S., **Badhurahman, A.**, & Abfertiawan, M. S. (2022). Performance of fly ash and bottom ash as coal combustion product to prevent acid mine drainage generation: Preliminary result on a pilot scale. *IMWA 2022 Conference* (pp. 201–207). Christchurch, New Zealand.
+
+- **Badhurahman, A.**, Gautama, R. S., & Kusuma, G. J. (2020). REE enrichment pattern in acid mine drainage and overburden from coal mine in Indonesia. In Pope, J., Wolkersdorfer, Ch., Sartz, L., Weber, A., & Wolkersdorfer, K. (Eds.), *Mine Water Solutions* (pp. 1–6). Christchurch, New Zealand.
+
+- Gautama, R. S., Perkins, W., Bird, G., Adjie, W., Moore, O., Kusuma, G. J., & **Badhurahman, A.** (2018). Acid mine drainage in a tropical environment: A case study from the Tanjung Enim coal mine site in South Sumatra, Indonesia. In Wolkersdorfer, Ch., Sartz, L., Weber, A., Burgess, J., & Tremblay, G. (Eds.), *11th ICARD | IMWA | MWD Conference – Mine Water: Risk to Opportunity* (Vol. II, pp. 611–616). Pretoria, South Africa.
+
+### International Symposium of Earth Science and Technology (Kyushu University)
+
+- Muharom, M. L. I., Simangunsong, R. C., Dwiki, S., Kusuma, G. J., **Badhurahman, A.**, & Sudrajat, J. (2025). Coal mine void mapping using spectral indices analysis, object based image analysis (OBIA) and geological lineament using Sentinel-2 data in East Kalimantan region, Indonesia. Fukuoka, Japan.
+
+- Silalahi, H. A. P., Kusuma, G. J., **Badhurahman, A.**, Gautama, R. S., Dwiki, S., & Salmawati (2022). Geochemical modelling of acid mine drainage generation and neutralization in laboratory-scaled kinetic test using mixing of fly ash and PAF material. Fukuoka, Japan.
+
+- Lestari, L., Kusuma, G. J., **Badhurahman, A.**, Dwiki, S., Gautama, R. S., & Salmawati (2022). Various spectral indices for identifying mine void using Sentinel-2 image. Fukuoka, Japan.
+
+- Paramananda, I. K. D., Gautama, R. S., Kusuma, G. J., Dwiki, S., Abfertiawan, M. S., **Badhurahman, A.**, Gunawan, F., & Butarbutar, L. C. (2022). Modelling of acid mine drainage treatment development for mine closure (case study ON2 area, Lati mine operation, Berau Coal). Fukuoka, Japan.
+
+- **Badhurahman, A.**, Gautama, R. S., & Kusuma, G. J. (2019). Rare earth elements (REE) in acid mine drainage in Indonesia: An elevated REE concentration and AMD physicochemistry (pp. 148–151). Fukuoka, Japan. ISBN 978-4-9902356-8-0.
+
+- Gautama, R. S., Kusuma, G. J., Widayat, A. H., Dwiki, S., **Badhurahman, A.**, & Shimada, H. (2018). Fundamental study on comparison of coal combustion product (CCP) characterization for acid mine drainage management. Fukuoka, Japan.
+
+- Kusuma, G. J., Gautama, R. S., Dwiki, S., & **Badhurahman, A.** (2018). Study of fly ash with high neutralization capacity in blending and layering method for acid mine drainage prevention. Fukuoka, Japan.
+
+### Other conferences
+
+- Kusuma, G. J., Tuheteru, E. J., **Badhurahman, A.**, Pranoto, K., Palinggi, Y., Wahyudi, H. S., Pratama, G. R., & Gautama, R. S. (2023). Geochemical characterization of pit wall rocks: A preliminary step on predicting the water quality of pit lake. *IOP Conference Series: Earth and Environmental Science*, 1175(1), 012016 (2nd ICMET 2022). [doi:10.1088/1755-1315/1175/1/012016](https://doi.org/10.1088/1755-1315/1175/1/012016)
+
+- Jarwinda, **Badhurahman, A.**, Kusuma, G. J., & Gautama, R. S. (2021). 1-dimensional numerical modelling of unsaturated water flow and oxygen diffusion in overburden material column using Hydrus 1-D. *IOP Conference Series: Earth and Environmental Science*, 882(1), 012064 (ISMCT 2021, TekMIRA, Bandung). [doi:10.1088/1755-1315/882/1/012064](https://doi.org/10.1088/1755-1315/882/1/012064)
+
+- Zanno, M., Kusuma, G. J., Gautama, R. S., **Badhurahman, A.**, Tuheteru, E. J., & Pranoto, K. (2020). Geochemical characterization of acid mine drainage using pit wall leaching in coal mine. *2nd International Conference on Geoscience and Earth Resources (ICGERE 2020)*, Institut Teknologi Bandung, Indonesia.
+
+- Qurniawan, R., Kusuma, G. J., Gautama, R. S., **Badhurahman, A.**, Sujatono, S., & Hes, Y. (2020). Coagulation of high-TSS mine drainage using acid mine drainage: Laboratory test result. *2nd International Conference on Geoscience and Earth Resources (ICGERE 2020)*, Institut Teknologi Bandung, Indonesia.
+
+- Meriestica, F. L., **Badhurahman, A.**, & Gautama, R. S. (2021). Study of rare earth elements potential in acid mine drainage from coal mine: A case study. *IOP Conference Series: Earth and Environmental Science*, 753(1), 012024. [doi:10.1088/1755-1315/753/1/012024](https://doi.org/10.1088/1755-1315/753/1/012024)
+
+- **Badhurahman, A.**, Gautama, R. S., & Kusuma, G. J. (2019). Occurrence of rare earth elements in acid mine drainage from coal mine. *Seminar Air Asam Tambang di Indonesia 2019*, Institut Teknologi Bandung, Indonesia. *(in Indonesian)*
+
+- Putra, R. E., Rustini, A., & **Badhurahman, A.** (2018). Water quality distribution in the Cikapundung downstream watershed. *Temu Ahli Tahunan Persatuan Ahli Airtanah Indonesia*, Jakarta, Indonesia. *(in Indonesian)*
+
+## Submitted
+
+- Dyesti, D. C., Kusuma, G. J., & **Badhurahman, A.** Analysis of zeta potential on sedimentation process from mixing high-TSS mine water and acid mine drainage. Submitted to *Indonesian Mining Journal*. *(in Indonesian)*
+
+## Service
+
+- International Scientific Committee, IMWA conferences (2024–2026): reviewer of 12 full papers.

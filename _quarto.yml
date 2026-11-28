@@ -1,0 +1,39 @@
+project:
+  type: website
+  output-dir: _site
+  resources:
+    - files/
+
+website:
+  title: "Abie Badhurahman"
+  description: "Mining environment research — acid mine drainage, hydrogeochemistry, pit lakes and mine closure."
+  site-url: https://abie-badhurahman.github.io   # change after creating the GitHub repo
+  repo-url: https://github.com/abie-badhurahman/abie-badhurahman.github.io
+  open-graph: true
+  search: true
+  navbar:
+    left:
+      - href: index.qmd
+        text: Home
+      - href: research/index.qmd
+        text: Research
+      - href: publications.qmd
+        text: Publications
+      - href: moojaboo/index.qmd
+        text: Mining with Moojaboo
+    right:
+      - icon: envelope
+        href: mailto:abiebadhurahman@gmail.com
+      - icon: rss
+        href: moojaboo/index.xml
+  page-footer:
+    left: "© 2026 Abie Badhurahman · CoRE MEMC, FTTM ITB"
+    right: "Built with [Quarto](https://quarto.org)"
+
+format:
+  html:
+    theme:
+      light: [cosmo, styles.scss]
+    toc: true
+    code-fold: true
+    smooth-scroll: true

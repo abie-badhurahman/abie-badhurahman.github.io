@@ -1,0 +1,12 @@
+---
+title: "Research"
+toc: false
+listing:
+  contents: projects
+  type: default
+  sort: "date desc"
+  categories: true
+  fields: [date, title, description, categories]
+---
+
+Research projects and notes. Each page can include interactive figures — maps, charts and small calculators that run in the browser.

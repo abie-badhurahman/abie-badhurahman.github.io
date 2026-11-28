@@ -1,0 +1,14 @@
+---
+title: "Mining with Moojaboo"
+subtitle: "Mining Information of the Week"
+toc: false
+listing:
+  contents: posts
+  type: grid
+  sort: "date desc"
+  categories: true
+  feed: true
+  fields: [image, date, title, description]
+---
+
+Short weekly explainers on mining and the environment, with Moojaboo. Each post expands on the weekly Instagram post.

@@ -1,0 +1,49 @@
+---
+title: "Mixing two mine waters: an interactive example"
+description: "Template page showing how an interactive calculator works on this site. Replace with a real project."
+date: 2026-11-28
+categories: [AMD, template]
+---
+
+::: {.callout-note}
+This is a **template page**. It shows how to put a live, in-browser calculator into a research page using Observable JS (no Python or server needed). Replace the text and the model with your own work.
+:::
+
+The example below uses **conservative (linear) mixing** of a non-reactive solute such as sulfate. If fraction *f* of the mix is water 1, then:
+
+$$C_{mix} = f \cdot C_1 + (1 - f) \cdot C_2$$
+
+This holds only for conservative species. pH, metals and anything that precipitates or reacts do **not** mix linearly — for those you need a geochemical model (e.g. PHREEQC).
+
+```{ojs}
+//| echo: false
+viewof c1 = Inputs.range([0, 5000], {value: 2500, step: 10, label: "Water 1 sulfate (mg/L)"})
+viewof c2 = Inputs.range([0, 5000], {value: 150, step: 10, label: "Water 2 sulfate (mg/L)"})
+viewof f  = Inputs.range([0, 1], {value: 0.3, step: 0.01, label: "Fraction of water 1"})
+```
+
+```{ojs}
+//| echo: false
+cmix = f * c1 + (1 - f) * c2
+md`**Mixed sulfate: ${cmix.toFixed(0)} mg/L**`
+```
+
+```{ojs}
+//| echo: false
+curve = d3.range(0, 1.001, 0.01).map(x => ({fraction: x, conc: x * c1 + (1 - x) * c2}))
+Plot.plot({
+  height: 300,
+  x: {label: "Fraction of water 1", domain: [0, 1]},
+  y: {label: "Sulfate (mg/L)", grid: true},
+  marks: [
+    Plot.line(curve, {x: "fraction", y: "conc", stroke: "#1f5f5b", strokeWidth: 2}),
+    Plot.dot([{fraction: f, conc: cmix}], {x: "fraction", y: "conc", r: 6, fill: "#c9a227"})
+  ]
+})
+```
+
+## Other interactive options you can use on a page
+
+- **Maps:** Leaflet via OJS, or export a map from Google Earth Engine / geemap as HTML and embed it with an `<iframe>`.
+- **Python charts:** Plotly or Altair in a ```` ```{python} ```` block (needs Python installed locally; see README).
+- **Downloads:** put data files in `files/` and link them.
