@@ -33,7 +33,7 @@ Open limestone channels (with zeolite), coagulation of high-turbidity mine water
 
 Whether a mining permit can legally be issued depends on how land-use and permit layers stack up: conservation areas, forest status, mining areas (WP), existing permits, environmental and cultural constraints, coastal and marine rules, and spatial plans (RTRW). I model this as a per-cell overlay in which any veto layer cancels a permit.
 
-Case study, Ujung Kulon National Park (in Indonesian): with real data for the 2026 Banten mining-area decree, no conservation area in Ujung Kulon can be issued a mining permit, on land or at sea, even though part of the park's waters still falls inside the 2026 mining area.
+Case study, Ujung Kulon National Park (in Indonesian): with real data for the 2026 Banten mining-area decree, no conservation area in Ujung Kulon can be issued a mining permit, on land or at sea.
 
 ![Permit-layer overlay for Ujung Kulon National Park, model v2 with WP 2026 data. Grey = data not yet available; the conclusion applies to conservation areas only.](media/ujung-kulon-permit-layers.jpg){fig-alt="Eight stacked map layers over Ujung Kulon: conservation area, forest and PIPPIB, WP 2026, existing permits, environment and cultural heritage, coast and sea, spatial plan, and the result showing conservation cells cancelled" width="100%" style="max-width:640px"}
 
