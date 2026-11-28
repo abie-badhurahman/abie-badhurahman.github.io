@@ -44,7 +44,7 @@ Whether a mining permit can be issued at a location depends on every land-use an
 7. **Spatial plan (RTRW):** the Banten plan sets TNUK as a protected zone.
 8. **Result:** a cell keeps a valid permit only if every layer allows it. In the figure's formula, F = A · f_W · f_K · f_H · f_E · f_V · f_Z · f_T, where F = 1 means a permit can be valid and any single 0 cancels it.
 
-**Result:** every WP 2026 cell inside TNUK is cancelled by the conservation veto, about 28 thousand ha at sea (≈58% of the park's waters) and about 150 ha on land (an edge effect of the grid). No conservation area in Ujung Kulon can be issued a mining permit. Cells outside TNUK that "pass" are not necessarily eligible: grey layers have no data yet, so the conclusion holds for conservation areas only.
+**Result:** every WP 2026 cell inside TNUK, on land and at sea, is cancelled by the conservation veto. No conservation area in Ujung Kulon can be issued a mining permit. Cells outside TNUK that "pass" are not necessarily eligible: grey layers have no data yet, so the conclusion holds for conservation areas only.
 
 *Sources shown in the figure: Kepmen ESDM 65.K/2026; TNUK zoning map 2017; OpenStreetMap; GSHHS.*
 
