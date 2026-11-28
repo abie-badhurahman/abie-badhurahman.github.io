@@ -1,6 +1,6 @@
 ---
 title: "Experience"
-subtitle: "An outline of my work since 2012. Full CV with project list available on request."
+subtitle: "An outline of my work since 2012."
 toc: true
 ---
 
