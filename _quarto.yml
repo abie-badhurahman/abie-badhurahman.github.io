@@ -13,6 +13,8 @@ website:
     left:
       - href: index.qmd
         text: Home
+      - href: experience.qmd
+        text: Experience
       - href: research/index.qmd
         text: Research
       - href: publications.qmd

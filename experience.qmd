@@ -1,0 +1,59 @@
+---
+title: "Experience"
+subtitle: "An outline of my work since 2012. Full CV with project list available on request."
+toc: true
+---
+
+## Positions
+
+| Period | Organisation | Role |
+|---|---|---|
+| 2014 – now | Center of Research Excellence in Mining Environment and Mine Closure (CoRE MEMC), FTTM ITB | Researcher and Mining Engineer |
+| 2012 – now | PT LAPI ITB / Yayasan LAPI ITB | Mining Engineer: hydrology, hydrogeology, acid mine drainage and mine environment |
+| 2020 – now | PT MineXP | Principal Consultant: mine environment, reclamation and closure |
+| 2023 – now | PT Sucofindo (independent) | Mining environment and AMD specialist, environmental audits |
+| 2023 – 2025 | PT EOS Consultants (independent) | Hydrologist and hydrogeologist, environmental audit and EIA modelling |
+| 2025 | PT Mining One Indonesia (independent) | Mining environment specialist: mine closure planning and ESG due diligence |
+
+## Areas of work
+
+### Acid mine drainage
+
+Geochemical characterisation of waste rock and tailings (static tests, kinetic free-draining column leach tests), AMD prediction and management plans for gold (high- and low-sulphidation epithermal) and coal mines.
+
+### Mine hydrology, hydrogeology and drainage
+
+Mine drainage and dewatering plans, hydrological and hydrogeological studies, groundwater modelling, riverine flood and sedimentation studies for coal, nickel, gold and limestone operations.
+
+### Pit lakes and mine closure
+
+Void and pit-lake water balance and water-quality prediction, closure options for mine voids, and mine reclamation and closure plans for coal, nickel and granite mines.
+
+### Environmental management and audits
+
+Environmental impact assessment (AMDAL), environmental and high-risk audits, tailings management assessments, and ESG due diligence.
+
+### Feasibility studies
+
+Environmental and water components of feasibility studies for coal, gold and tin mines, including underground coal.
+
+### Government and standards work
+
+With the CoRE MEMC team: Indonesian National Standards (SNI) on acid mine drainage and on fly ash and bottom ash utilisation, land-damage criteria (*kriteria kerusakan lahan*), a small-island mining model, and flood and debris-flow analysis of the Garoga catchment, North Sumatra, after Tropical Cyclone Senyar (2025 – 2026).
+
+## Teaching and service
+
+- Instructor, Acid Mine Drainage Geochemistry course, CoRE MEMC (2026)
+- Course materials for TA3225 Mine Drainage System, Department of Mining Engineering, ITB (2026)
+- Academic assistant, Department of Mining Engineering, ITB (2016 – 2019, 2023): mine drainage, mine reclamation planning, introductory programming
+- International Scientific Committee, International Mine Water Association (IMWA), 2024 – 2026: reviewer of 12 full papers
+
+## Education
+
+- **MSc Mining Engineering** (Mine Environmental Management), Institut Teknologi Bandung, 2019. Dean's Award.
+- **BSc Mining Engineering**, Institut Teknologi Bandung, 2014.
+- Exchange programme, Chonnam National University, Korea, 2012. Research visit, Aberystwyth University, UK, 2017.
+
+::: {.callout-note appearance="simple"}
+The full CV with the project and client list is available on request: [abiebadhurahman@gmail.com](mailto:abiebadhurahman@gmail.com?subject=CV%20request).
+:::
