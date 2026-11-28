@@ -31,11 +31,22 @@ Open limestone channels (with zeolite), coagulation of high-turbidity mine water
 
 ## Land use and permits in Indonesia: implications for mining operations
 
-Whether a mining permit can legally be issued depends on how land-use and permit layers stack up: conservation areas, forest status, mining areas (WP), existing permits, environmental and cultural constraints, coastal and marine rules, and spatial plans (RTRW). I model this as a per-cell overlay in which any veto layer cancels a permit.
+![](media/ujung-kulon-permit-layers.jpg){fig-alt="Eight stacked map layers over Ujung Kulon National Park, from conservation area at the top to the permit result at the bottom" width="100%" style="max-width:640px"}
 
-Case study, Ujung Kulon National Park (in Indonesian): with real data for the 2026 Banten mining-area decree, no conservation area in Ujung Kulon can be issued a mining permit, on land or at sea.
+Whether a mining permit can be issued at a location depends on every land-use and permit layer that covers it. The figure stacks eight layers over Ujung Kulon National Park (TNUK), Banten, on a 5 km grid, and reads each cell straight down through all of them:
 
-![Permit-layer overlay for Ujung Kulon National Park, model v2 with WP 2026 data. Grey = data not yet available; the conclusion applies to conservation areas only.](media/ujung-kulon-permit-layers.jpg){fig-alt="Eight stacked map layers over Ujung Kulon: conservation area, forest and PIPPIB, WP 2026, existing permits, environment and cultural heritage, coast and sea, spatial plan, and the result showing conservation cells cancelled" width="100%" style="max-width:640px"}
+1. **Conservation area:** TNUK land and sea.
+2. **Forest area and PIPPIB:** conservation areas are always in PIPPIB (the moratorium map); other forest is not yet mapped.
+3. **WP 2026:** the mining area (WP) and mining business area (WUP) set by Kepmen ESDM 65.K/2026, the area being assessed.
+4. **Existing permits:** mining business permits (IUP), here the Cibaliung gold mine.
+5. **Environment and cultural heritage:** karst (KBAK), peat, river buffers, heritage sites; not yet mapped.
+6. **Coast and sea:** coastal buffers, small islands (Pulau Panaitan) and sea.
+7. **Spatial plan (RTRW):** the Banten plan sets TNUK as a protected zone.
+8. **Result:** a cell keeps a valid permit only if every layer allows it. In the figure's formula, F = A · f_W · f_K · f_H · f_E · f_V · f_Z · f_T, where F = 1 means a permit can be valid and any single 0 cancels it.
+
+**Result:** every WP 2026 cell inside TNUK is cancelled by the conservation veto, about 28 thousand ha at sea (≈58% of the park's waters) and about 150 ha on land (an edge effect of the grid). No conservation area in Ujung Kulon can be issued a mining permit. Cells outside TNUK that "pass" are not necessarily eligible: grey layers have no data yet, so the conclusion holds for conservation areas only.
+
+*Sources shown in the figure: Kepmen ESDM 65.K/2026; TNUK zoning map 2017; OpenStreetMap; GSHHS.*
 
 ## Current focus
 
