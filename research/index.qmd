@@ -9,6 +9,10 @@ My research covers how mining changes water and land, and how to predict and man
 
 Prediction and management of acid mine drainage (AMD) from coal and epithermal gold deposits: static and kinetic testing (free-draining column leach tests, wet–dry cycles), geochemical modelling with PHREEQC, and use of fly ash and bottom ash to prevent or neutralise AMD.
 
+## Mine hydrology and hydrogeology
+
+Water in and around mines: design rainfall and rainfall forecasting, mine drainage and dewatering, unsaturated flow and oxygen diffusion in overburden (HYDRUS-1D), groundwater modelling (MODFLOW), water balance of voids and tailings storage facilities, and catchment-scale flood, debris-flow and erosion analysis, including the Garoga catchment in North Sumatra after Tropical Cyclone Senyar.
+
 ## Rare earth elements in mine drainage
 
 Distribution and enrichment of rare earth elements (REE) in coal-mine AMD and overburden, the topic of my MSc thesis on PT Bukit Asam.
