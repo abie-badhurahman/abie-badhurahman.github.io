@@ -57,10 +57,18 @@ With the CoRE MEMC team: Indonesian National Standards (SNI) on acid mine draina
 
 | Period | Degree | Institution | Thesis |
 |---|---|---|---|
-| 2017 – 2019 | MSc Mining Engineering, Mine Environmental Management. GPA 3.90/4.00, Dean's Award | Institut Teknologi Bandung | Geochemical study of rare earth elements distribution in acid mine drainage and overburden of a coal mine (PT Bukit Asam) |
-| 2008 – 2014 | BSc Mining Engineering, General Mining | Institut Teknologi Bandung | Mine drainage system planning for a coal mine in South Kalimantan |
+| 2017 – 2019 | MSc Mining Engineering, Mine Environmental Management. GPA 3.90/4.00, Dean's Award | Institut Teknologi Bandung | [Master's thesis](#theses) |
+| 2008 – 2014 | BSc Mining Engineering, General Mining | Institut Teknologi Bandung | [Undergraduate thesis](#theses) |
 | 2012 | Exchange programme, Energy and Resources Engineering | Chonnam National University, Gwangju, Korea | — |
 | 2017 | Research visit: REE in coal mine water (Indonesia–UK DIKTI programme, British Council) | Aberystwyth University, Wales, UK | — |
+
+### Theses {#theses}
+
+**Master's thesis (September 2019).** *Geochemical Study of Rare Earth Elements Distribution in Acid Mine Drainage and Overburden of Coal Mine (Case Study: PT Bukit Asam).* Department of Mining Engineering, Institut Teknologi Bandung. Supervisor: Prof. Rudy Sayoga Gautama.
+Geochemical characterisation of rare earth elements (REE) in acid mine drainage and overburden at the PT Bukit Asam coal mine, South Sumatra, based on 11 mine water samples and 24 overburden samples. [ITB Digital Library record](https://digilib.itb.ac.id/gdl/view_data/studi-geokimia-persebaran-unsur-tanah-jarang-rare-earth-elements-di-air-asam-tambang-dan-batuan-penutup-tambang-batubara-studi-kasus-pt-bukit-asam)
+
+**Undergraduate thesis (July 2014).** *Mine Drainage System Planning for Coal Mine in PT Bhumi Rantau Energi, South Kalimantan Province.* Department of Mining Engineering, Institut Teknologi Bandung. Supervisor: Prof. Rudy Sayoga Gautama.
+Design of a mine drainage system to route runoff from the eastern sub-catchment and from within the pit to natural water bodies west of the mine while meeting the applicable water quality standards. [ITB Digital Library record](https://digilib.itb.ac.id/gdl/view/50560) (full chapters restricted)
 
 ## Skills
 
