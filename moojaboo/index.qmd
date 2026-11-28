@@ -11,4 +11,10 @@ listing:
   fields: [image, date, title, description]
 ---
 
+```{=html}
+<video src="media/mining-with-moojaboo-opening.mp4" poster="media/opening-poster.jpg" autoplay muted loop playsinline controls
+  style="display:block;width:100%;max-width:360px;margin:0 auto 1.5rem;border-radius:14px"
+  aria-label="Mining with Moojaboo opening: Moojaboo the cat in a hard hat over an open-pit mine, from day to night"></video>
+```
+
 Short weekly explainers on mining and the environment, with Moojaboo. New posts appear on Instagram first: [@abie_badhurahman](https://www.instagram.com/abie_badhurahman/).
