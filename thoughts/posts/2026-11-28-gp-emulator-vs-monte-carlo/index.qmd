@@ -1,0 +1,127 @@
+---
+title: "GP emulator or Monte Carlo? Uncertainty when one model run takes an hour"
+description: "Why a Gaussian process emulator is not a rival to Monte Carlo but a way to afford it, with a worked dump-seepage example covering Latin hypercube design, Sobol sensitivity and Kennedy–O'Hagan calibration."
+date: 2026-11-28
+categories: [uncertainty, statistics, modelling, mine water]
+image: gp-emulator-workflow.jpg
+---
+
+Uncertainty analysis for mine-water models usually stops at the same wall. A MODFLOW/MT3D seepage model or a reactive-transport run takes tens of minutes to hours, and a proper Monte Carlo analysis wants thousands of runs. So the report ends up with three scenarios (low, base, high) and a sentence saying the results are "conservative". A Gaussian process (GP) emulator is one way past that wall, but it is often presented as an alternative to Monte Carlo, which it is not.
+
+**Monte Carlo is a sampling method** for propagating uncertainty: draw inputs from their distributions, run the model, look at the spread of outputs. **A GP emulator is a cheap statistical stand-in** for an expensive model. The usual workflow runs Monte Carlo *on the emulator* instead of on the simulator. The real question is therefore not "emulator or Monte Carlo?" but "can I afford Monte Carlo on the real model, and if not, can I trust a surrogate?"
+
+## When direct Monte Carlo is enough
+
+Plain Monte Carlo on the real model needs no assumption about how smooth the model is. Its sampling error shrinks at roughly 1/√N whatever the number of inputs, and it handles thresholds, discontinuities and regime switches honestly, because it simply runs the model wherever the samples land. If one run takes seconds (a PHREEQC batch calculation, a spreadsheet water balance, a simple box model), there is no reason to build an emulator. Run the model ten thousand times.
+
+The trouble starts when one run takes 40 minutes. Five thousand runs is then about 140 days of compute.
+
+## The emulator route
+
+Take a concrete case: seepage from a potentially acid-forming (PAF) waste dump to a downstream monitoring well, modelled in MODFLOW/MT3D. The output is peak sulfate at the well, and the question is the probability that it exceeds a compliance limit. Five inputs are uncertain: hydraulic conductivity K, recharge, the fraction of rain that infiltrates through the cover, the sulfide oxidation rate, and effective porosity.
+
+![Two routes from the same uncertain inputs. Direct Monte Carlo needs thousands of full model runs. The emulator route spends about 50 runs on a designed experiment, fits and validates a GP, then runs Monte Carlo on the GP.](gp-emulator-workflow.jpg){fig-alt="Flow diagram. Uncertain inputs lead to two routes. Left: direct Monte Carlo, 5,000 full model runs, about 140 days of compute, not feasible. Right: 1, design 50 LHS runs, about 33 hours; 2, fit GP emulator; 3, validate on held-out runs, add runs and refit if the fit is poor; 4, Monte Carlo on the emulator, 100,000 samples in seconds; result: exceedance probability and Sobol sensitivity."}
+
+The emulator route has four steps.
+
+1. **Design.** Run the real model about 10 × d times, where d is the number of uncertain inputs. For five inputs that is 50 runs, about 33 hours. The 10d rule is a starting point, not a guarantee (Loeppky et al., 2009).
+2. **Fit.** Fit a GP to those 50 input–output pairs. An anisotropic Matérn 5/2 kernel is a sensible default: it lets each input have its own length scale and does not assume the response is infinitely smooth (Rasmussen & Williams, 2006). Fit transformed quantities where physics suggests it, such as log K, log oxidation rate and log sulfate.
+3. **Validate.** Run 15–20 extra runs that the GP has never seen and check whether the GP predicts them, and whether the misses fall inside its own ±2σ bands. If they do not, add runs where the GP is most uncertain and refit.
+4. **Use.** Predictions from a fitted GP cost almost nothing, so Monte Carlo with 100,000 samples takes seconds. So do sensitivity analysis and calibration, which need tens of thousands of evaluations.
+
+A GP has one property that makes it more than a curve fit: it reports its own predictive variance. Near the design points it is confident; in gaps between them it says so. That is what makes adaptive design possible, and it is also what makes the GP dangerous when that variance is trusted without checking (below).
+
+## Latin hypercube design
+
+With only 50 runs, where you place them matters. A Latin hypercube sample (LHS) cuts each input's range into N slices of equal probability and uses every slice exactly once (McKay et al., 1979). Random sampling, by contrast, can cluster points and leave whole regions empty.
+
+![Five points placed at random (left) can cluster and leave gaps. A Latin hypercube (right) puts exactly one point in each row and each column of the grid.](lhs-vs-random.jpg){fig-alt="Two 5 by 5 grids. Left, random sampling: four points clustered in the upper left and one in the lower right. Right, Latin hypercube: five points, one in each row and column."}
+
+In practice LHS is generated on the unit cube and then mapped to each input's real distribution through its inverse cumulative distribution function. A few details decide whether the design is any good.
+
+- **Plain LHS can still be poor overall.** It spreads points along each input on its own, but two inputs can still line up along a diagonal. Use an optimised design (maximin, or the centred-discrepancy option in SciPy's `qmc.LatinHypercube`).
+- **Sample on the right scale.** Hydraulic conductivity spans orders of magnitude, so sample log K. On a linear scale almost every run lands in the top decade of the range.
+- **Correlated inputs need explicit treatment.** LHS assumes the inputs are independent. If K and porosity are physically linked, impose that rank correlation afterwards (Iman & Conover, 1982) rather than ignoring it.
+- **Ranges matter more than the sampling scheme.** A GP can only interpolate within the ranges it was trained on. A range set too narrow means the emulator never sees the tail you care about.
+- **Keep validation runs separate.** Generate the held-out runs as their own LHS, not as rows removed from the training design.
+
+## Sobol sensitivity: which input drives the risk?
+
+Once the emulator exists, variance-based sensitivity analysis becomes cheap. Sobol indices split the variance of the output into shares owed to each input (Sobol', 2001).
+
+- The **first-order index S₁** is the share of output variance caused by an input acting alone.
+- The **total index S_T** is its share including all interactions with other inputs.
+- If S_T is much larger than S₁, the input matters mainly through interactions: for example, K matters most when cover infiltration is high.
+- If S_T ≈ 0, the input can be fixed at a nominal value, and money for field characterisation is better spent elsewhere.
+
+The standard estimator (Saltelli et al., 2010) needs N(d + 2) model evaluations. With N = 1,024 and five inputs that is about 7,000 runs: roughly 200 days on MODFLOW, under a second on the GP. Oakley and O'Hagan (2004) showed how to compute these indices from an emulator directly, and how to carry the emulator's own uncertainty into them.
+
+Four cautions apply. The indices inherit the emulator's error, so values below about 0.05 are mostly noise and the ranking matters more than the decimals. Standard Sobol indices assume independent inputs; with correlated inputs the variance split loses its clean meaning. The indices depend on the ranges chosen: widen the range for K and its index rises, so the result describes the analysis as set up, not the physical system. And the target matters: Sobol indices for mean sulfate can rank inputs differently from indices for the exceedance probability, so run the analysis on the quantity the decision rests on.
+
+## Kennedy–O'Hagan calibration: fitting the model without pretending it is perfect
+
+Calibration asks which parameter values are consistent with field observations. The usual practice tunes parameters until the model matches monitoring wells. Kennedy and O'Hagan (2001) put that on a statistical footing and, more importantly, admitted that the model is wrong:
+
+*z*(*x*) = *η*(*x*, *θ*) + *δ*(*x*) + *ε*
+
+Here *z* are field observations (heads, sulfate at wells) at conditions *x* such as location and time; *η* is the simulator, replaced by the GP emulator; *θ* are the unknown parameters (K, oxidation rate); *δ*(*x*) is the **model discrepancy**, the structural error from wrong geometry or missing processes, itself modelled as a GP; and *ε* is measurement noise.
+
+In practice the analysis is done in two stages (Bayarri et al., 2007; Liu et al., 2009). First, the emulator's hyperparameters are estimated from the simulator runs alone and then fixed, so the field data cannot distort the emulator. Second, the posterior of *θ*, the discrepancy hyperparameters and the noise variance is sampled with Markov chain Monte Carlo, with every likelihood evaluation calling the emulator.
+
+The discrepancy term matters because, without it, the parameters absorb the model's structural errors. The result is a K that fits the wells but is physically wrong, with uncertainty bands that are both biased and too narrow (Brynjarsdóttir & O'Hagan, 2014). The same paper also shows the weakness of the remedy: *θ* and *δ* can trade off against each other, and data alone cannot tell a wrong parameter from a wrong model. Only informative priors resolve that. In mine-water terms that means priors on K from pumping tests, on oxidation rates from kinetic column tests, on measurement error from laboratory duplicates, and a discrepancy prior that is smooth and small relative to the variation in the data. Without them the posterior on *θ* is close to arbitrary.
+
+## A worked example
+
+To see whether the workflow delivers, I ran it end to end on a toy dump-seepage simulator with the same five inputs. The toy model is cheap, so the true answers can also be computed directly and compared with what the emulator-based workflow reports. In a real project that comparison is impossible, which is exactly why it is worth doing once on a problem where it is possible.
+
+![Left: the 50-run Latin hypercube design (two of five inputs shown) with 20 separate held-out runs. Right: emulator predictions for the held-out runs against the simulator, with ±2σ bars; red lines mark the compliance limit.](emulator-validation.jpg){fig-alt="Two panels. Left: scatter of 50 training points and 20 held-out points over log10 K and cover infiltration fraction. Right: emulator mean with plus or minus 2 sigma error bars against simulator log10 sulfate for the 20 held-out runs, all on the 1:1 line; Q squared 1.000, coverage 100%."}
+
+The emulator reproduced the 20 held-out runs almost perfectly (Q² = 1.000, all inside ±2σ). Monte Carlo on the emulator gave P(sulfate > 1,500 mg/L) = 0.178 against a true value of 0.177.
+
+![Sobol indices from the emulator against the true values. Whiskers show the 90% range across 150 functions drawn from the GP posterior, i.e. the part of the uncertainty owed to the emulator itself.](sobol-indices.jpg){fig-alt="Grouped bar chart for five inputs. log10 K: total index about 0.65 true and emulator. Recharge about 0.07. Cover infiltration: first-order 0.11, total 0.18. log10 oxidation rate about 0.17. Porosity about 0.003. Emulator bars match true bars closely."}
+
+The sensitivity analysis also matched. Log K dominates (S_T 0.648 from the emulator, 0.644 true). Cover infiltration has S₁ = 0.112 but S_T = 0.176, so about a third of its influence comes through its interaction with K. Porosity has S_T = 0.003 and can be fixed. In a real project, that ranking says where to spend on characterisation: pumping tests and cover performance, not porosity.
+
+Calibration is where it gets more instructive. I calibrated only the two dominant parameters (log K and log oxidation rate) against ten years of synthetic annual sulfate data at the well. The "true" system included a process the model lacks: a late-time cap on sulfate, standing in for something like gypsum precipitation. The model is therefore structurally wrong, as real models are.
+
+![Left: posterior of the two calibrated parameters with and without the discrepancy term; the star is the true value. Right: calibrated forecasts with 90% bands, ten years of well data, and the true system extended five years into the forecast period.](koh-calibration.jpg){fig-alt="Left: scatter of posterior samples for log10 K and log10 oxidation rate. Without the discrepancy term, samples sit in a tight cluster at the lower bound of oxidation rate and log K near minus 4.7, away from the true value star at minus 5.0, minus 8.3. With the discrepancy term, samples spread widely and include the true value. Right: sulfate against years since placement. Without discrepancy, the median rises and flattens near 650 mg/L with a narrow band. With discrepancy, it follows the data, then flattens near 460 mg/L in the forecast with a wider band. The true system keeps falling to 240 mg/L by year 15."}
+
+Three results stand out.
+
+- **Without the discrepancy term, calibration is wrong and confident.** Log K comes out at −4.72 (90% interval −4.88 to −4.57) against a true −5.0, and the oxidation rate is pushed against its lower bound to absorb the missing process. The interval excludes the truth.
+- **With the discrepancy term, calibration recovers the truth, but only roughly.** Log K is −5.10 (−5.46 to −4.74), and the oxidation rate posterior covers most of its prior range. Ten annual sulfate samples cannot separate a slow oxidation rate from a missing sink, and log K is pinned down mainly by the pumping-test prior. That is the identifiability problem in practice.
+- **Both forecasts miss year 15.** The true sulfate is 240 mg/L. The calibration with discrepancy gives a median of 464 mg/L (376–621) and the calibration without gives 659 mg/L (626–693). The discrepancy GP reverts to its zero-mean prior once it moves past the data, so it cannot extrapolate a trend that keeps growing. It widens the band but does not fix the forecast. For closure and post-closure predictions this is the main limitation to state plainly in a report.
+
+The example also flatters the emulator. Q² = 1.000 is a property of a smooth toy function. A real MODFLOW or PHREEQC response with dry cells, convergence failures or exhausted pH buffering will not be fitted this well; a Q² of 0.8–0.95 is more realistic, and the residuals near the compliance limit are the ones to look at.
+
+## Where GP emulators fail
+
+The workflow above works best with a smooth response, fewer than roughly 10–20 inputs, and a scalar output. Mine-water models break each of those assumptions regularly.
+
+- **Thresholds and regime switches.** Mineral saturation, the moment neutralisation capacity runs out, a cell going dry: a standard GP smooths over these jumps and can be confidently wrong in exactly the tail that matters for compliance. Fitting log concentrations helps a little. Splitting the input space, using local or treed GPs, or pairing a classifier ("does this run go acidic?") with a regression helps more.
+- **Many inputs.** A spatially distributed K field or dozens of rate constants is too many for one GP. Screen first (Morris elementary effects, or a cheap Sobol pass) or reduce dimension (principal components, Karhunen–Loève expansion).
+- **Field outputs.** Full maps of head or concentration need a decomposition into a few components with a GP per component, or a multi-output GP.
+- **Extrapolation.** An emulator is reliable only inside the region covered by its design.
+- **Size.** Fitting cost grows with the cube of the number of training runs, so plain GPs slow down beyond a few thousand runs. By then the model is usually cheap enough for direct Monte Carlo anyway.
+
+## The rule of thumb
+
+If runs are cheap, use direct Monte Carlo and skip the emulator. If runs are expensive, inputs are few and the response is smooth, use a GP and run Monte Carlo, Sobol analysis and calibration on it. If runs are expensive and the response has thresholds, use adaptive or local surrogates and validate them against held-out real runs, never against the emulator's own variance alone.
+
+Whichever route is taken, the step that is skipped most often is the one that decides whether the rest means anything: checking the emulator against model runs it has not seen, especially near the compliance limit. And when calibrating, state the discrepancy prior and show what happens with a looser one. A reviewer who knows the field will ask.
+
+*The worked example uses a synthetic toy simulator, not site data. The Python script that reproduces every number and figure in this post is [available here](gp_emulator_example.py) (numpy, SciPy, scikit-learn, SALib and emcee; about one minute to run).*
+
+## References
+
+- Bayarri, M. J., Berger, J. O., Paulo, R., Sacks, J., Cafeo, J. A., Cavendish, J., Lin, C.-H., & Tu, J. (2007). A framework for validation of computer models. *Technometrics*, 49(2), 138–154. [doi:10.1198/004017007000000092](https://doi.org/10.1198/004017007000000092)
+- Brynjarsdóttir, J., & O'Hagan, A. (2014). Learning about physical parameters: The importance of model discrepancy. *Inverse Problems*, 30(11), 114007. [doi:10.1088/0266-5611/30/11/114007](https://doi.org/10.1088/0266-5611/30/11/114007)
+- Iman, R. L., & Conover, W. J. (1982). A distribution-free approach to inducing rank correlation among input variables. *Communications in Statistics – Simulation and Computation*, 11(3), 311–334. [doi:10.1080/03610918208812265](https://doi.org/10.1080/03610918208812265)
+- Kennedy, M. C., & O'Hagan, A. (2001). Bayesian calibration of computer models. *Journal of the Royal Statistical Society: Series B*, 63(3), 425–464. [doi:10.1111/1467-9868.00294](https://doi.org/10.1111/1467-9868.00294)
+- Liu, F., Bayarri, M. J., & Berger, J. O. (2009). Modularization in Bayesian analysis, with emphasis on analysis of computer models. *Bayesian Analysis*, 4(1), 119–150. [doi:10.1214/09-BA404](https://doi.org/10.1214/09-BA404)
+- Loeppky, J. L., Sacks, J., & Welch, W. J. (2009). Choosing the sample size of a computer experiment: A practical guide. *Technometrics*, 51(4), 366–376. [doi:10.1198/TECH.2009.08040](https://doi.org/10.1198/TECH.2009.08040)
+- McKay, M. D., Beckman, R. J., & Conover, W. J. (1979). A comparison of three methods for selecting values of input variables in the analysis of output from a computer code. *Technometrics*, 21(2), 239–245. [doi:10.1080/00401706.1979.10489755](https://doi.org/10.1080/00401706.1979.10489755)
+- Oakley, J. E., & O'Hagan, A. (2004). Probabilistic sensitivity analysis of complex models: A Bayesian approach. *Journal of the Royal Statistical Society: Series B*, 66(3), 751–769. [doi:10.1111/j.1467-9868.2004.05304.x](https://doi.org/10.1111/j.1467-9868.2004.05304.x)
+- Rasmussen, C. E., & Williams, C. K. I. (2006). *Gaussian Processes for Machine Learning*. MIT Press.
+- Saltelli, A., Annoni, P., Azzini, I., Campolongo, F., Ratto, M., & Tarantola, S. (2010). Variance based sensitivity analysis of model output: Design and estimator for the total sensitivity index. *Computer Physics Communications*, 181(2), 259–270. [doi:10.1016/j.cpc.2009.09.018](https://doi.org/10.1016/j.cpc.2009.09.018)
+- Sobol', I. M. (2001). Global sensitivity indices for nonlinear mathematical models and their Monte Carlo estimates. *Mathematics and Computers in Simulation*, 55(1–3), 271–280. [doi:10.1016/S0378-4754(00)00270-6](https://doi.org/10.1016/S0378-4754%2800%2900270-6)
