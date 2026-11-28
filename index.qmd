@@ -10,8 +10,8 @@ about:
       text: Email
       href: mailto:abiebadhurahman@gmail.com
     - icon: file-earmark-pdf
-      text: CV
-      href: files/cv.pdf
+      text: CV (on request)
+      href: "mailto:abiebadhurahman@gmail.com?subject=CV%20request"
     - icon: mortarboard
       text: Google Scholar
       href: https://scholar.google.com/citations?user=w19C86YAAAAJ&hl=en

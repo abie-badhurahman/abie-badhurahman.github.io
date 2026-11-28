@@ -33,7 +33,7 @@ A custom domain (e.g. abiebadhurahman.com) is optional, ~USD 10–15/year.
 | New Moojaboo post | Copy `moojaboo/posts/2026-11-28-welcome/`, rename by date, edit |
 | New research page | Copy `research/projects/water-mixing/`, rename, edit |
 | Add publication | Edit `publications.qmd` |
-| CV | Put `cv.pdf` in `files/` |
+| CV | On request by email — not published on the site |
 | Photo | Put `profile.jpg` in `files/`, uncomment `image:` in `index.qmd` |
 
 ## 5. Interactivity
