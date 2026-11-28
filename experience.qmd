@@ -55,12 +55,12 @@ With the CoRE MEMC team: Indonesian National Standards (SNI) on acid mine draina
 
 ## Education
 
-| Period | Degree | Institution | Thesis |
-|---|---|---|---|
-| 2017 – 2019 | MSc Mining Engineering, Mine Environmental Management. GPA 3.90/4.00, Dean's Award | Institut Teknologi Bandung | [Master's thesis](#theses) |
-| 2008 – 2014 | BSc Mining Engineering, General Mining | Institut Teknologi Bandung | [Undergraduate thesis](#theses) |
-| 2012 | Exchange programme, Energy and Resources Engineering | Chonnam National University, Gwangju, Korea | — |
-| 2017 | Research visit: REE in coal mine water (Indonesia–UK DIKTI programme, British Council) | Aberystwyth University, Wales, UK | — |
+| Period | Degree | Institution |
+|---|---|---|
+| 2017 – 2019 | MSc Mining Engineering, Mine Environmental Management. GPA 3.90/4.00, Dean's Award | Institut Teknologi Bandung |
+| 2008 – 2014 | BSc Mining Engineering, General Mining | Institut Teknologi Bandung |
+| 2012 | Exchange programme, Energy and Resources Engineering | Chonnam National University, Gwangju, Korea |
+| 2017 | Research visit: REE in coal mine water (Indonesia–UK DIKTI programme, British Council) | Aberystwyth University, Wales, UK |
 
 ### Theses {#theses}
 
