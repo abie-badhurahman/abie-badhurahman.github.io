@@ -24,20 +24,13 @@ about:
     - icon: instagram
       text: Instagram
       href: https://www.instagram.com/abie_badhurahman/
-listing:
-  id: featured
-  contents: research/projects
-  type: grid
-  max-items: 3
-  sort: "date desc"
-  fields: [image, title, description]
 ---
 
 I work on mining environment problems in Indonesia: acid mine drainage (AMD), hydrogeochemistry, pit lakes, mine waste and closure. I'm based at the Center of Research Excellence in Mining Environment and Mine Closure (CoRE MEMC), FTTM ITB, and I consult for the mining industry and government.
 
-<!-- Rewrite this paragraph in your own words. Keep it to 3–4 sentences. -->
+## Explore
 
-## Featured research
-
-:::{#featured}
-:::
+- [Experience](experience.qmd): positions, areas of work, education and skills
+- [Research](research/index.qmd): research themes
+- [Publications](publications.qmd): journal articles and conference papers
+- [Mining with Moojaboo](moojaboo/index.qmd): weekly mining explainers

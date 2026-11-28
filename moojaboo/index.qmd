@@ -11,4 +11,4 @@ listing:
   fields: [image, date, title, description]
 ---
 
-Short weekly explainers on mining and the environment, with Moojaboo. Each post expands on the weekly Instagram post.
+Short weekly explainers on mining and the environment, with Moojaboo. New posts appear on Instagram first: [@abie_badhurahman](https://www.instagram.com/abie_badhurahman/).

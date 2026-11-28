@@ -1,12 +1,30 @@
 ---
 title: "Research"
-toc: false
-listing:
-  contents: projects
-  type: default
-  sort: "date desc"
-  categories: true
-  fields: [date, title, description, categories]
+toc: true
 ---
 
-Research projects and notes. Each page can include interactive figures — maps, charts and small calculators that run in the browser.
+My research covers how mining changes water and land, and how to predict and manage it. Papers for each theme are on the [Publications](../publications.qmd) page.
+
+## Acid mine drainage geochemistry
+
+Prediction and management of acid mine drainage (AMD) from coal and epithermal gold deposits: static and kinetic testing (free-draining column leach tests, wet–dry cycles), geochemical modelling with PHREEQC, and use of fly ash and bottom ash to prevent or neutralise AMD.
+
+## Rare earth elements in mine drainage
+
+Distribution and enrichment of rare earth elements (REE) in coal-mine AMD and overburden, the topic of my MSc thesis on PT Bukit Asam.
+
+## Pit lakes and mine closure
+
+Water balance and water-quality prediction for pit lakes in tropical coal mines, controlled filling with river water, using voids for flood retention, and closure frameworks for Indonesia.
+
+## Remote sensing of mine sites
+
+Mapping and tracking mine voids with Sentinel-2 spectral indices and object-based image analysis (OBIA), and reflectance spectroscopy of AMD in mine sumps.
+
+## Passive treatment and mine water
+
+Open limestone channels (with zeolite), coagulation of high-turbidity mine water with AMD, and sediment pond design.
+
+## Current focus
+
+Mine waste mesoscaling: bridging laboratory kinetic tests and field-scale behaviour of mine waste.
