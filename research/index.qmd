@@ -29,6 +29,10 @@ Mapping and tracking mine voids with Sentinel-2 spectral indices and object-base
 
 Open limestone channels (with zeolite), coagulation of high-turbidity mine water with AMD, and sediment pond design.
 
+## Analyses
+
+- [Bisakah izin tambang terbit di Taman Nasional Ujung Kulon?](ujung-kulon/index.qmd) (November 2026, in Indonesian): WP Banten 2026 overlaid on the boundary of Ujung Kulon National Park.
+
 ## Current focus
 
 Mine waste mesoscaling: bridging laboratory kinetic tests and field-scale behaviour of mine waste.
