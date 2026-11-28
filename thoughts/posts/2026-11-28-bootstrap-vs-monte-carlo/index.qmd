@@ -1,0 +1,69 @@
+---
+title: "Bootstrap or Monte Carlo? Where the randomness comes from"
+description: "Two simulation methods that are often confused, what each one answers in mine-water work, and where each one breaks."
+date: 2026-11-28
+categories: [uncertainty, statistics, mine water]
+image: bootstrap-vs-monte-carlo.jpg
+---
+
+In mine-water reports the words *bootstrap* and *Monte Carlo* are often used as if they meant the same thing: run the numbers many times with some randomness and report a range. They do share that machinery, and in practice one is even a special case of the other. But they answer different questions, rest on different assumptions and fail in different ways. Mixing them up is how an uncertainty band ends up looking rigorous while measuring the wrong thing.
+
+The simplest way to tell them apart is to ask one question: **where does the randomness come from?**
+
+## Two sources of randomness
+
+The **bootstrap** takes its randomness from the data you already have. You resample your observations, with replacement, many times, and recompute the statistic you care about each time: a mean, a percentile, a regression slope. The spread of those recomputed values tells you how uncertain your estimate is. Nothing about the shape of the data is assumed. The question it answers is something like: *given these 30 sulfate measurements, how confident am I in the mean, or in the P90 I am about to compare with the discharge standard?*
+
+**Monte Carlo** takes its randomness from distributions you choose. You decide how each uncertain input varies (inflow, a pyrite oxidation rate, a runoff coefficient), draw random values from those distributions, run them through a model, and look at the spread of the outputs. The question is different: *if inflow and concentration vary like this, what range of sulfate load, or of pit-lake pH, should I expect?*
+
+![Top: the bootstrap resamples 30 observed sulfate values to give a confidence interval for the mean. Bottom: Monte Carlo draws inflow and concentration from assumed distributions, runs a simple load model 5,000 times and gives a range of outputs. Synthetic data.](bootstrap-vs-monte-carlo.jpg){fig-alt="Two-row figure. Top row: observed sulfate data, four resamples with replacement, histogram of 5,000 bootstrap means with a 95% confidence interval of 619 to 800 mg/L. Bottom row: lognormal inflow and normal concentration distributions, a scatter of random draws, and a histogram of 5,000 modelled sulfate loads."}
+
+The figure puts the two side by side. The top row is the bootstrap: observed data, resamples, and the distribution of resample means. The bottom row is Monte Carlo: assumed input distributions, random draws pushed through a model (here simply load = flow × concentration), and the distribution of outputs.
+
+One caution about reading the two right-hand panels together. Panel (c) is the uncertainty of an *estimate*, the mean. Panel (f) is the spread of a *quantity itself*, the load. Their widths measure different things and should not be compared.
+
+The two methods are related. You can never list every possible bootstrap resample, so in practice you draw random ones, and that random drawing is itself a Monte Carlo procedure. A *parametric* bootstrap, where you first fit a distribution to the data and then sample from it, is very close to ordinary Monte Carlo. The real difference lies in what feeds the randomness (your data or your assumptions) and in what you want to know (how uncertain an estimate is, or how uncertainty travels through a model).
+
+## What a resample actually is
+
+A common misreading is that bootstrapping means taking subsets of the data. It does not. A bootstrap resample has **the same size as the original sample** and is drawn **with replacement**: each time a value is drawn, it goes back into the bag before the next draw.
+
+![The bootstrap in three steps, using eight synthetic sulfate samples. Repeated samples have a thick outline; samples not drawn are greyed out. The 95% confidence interval for the mean is 566–978 mg/L.](bootstrap-method.jpg){fig-alt="Step 1: eight samples S1 to S8 with a mean of 741 mg/L. Step 2: three resamples of eight draws each, with some samples repeated and others missing; their means are 845, 614 and 636. Step 3: histogram of 5,000 resample means with a 95% interval from 566 to 978 mg/L."}
+
+So in every resample some values appear twice or more, some do not appear at all (on average about 37% are left out, since (1 − 1/n)^n approaches e^−1 ≈ 0.368), and the total is still exactly n. Keeping n fixed matters, because the uncertainty of a statistic depends on sample size. A resample of eight imitates collecting a new set of eight from the same site. A smaller subset would make the spread look larger than it really is.
+
+Methods that *do* use subsets are different tools with different purposes. The jackknife leaves one value out at a time and is mainly used to estimate bias and standard error. Subsampling draws fewer than n values without replacement and is used where the ordinary bootstrap fails, for example for the maximum. Cross-validation splits data into training and test sets to judge predictive skill, not the uncertainty of a statistic. A methods section that says "subsets of the data" will be read by a reviewer as one of these, not as the bootstrap.
+
+The example also shows something worth knowing. Most of the spread comes from a single sample, S4 at 1,450 mg/L. Resample 1 draws it twice and its mean jumps to 845. Resample 2 leaves it out and its mean drops to 614. The histogram has a longer tail to the right for the same reason. With small n, one extreme value controls the confidence interval.
+
+## It is not "just a normal distribution"
+
+Bootstrap distributions of a mean often look roughly bell-shaped, which can suggest that the bootstrap simply reproduces a normal or t-distribution. The bell shape does not come from the bootstrap. It comes from the central limit theorem: means of samples tend towards normality as n grows, whatever the shape of the raw data, and the bootstrap reproduces that. Bootstrap a different statistic and the shape changes.
+
+The eight-sample example is in fact not symmetric. Its interval reaches 175 mg/L below the mean and 237 mg/L above it. A t-interval is symmetric by construction and would hide that asymmetry. That asymmetry is real information, and catching it is a main reason to bootstrap small or skewed datasets. For medians, high percentiles, ratios such as SO₄/Cl or Fe/Mn, and heavy-tailed data, bootstrap distributions can be lumpy, skewed or gappy; for the maximum, the ordinary bootstrap fails outright.
+
+The practical relationship with the t-interval is simple. The t-interval is the parametric answer, which assumes the sample mean is normally distributed. The bootstrap is the non-parametric check on that assumption. When the two agree, either is fine to report. When they disagree, the data are not close enough to normal, and a bootstrap interval, preferably bias-corrected and accelerated (BCa), is the more defensible choice. For skewed water-quality data, they disagree often.
+
+## Why bootstrap at all
+
+We usually have one dataset, yet every estimate from it needs an uncertainty. Classically that uncertainty comes from a formula, which works only if a formula exists for the statistic and its assumptions hold. In mine-water work both conditions fail regularly.
+
+There is no simple formula for the uncertainty of many numbers we actually report: the P90 or P95 of a parameter compared with a discharge standard, a median, a ratio, an oxidation rate fitted to kinetic column-test data, a load built from flow × concentration, or a regression slope with skewed residuals. For all of these the bootstrap is the same procedure: resample, recompute, read off the spread. And the assumptions behind formula-based intervals rarely hold for concentrations that are skewed, bounded at zero, full of outliers and measured eight to thirty times.
+
+The deeper reason is that we cannot go back to the field. The ideal answer would be to sample the same site a thousand more times. The bootstrap treats the sample we have as the best available stand-in for the population and simulates that resampling instead.
+
+## Where each method breaks
+
+Neither method can fix a bad dataset, and each has its own blind spots.
+
+The **bootstrap** cannot create values it has never seen. With very small n, below roughly ten, its intervals are unreliable and usually too narrow, and it cannot produce tail events the data never contained. It assumes observations are independent, so monitoring time series and spatially clustered samples need a block bootstrap; without one, intervals come out too narrow. Values below the detection limit need separate treatment, such as Kaplan–Meier or regression on order statistics, before bootstrapping. And it cannot repair a sample that does not represent the population: if every sample was taken in the dry season, the bootstrap gives a precise answer about the dry season only.
+
+**Monte Carlo** is only as good as its input distributions. A guessed uniform or triangular range produces an output band that looks rigorous but mostly reflects the assumptions. And if inputs that move together are sampled independently, the output spread is wrong. In a real catchment, concentration often falls as flow rises through dilution; the illustration above ignores that for simplicity, and a real assessment should not.
+
+## Using them together
+
+The strongest workflow in mine-water uncertainty analysis combines the two. Use the bootstrap on field or laboratory data to build defensible input distributions, then use Monte Carlo to carry those distributions through the hydrological or geochemical model, whether a water balance or a PHREEQC simulation. That is better than assuming the input distributions directly, as long as each dataset is large enough to bootstrap.
+
+The rule of thumb is short. Bootstrap when you need the uncertainty of an *estimate* that has no reliable formula for your data. Use Monte Carlo when you need to see how uncertain *inputs* propagate through a model. Neither one makes up for a poor sampling design.
+
+*Figures use synthetic data for illustration only.*
