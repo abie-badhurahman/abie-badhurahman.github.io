@@ -77,3 +77,16 @@ The chain is therefore: geometric area corrected for shape and size, multiplied 
 A kinetic model with a carefully chosen rate constant and a careless surface area is precise in the wrong place. Before arguing about the rate constant, it is worth asking which surface is in the model: geometric, BET or reactive; which sphericity, if any; and whether the size behind it is a median or a Sauter mean. Each of those choices can move the predicted rate further than the rate constant does.
 
 *Figures use illustrative values.*
+
+## References
+
+- Brunauer, S., Emmett, P. H., & Teller, E. (1938). Adsorption of gases in multimolecular layers. *Journal of the American Chemical Society*, 60(2), 309–319. [doi:10.1021/ja01269a023](https://doi.org/10.1021/ja01269a023)
+- Hammarstrom, J. M., Sibrell, P. L., & Belkin, H. E. (2003). Characterization of limestone reacted with acid-mine drainage in a pulsed limestone bed treatment system at the Friendship Hill National Historical Site, Pennsylvania, USA. *Applied Geochemistry*, 18(11), 1705–1721. [doi:10.1016/S0883-2927(03)00105-7](https://doi.org/10.1016/S0883-2927(03)00105-7)
+- Krumbein, W. C. (1941). Measurement and geological significance of shape and roundness of sedimentary particles. *Journal of Sedimentary Petrology*, 11(2), 64–72. [doi:10.1306/D42690F3-2B26-11D7-8648000102C1865D](https://doi.org/10.1306/D42690F3-2B26-11D7-8648000102C1865D)
+- Malmström, M. E., Destouni, G., Banwart, S. A., & Strömberg, B. H. E. (2000). Resolving the scale-dependence of mineral weathering rates. *Environmental Science & Technology*, 34(7), 1375–1378. [doi:10.1021/es990682u](https://doi.org/10.1021/es990682u)
+- Parkhurst, D. L., & Appelo, C. A. J. (2013). *Description of input and examples for PHREEQC version 3*. U.S. Geological Survey Techniques and Methods, book 6, chap. A43. [pubs.usgs.gov/tm/06/a43](https://pubs.usgs.gov/tm/06/a43/)
+- Sneed, E. D., & Folk, R. L. (1958). Pebbles in the lower Colorado River, Texas: A study in particle morphogenesis. *The Journal of Geology*, 66(2), 114–150. [doi:10.1086/626490](https://doi.org/10.1086/626490)
+- Wadell, H. (1932). Volume, shape, and roundness of rock particles. *The Journal of Geology*, 40(5), 443–451. [doi:10.1086/623964](https://doi.org/10.1086/623964)
+- Wadell, H. (1935). Volume, shape, and roundness of quartz particles. *The Journal of Geology*, 43(3), 250–280.
+- White, A. F., & Brantley, S. L. (2003). The effect of time on the weathering of silicate minerals: Why do weathering rates differ in the laboratory and field? *Chemical Geology*, 202(3–4), 479–506. [doi:10.1016/j.chemgeo.2003.03.001](https://doi.org/10.1016/j.chemgeo.2003.03.001)
+- Williamson, M. A., & Rimstidt, J. D. (1994). The kinetics and electrochemical rate-determining step of aqueous pyrite oxidation. *Geochimica et Cosmochimica Acta*, 58(24), 5443–5454. [doi:10.1016/0016-7037(94)90241-0](https://doi.org/10.1016/0016-7037(94)90241-0)

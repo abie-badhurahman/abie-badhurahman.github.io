@@ -67,3 +67,13 @@ The strongest workflow in mine-water uncertainty analysis combines the two. Use 
 The rule of thumb is short. Bootstrap when you need the uncertainty of an *estimate* that has no reliable formula for your data. Use Monte Carlo when you need to see how uncertain *inputs* propagate through a model. Neither one makes up for a poor sampling design.
 
 *Figures use synthetic data for illustration only.*
+
+## References
+
+- Davison, A. C., & Hinkley, D. V. (1997). *Bootstrap Methods and their Application*. Cambridge University Press.
+- Efron, B. (1979). Bootstrap methods: Another look at the jackknife. *The Annals of Statistics*, 7(1), 1–26. [doi:10.1214/aos/1176344552](https://doi.org/10.1214/aos/1176344552)
+- Efron, B. (1987). Better bootstrap confidence intervals. *Journal of the American Statistical Association*, 82(397), 171–185. [doi:10.1080/01621459.1987.10478410](https://doi.org/10.1080/01621459.1987.10478410)
+- Efron, B., & Tibshirani, R. J. (1993). *An Introduction to the Bootstrap*. Chapman & Hall.
+- Helsel, D. R., Hirsch, R. M., Ryberg, K. R., Archfield, S. A., & Gilroy, E. J. (2020). *Statistical Methods in Water Resources*. U.S. Geological Survey Techniques and Methods, book 4, chap. A3. [doi:10.3133/tm4a3](https://doi.org/10.3133/tm4a3)
+- Künsch, H. R. (1989). The jackknife and the bootstrap for general stationary observations. *The Annals of Statistics*, 17(3), 1217–1241. [doi:10.1214/aos/1176347265](https://doi.org/10.1214/aos/1176347265)
+- Metropolis, N., & Ulam, S. (1949). The Monte Carlo method. *Journal of the American Statistical Association*, 44(247), 335–341. [doi:10.1080/01621459.1949.10483310](https://doi.org/10.1080/01621459.1949.10483310)
