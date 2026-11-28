@@ -36,7 +36,24 @@ A custom domain (e.g. abiebadhurahman.com) is optional, ~USD 10–15/year.
 | CV | On request by email — not published on the site |
 | Photo | Put `profile.jpg` in `files/`, uncomment `image:` in `index.qmd` |
 
-## 5. Interactivity
+## 5. Posting a thought
+
+Create `thoughts/posts/YYYY-MM-DD-short-title/index.qmd`:
+
+```
+---
+title: "Your title"
+description: "One-line summary shown in the list"
+date: 2026-12-01
+categories: [pit lakes, regulation]
+---
+
+Your text in Markdown. Images go in the same folder: ![caption](figure.jpg)
+```
+
+Commit it on github.com (Add file → Create new file, type the path above) and the site rebuilds.
+
+## 6. Interactivity
 
 - **Observable JS** (`{ojs}` blocks): sliders, calculators, charts — runs in the browser, no setup. See the water-mixing page.
 - **Python** (`{python}` blocks, Plotly/Folium/geemap): needs Python + Jupyter locally. Add `execute: freeze: auto` under `project:` in `_quarto.yml` so GitHub doesn't need Python, and commit the `_freeze/` folder.

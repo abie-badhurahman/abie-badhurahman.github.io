@@ -1,0 +1,14 @@
+---
+title: "Thoughts on Mining Environment"
+subtitle: "Notes and opinions on mining, water, land and closure in Indonesia"
+toc: false
+listing:
+  contents: posts
+  type: default
+  sort: "date desc"
+  categories: true
+  feed: true
+  fields: [date, title, description, categories, reading-time]
+---
+
+Personal views, not those of CoRE MEMC, ITB or any client.

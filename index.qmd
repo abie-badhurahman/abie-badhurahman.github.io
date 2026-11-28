@@ -35,4 +35,5 @@ I work on mining environment problems in Indonesia: acid mine drainage (AMD), hy
 - [Experience](experience.qmd): positions, areas of work, education and skills
 - [Research](research/index.qmd): research themes
 - [Publications](publications.qmd): journal articles and conference papers
+- [Thoughts on Mining Environment](thoughts/index.qmd): my notes and opinions
 - [Mining with Moojaboo](moojaboo/index.qmd): weekly mining explainers
