@@ -4,7 +4,9 @@ subtitle: "Researcher and Mining Engineer · CoRE MEMC, FTTM ITB"
 toc: false
 about:
   template: trestles
-  # image: files/profile.jpg   # add a square photo here and uncomment
+  image: files/profile.jpg
+  image-shape: rounded
+  image-width: 14em
   links:
     - icon: envelope
       text: Email
