@@ -3,6 +3,7 @@ project:
   output-dir: _site
   resources:
     - moojaboo/media/
+    - cv/cv.enc
 
 website:
   title: "Abie Badhurahman"

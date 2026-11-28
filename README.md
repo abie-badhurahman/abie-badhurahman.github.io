@@ -33,7 +33,7 @@ A custom domain (e.g. abiebadhurahman.com) is optional, ~USD 10–15/year.
 | New Moojaboo post | Copy `moojaboo/posts/2026-11-28-welcome/`, rename by date, edit |
 | New research page | Copy `research/projects/water-mixing/`, rename, edit |
 | Add publication | Edit `publications.qmd` |
-| CV | On request by email — not published on the site |
+| CV | Login page `cv/` — the PDF is published only encrypted (`cv/cv.enc`, AES-256-GCM, key = PBKDF2-SHA256 of `username:password`, 600k iterations). Ask Claude to re-encrypt when the CV or password changes. |
 | Photo | Put `profile.jpg` in `files/`, uncomment `image:` in `index.qmd` |
 
 ## 5. Posting a thought

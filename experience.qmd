@@ -5,7 +5,7 @@ toc: true
 ---
 
 ::: {.callout-note appearance="simple"}
-The full CV with the project and client list is available on request: [abiebadhurahman@gmail.com](mailto:abiebadhurahman@gmail.com?subject=CV%20request).
+The full CV with the project and client list is available [with a login](cv/index.qmd), or on request: [abiebadhurahman@gmail.com](mailto:abiebadhurahman@gmail.com?subject=CV%20request).
 :::
 
 

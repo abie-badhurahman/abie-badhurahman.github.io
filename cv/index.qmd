@@ -1,0 +1,44 @@
+---
+title: "Curriculum Vitae"
+toc: false
+---
+
+The full CV, with the project and client list, is shared with people I have given access to. If you need access, email [abiebadhurahman@gmail.com](mailto:abiebadhurahman@gmail.com?subject=CV%20request).
+
+```{=html}
+<form id="cv-login" style="max-width:380px;margin:1.5rem 0;display:flex;flex-direction:column;gap:.75rem" autocomplete="off">
+  <label for="cv-user" style="font-weight:600">Username</label>
+  <input id="cv-user" name="username" type="text" required class="form-control" autocomplete="username">
+  <label for="cv-pass" style="font-weight:600">Password</label>
+  <input id="cv-pass" name="password" type="password" required class="form-control" autocomplete="current-password">
+  <button id="cv-btn" type="submit" class="btn btn-primary" style="margin-top:.5rem">Sign in</button>
+  <p id="cv-msg" role="status" aria-live="polite" style="margin:0;min-height:1.5em"></p>
+</form>
+<div id="cv-ok" hidden>
+  <p><strong>Access granted.</strong></p>
+  <p><a id="cv-dl" class="btn btn-primary" download="Abie_BADHURAHMAN_CV.pdf">Download CV (PDF)</a>
+     <a id="cv-view" class="btn btn-outline-secondary" target="_blank" rel="noopener">Open in new tab</a></p>
+</div>
+<script>
+(function(){
+  const form=document.getElementById('cv-login'), msg=document.getElementById('cv-msg'), btn=document.getElementById('cv-btn');
+  form.addEventListener('submit', async function(e){
+    e.preventDefault();
+    msg.textContent='Checking…'; btn.disabled=true;
+    try{
+      const u=document.getElementById('cv-user').value.trim(), p=document.getElementById('cv-pass').value;
+      const buf=new Uint8Array(await (await fetch('cv.enc',{cache:'no-store'})).arrayBuffer());
+      const salt=buf.slice(0,16), iv=buf.slice(16,28), ct=buf.slice(28);
+      const base=await crypto.subtle.importKey('raw', new TextEncoder().encode(u+':'+p), 'PBKDF2', false, ['deriveKey']);
+      const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:600000,hash:'SHA-256'}, base, {name:'AES-GCM',length:256}, false, ['decrypt']);
+      const pdf=await crypto.subtle.decrypt({name:'AES-GCM',iv:iv}, key, ct);
+      const url=URL.createObjectURL(new Blob([pdf],{type:'application/pdf'}));
+      document.getElementById('cv-dl').href=url; document.getElementById('cv-view').href=url;
+      form.hidden=true; document.getElementById('cv-ok').hidden=false;
+    }catch(err){
+      msg.textContent='Wrong username or password.';
+    }finally{ btn.disabled=false; }
+  });
+})();
+</script>
+```
