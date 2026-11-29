@@ -1,0 +1,240 @@
+---
+title: "Curah hujan ekstrem dan risiko sump meluap"
+description: "Dari curah hujan harian ke maksimum tahunan, pencocokan Gumbel, debit rencana dan peluang binomial bangunan terlimpasi selama umur layannya, dengan lima cara perhitungan ini keliru dalam praktik."
+date: 2026-11-29
+lang: id
+categories: [hujan ekstrem, hidrologi, air tambang, statistik]
+image: ../../../../thoughts/posts/2026-11-29-rainfall-extremes/gumbel-plot.jpg
+toc: true
+toc-depth: 2
+bibliography: ../../../../thoughts/posts/2026-11-29-rainfall-extremes/refs.bib
+link-citations: true
+---
+
+Setiap *sump*, kolam pengendapan dan saluran pengalih di tambang dirancang untuk hujan rencana: "hujan kala ulang 10 tahun", "hujan kala ulang 25 tahun". Ungkapan itu terdengar seperti janji bahwa hujan tersebut datang sekali dalam satu dekade. Bukan begitu. Halaman ini mengikuti rantai lengkap dari catatan curah hujan sampai angka rencana itu, lalu mengajukan pertanyaan yang sebenarnya dipedulikan pemilik tambang: **berapa peluang bangunan ini terlimpasi selama masa layannya?** Jawabannya adalah peluang binomial, dan biasanya jauh lebih besar daripada yang diduga orang.
+
+Halaman ini melanjutkan [rujukan distribusi binomial](../2026-11-29-binomial-distribution/index.qmd). Fokusnya di sini adalah ekor catatan curah hujan: nilai ekstrem, bukan rata-rata.
+
+::: {.callout-note appearance="simple"}
+**Datanya sintetis.** Data ini adalah 30 tahun curah hujan harian yang dibangkitkan untuk pengajaran, dengan musim hujan berpuncak pada Januari, rata-rata total tahunan 2.394 mm dan rata-rata 6,6 mm/hari. Setiap angka di halaman ini dihitung dari deret tersebut. Catatan lokasi sungguhan akan memberi nilai berbeda tetapi pelajaran yang sama.
+:::
+
+## Langkah 1. Data harian mentah
+
+Sebagian besar hari dalam setahun di daerah tropis kering atau hujan ringan, dan segelintir badai mendominasi. Tahun sintetis 1995 berjumlah 2.565 mm, tetapi pertanyaan desain hanya memakai satu angka darinya: hari terbesar, 149,2 mm pada 13 Februari.
+
+![Curah hujan harian untuk satu tahun sintetis. Batang yang disorot adalah maksimum tahunan.](../../../../thoughts/posts/2026-11-29-rainfall-extremes/daily-rainfall.jpg){fig-alt="Diagram batang curah hujan harian selama satu tahun, sebagian besar di bawah 40 mm, dengan musim hujan dari Desember sampai April. Satu batang yang disorot setinggi 149,2 mm pada pertengahan Februari adalah maksimum tahunan."}
+
+## Langkah 2. Simpan hanya maksimum tahunan
+
+Ulangi untuk ke-30 tahun dan simpan curah hujan harian terbesar setiap tahun. Deret **maksimum blok** ini berisi 30 nilai: rata-rata 130,5 mm, simpangan baku 33,5 mm, rentang 90,5 sampai 238,3 mm. Sebanyak 10.920 hari lainnya dalam catatan dikesampingkan.
+
+Kini setiap tahun menjadi satu percobaan: maksimumnya melampaui suatu kedalaman tertentu atau tidak. Pembingkaian itulah yang memungkinkan binomial masuk di Langkah 6.
+
+## Langkah 3. Rata-rata tidak memprediksi nilai ekstrem
+
+Intuisi yang umum adalah tahun yang lebih basah punya badai lebih besar. Catatan menunjukkan sebaliknya.
+
+![Setiap titik adalah satu tahun: total tahunan terhadap curah hujan harian terbesar. Warna emas menandai tahun terbasah dan tahun dengan badai terbesar.](../../../../thoughts/posts/2026-11-29-rainfall-extremes/total-vs-maximum.jpg){fig-alt="Sebaran 30 tahun. Total tahunan berkisar sekitar 1.700 sampai 3.040 mm dan maksimum tahunan 90 sampai 238 mm tanpa tren yang jelas; r sama dengan 0,13. Tahun terbasah hanya punya maksimum 115 mm, dan badai terbesar 238 mm terjadi pada tahun dengan total rata-rata."}
+
+Korelasinya lemah (r = 0,13; Spearman 0,16). Tahun terbasah, 3.040 mm, punya maksimum biasa saja, 115 mm. Tahun dengan badai terbesar, 238 mm, punya total mendekati rata-rata, 2.471 mm. Total ditentukan oleh berapa banyak hari hujan dalam setahun; maksimum ditentukan oleh ekor satu hari saja.
+
+Ada pula kesenjangan skala. Rata-rata curah hujan harian 6,6 mm; rata-rata maksimum tahunan 130 mm, sekitar 20 kali lebih besar. Desain berada di ekor itu, yang tidak dapat ditunjukkan oleh rata-rata maupun total tahunan. Hubungan keduanya bersifat statistik, bukan tahun demi tahun. Kedalaman rencana ditulis sebagai rata-rata maksimum tahunan ditambah kelipatan sebarannya [@chow1988]:
+
+$$x_T = \bar{x} + K_T \, s$$
+
+dengan $\bar{x}$ dan $s$ adalah rata-rata dan simpangan baku **maksimum tahunan** (bukan curah hujan harian), dan $K_T$ adalah faktor frekuensi untuk kala ulang $T$.
+
+## Langkah 4. Cocokkan distribusi nilai ekstrem
+
+Maksimum tahunan mengikuti distribusi nilai ekstrem, bukan distribusi normal. Pilihan klasiknya adalah distribusi Gumbel (EV1) [@gumbel1958]:
+
+$$F(x) = \exp\!\left[-\exp\!\left(-\frac{x-u}{\alpha}\right)\right], \qquad \alpha = \frac{\sqrt{6}\,s}{\pi} = 26{,}13 \text{ mm}, \quad u = \bar{x} - 0{,}5772\,\alpha = 115{,}39 \text{ mm}$$
+
+yang di sini dicocokkan dengan metode momen. Kedalaman rencana untuk kala ulang $T$ adalah $x_T = u - \alpha \ln[-\ln(1 - 1/T)]$.
+
+Untuk memeriksa kecocokan, plot maksimum yang diurutkan terhadap variat tereduksi $y = -\ln(-\ln F)$, dengan $F = m/(n+1)$ (posisi plot Weibull). Data Gumbel jatuh pada garis lurus.
+
+![Plot peluang Gumbel dari 30 maksimum tahunan, dengan garis hasil pencocokan dan penanda kala ulang.](../../../../thoughts/posts/2026-11-29-rainfall-extremes/gumbel-plot.jpg){fig-alt="Maksimum tahunan yang diurutkan diplot terhadap variat tereduksi Gumbel, terletak dekat garis lurus hasil pencocokan. Titik terbesar, 238 mm, berada jauh di atas garis di ujung kanan. Penanda vertikal menunjukkan T sama dengan 2, 10, 50 dan 100 tahun."}
+
+Kecocokannya dapat diterima (Kolmogorov–Smirnov D = 0,156, p = 0,41). Badai 238 mm berada di ujung kanan, jauh di atas garis: satu kejadian seperti itu sangat berpengaruh pada ekor atas.
+
+| Kala ulang *T* (tahun) | Peluang pelampauan tahunan *p* = 1/*T* | *K*~*T*~ | Kedalaman rencana *x*~*T*~ (mm/hari) | Tahun terlampaui dalam catatan |
+|--:|--:|--:|--:|--:|
+| 2 | 0,50 | −0,16 | 125,0 | 12 |
+| 5 | 0,20 | 0,72 | 154,6 | 7 |
+| 10 | 0,10 | 1,30 | 174,2 | 2 |
+| 25 | 0,04 | 2,04 | 199,0 | 1 |
+| 50 | 0,02 | 2,59 | 217,3 | 1 |
+| 100 | 0,01 | 3,14 | 235,6 | 1 |
+
+Praktik di Indonesia menurut SNI 2415:2016 mencocokkan beberapa distribusi kandidat (normal, log-normal, log-Pearson III, Gumbel) dan memilih berdasarkan uji kecocokan [@bsn2016]. Apa pun distribusinya, dengan data 30 tahun setiap nilai kala ulang 100 tahun adalah ekstrapolasi dan membawa ketidakpastian yang lebar (Asumsi 3 di bawah).
+
+## Langkah 5. Dari hujan rencana ke debit rencana
+
+Untuk daerah tangkapan *sump* yang kecil (luas A = 0,5 km², koefisien limpasan C = 0,9, waktu konsentrasi t~c~ = 1 jam), ubah kedalaman harian menjadi intensitas dengan rumus Mononobe, lalu menjadi debit puncak dengan metode rasional:
+
+$$I = \frac{R_{24}}{24}\left(\frac{24}{t_c}\right)^{2/3}, \qquad Q = 0{,}278 \, C \, I \, A$$
+
+| *T* (tahun) | *R*~24~ (mm) | *I* (mm/jam) | *Q* (m³/s) |
+|--:|--:|--:|--:|
+| 10 | 174,2 | 60,4 | 7,56 |
+| 25 | 199,0 | 69,0 | 8,63 |
+| 50 | 217,3 | 75,3 | 9,42 |
+
+Beralih dari desain kala ulang 10 tahun ke 50 tahun menaikkan debit rencana 25%. Langkah 6 menunjukkan apa yang dibeli oleh kapasitas tambahan itu.
+
+## Langkah 6. Risiko hidraulik bersifat binomial
+
+Perlakukan setiap tahun umur bangunan sebagai satu percobaan. "Sukses" adalah tahun yang maksimumnya melampaui nilai rencana, dengan peluang *p* = 1/*T*. Selama umur rencana *n* tahun, jumlah tahun pelampauan adalah X ~ Bin(*n*, 1/*T*), sehingga
+
+$$\text{Risiko} = P(X \ge 1) = 1 - \left(1 - \frac{1}{T}\right)^{n}, \qquad T_{\text{perlu}} = \frac{1}{1 - (1 - R)^{1/n}}$$
+
+| Umur rencana *n* (tahun) | *T* = 5 | *T* = 10 | *T* = 25 | *T* = 50 | *T* = 100 |
+|--:|--:|--:|--:|--:|--:|
+| 1 | 0,20 | 0,10 | 0,04 | 0,02 | 0,01 |
+| 5 | 0,67 | 0,41 | 0,18 | 0,10 | 0,05 |
+| 10 | 0,89 | 0,65 | 0,34 | 0,18 | 0,10 |
+| 20 | 0,99 | 0,88 | 0,56 | 0,33 | 0,18 |
+| 25 | 1,00 | 0,93 | 0,64 | 0,40 | 0,22 |
+
+**Hujan kala ulang 10 tahun bukan hujan yang datang sekali dalam sepuluh tahun.** Selama umur 10 tahun, peluangnya terlampaui paling sedikit sekali adalah 65%; P(tepat satu tahun pelampauan) = 0,39 dan P(dua atau lebih) = 0,26. Untuk menahan risiko pada 10% selama umur 10 tahun diperlukan T ≈ 95 tahun; selama 20 tahun, T ≈ 190 tahun.
+
+Gunakan penjelajah untuk mengatur kala ulang, umur rencana dan risiko yang dapat diterima.
+
+```{=html}
+<style>
+.rx{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:22px;margin:10px 0 24px}
+.rx .fig{position:relative;min-height:300px;border-bottom:2px solid currentColor}
+.rx .fig svg{position:absolute;inset:0;width:100%;height:100%}
+.rx label{display:flex;justify-content:space-between;font-size:14px;font-weight:600;margin-top:10px}
+.rx output{font-variant-numeric:tabular-nums}
+.rx input[type=range]{width:100%;accent-color:#1f5f5b;height:30px}
+.rx .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.rx .stats div{background:rgba(31,95,91,.07);padding:8px 10px}
+.rx .stats b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+.rx .stats span{font-size:12.5px;opacity:.75}
+.rx .big{grid-column:1/-1}.rx .big b{font-size:30px;color:#1f5f5b}
+@media(max-width:760px){.rx{grid-template-columns:1fr}.rx .fig{min-height:250px}}
+</style>
+<div class="rx">
+<div class="fig"><svg id="rxChart" role="img" aria-label="Peluang setiap jumlah tahun pelampauan selama umur rencana"></svg></div>
+<div>
+<label for="rxT">Kala ulang T (tahun) <output id="rxTO">10</output></label><input type="range" id="rxT" min="2" max="200" step="1" value="10">
+<label for="rxN">Umur rencana n (tahun) <output id="rxNO">10</output></label><input type="range" id="rxN" min="1" max="50" step="1" value="10">
+<label for="rxR">Risiko yang dapat diterima <output id="rxRO">10%</output></label><input type="range" id="rxR" min="1" max="50" step="1" value="10">
+<div class="stats">
+<div class="big"><span>Risiko paling sedikit satu pelampauan</span><b id="rxRisk">0.651</b></div>
+<div><span>Kedalaman rencana x<sub>T</sub></span><b id="rxX">174 mm</b></div>
+<div><span>Pelampauan yang diharapkan n/T</span><b id="rxE">1.00</b></div>
+<div class="big"><span>T yang diperlukan untuk risiko itu selama n tahun</span><b id="rxReq" style="font-size:22px">95 tahun</b></div>
+</div>
+</div>
+</div>
+<script>
+(function(){
+const $=id=>document.getElementById(id),A=26.1296,U=115.388,s=$('rxChart');
+const lf=[0];for(let i=1;i<=60;i++)lf[i]=lf[i-1]+Math.log(i);
+function draw(){
+const T=+$('rxT').value,n=+$('rxN').value,R=+$('rxR').value/100,p=1/T;
+$('rxTO').textContent=T;$('rxNO').textContent=n;$('rxRO').textContent=Math.round(R*100)+'%';
+$('rxRisk').textContent=(1-(1-p)**n).toFixed(3).replace('.',',');
+$('rxX').textContent=Math.round(U-A*Math.log(-Math.log(1-p)))+' mm';
+$('rxE').textContent=(n*p).toFixed(2).replace('.',',');
+const req=1/(1-(1-R)**(1/n));$('rxReq').textContent=Math.round(req).toLocaleString('id-ID')+' tahun';
+const K=Math.min(n,5),d=[];let c=0;
+for(let k=0;k<K;k++){const v=Math.exp(lf[n]-lf[k]-lf[n-k]+k*Math.log(p)+(n-k)*Math.log(1-p));d.push(v);c+=v}
+if(n>K)d.push(Math.max(0,1-c));else d.push(p**n);
+const lab=d.map((_,k)=>k<K?String(k):(n>K?K+'+':String(K)));
+const W=s.clientWidth,H=s.clientHeight,L=44,Rr=10,Tp=14,B=40,w=W-L-Rr,h=H-Tp-B;
+const X=k=>L+(k+.5)*w/d.length,Y=v=>Tp+h-v*h,ink=getComputedStyle(s).color||'#222',mute='#888';
+let g='';[0,.25,.5,.75,1].forEach(v=>{g+=`<line x1="${L}" x2="${W-Rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(128,128,128,.25)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="${mute}">${v}</text>`});
+const bw=Math.min(w/d.length*.65,56);
+d.forEach((v,k)=>{g+=`<rect x="${X(k)-bw/2}" y="${Y(v)}" width="${bw}" height="${Y(0)-Y(v)}" fill="${k===0?'#c8cfcd':'#1f5f5b'}"/><text x="${X(k)}" y="${Y(v)-6}" text-anchor="middle" font-size="12" fill="${ink}">${v.toFixed(2).replace('.',',')}</text><text x="${X(k)}" y="${Tp+h+16}" text-anchor="middle" font-size="12" fill="${mute}">${lab[k]}</text>`});
+g+=`<line x1="${L}" x2="${W-Rr}" y1="${Tp+h}" y2="${Tp+h}" stroke="${ink}" stroke-width="1.5"/><text x="${L+w/2}" y="${H-4}" text-anchor="middle" font-size="12" fill="${mute}">Jumlah tahun pelampauan selama umur rencana</text>`;
+s.innerHTML=g}
+['rxT','rxN','rxR'].forEach(id=>$(id).addEventListener('input',draw));
+new ResizeObserver(draw).observe(s);draw();
+})();
+</script>
+```
+
+## Apa yang memutus rantai ini
+
+Rumus binomial jarang menjadi titik lemah. Yang gagal adalah peluang yang dimasukkan ke dalamnya. Setiap asumsi di bawah dikuantifikasi pada catatan sintetis yang sama, dengan kedalaman rencana kala ulang 10 tahun, 174 mm/hari, sebagai acuan.
+
+### 1. Stasioneritas: perubahan iklim menggeser *p*
+
+**Diasumsikan:** *p* = 1/*T* yang sama di setiap tahun umur rencana.
+
+**Mengapa gagal:** udara yang lebih hangat menahan sekitar 7% lebih banyak uap air per °C, mengikuti hubungan Clausius–Clapeyron, dan hujan lebat bergantung pada uap air yang tersedia itu [@trenberth2003]. Hujan berdurasi pendek bahkan bisa meningkat lebih cepat. Pembukaan lahan dan pemadatan di daerah tangkapan juga mengubah limpasan meskipun curah hujannya tidak berubah.
+
+**Seberapa besar:** jika peluang pelampauan tahunan dari desain kala ulang 100 tahun bergeser dari 0,01 ke 0,02 selama umur 25 tahun, risikonya adalah 1 − ∏(1 − *p*~*i*~) = **0,31**, bukan 0,22. Menaikkan seluruh pencocokan Gumbel sebesar 10% saja mengubah kedalaman kala ulang 100 tahun yang lama (236 mm) menjadi kejadian kala ulang **44 tahun**, dan risiko 25 tahunnya menjadi 0,43.
+
+**Yang perlu dilakukan:** uji tren maksimum tahunan sebelum pencocokan, dengan uji Mann–Kendall dan kemiringan Sen [@mann1945; @sen1968]. Untuk bangunan berumur panjang, tambahkan faktor perubahan iklim atau cocokkan GEV non-stasioner dengan parameter lokasi yang berubah terhadap waktu. Dengan data 30 tahun, gagal mendeteksi tren bukan bukti bahwa tren itu tidak ada.
+
+### 2. Kebebasan antartahun: tahun basah mengelompok
+
+**Diasumsikan:** pelampauan pada satu tahun tidak memberi tahu apa pun tentang tahun berikutnya.
+
+**Mengapa gagal:** ENSO dan *Indian Ocean Dipole* menciptakan fase basah dan kering yang berlangsung beberapa tahun. Tahun La Niña di Indonesia cenderung membawa nilai ekstrem yang lebih besar, sehingga pelampauan datang beruntun.
+
+**Seberapa besar:** bayangkan model rezim di mana umur rencana 10 tahun seluruhnya jatuh pada fase basah 30% dari waktu (*p* = 0,20) dan selebihnya pada fase kering (*p* = 0,057). Rata-rata jangka panjangnya tetap *p* = 0,10.
+
+![Peluang paling sedikit k tahun pelampauan dalam umur 10 tahun: binomial dengan tahun yang saling bebas dibanding model rezim basah/kering dengan rata-rata p yang sama.](../../../../thoughts/posts/2026-11-29-rainfall-extremes/clustering.jpg){fig-alt="Batang berpasangan untuk paling sedikit 1, 2, 3 dan 4 tahun pelampauan. Paling sedikit 1: binomial 0,651, rezim 0,579. Paling sedikit 2: keduanya 0,26. Paling sedikit 3: binomial 0,070, rezim 0,108. Paling sedikit 4: binomial 0,013, rezim 0,037."}
+
+Pengelompokan menurunkan peluang paling sedikit satu pelampauan, karena sebagian umur rencana jatuh seluruhnya pada fase kering. Tetapi pengelompokan menaikkan peluang tiga kali atau lebih sekitar 1,5 kali, dan empat kali atau lebih hampir 3 kali. Limpasan berulang itulah yang menggerus pelimpah, menggelontorkan sedimen ke hilir dan menarik perhatian regulator.
+
+**Yang perlu dilakukan:** periksa autokorelasi maksimum tahunan. Bila ada sinyal ENSO, cocokkan terpisah per fase atau gunakan indeks ENSO sebagai kovariat. Anggap taksiran binomial untuk pelampauan berganda sebagai batas bawah.
+
+### 3. *p* diketahui pasti: ketidakpastian pencocokan
+
+**Diasumsikan:** *p* = 1/*T* adalah konstanta tetap. Kenyataannya *p* berasal dari distribusi yang dicocokkan pada hanya 30 angka.
+
+**Seberapa besar:** mengambil ulang 30 maksimum tahunan dengan pengembalian dan mencocokkan ulang Gumbel 5.000 kali memberi sebaran di bawah ini.
+
+![Distribusi bootstrap kedalaman kala ulang 10 tahun, kedalaman kala ulang 100 tahun, dan risiko umur 10 tahun, dengan selang 90% diarsir.](../../../../thoughts/posts/2026-11-29-rainfall-extremes/bootstrap.jpg){fig-alt="Tiga histogram. Kedalaman kala ulang 10 tahun berkisar 152 sampai 194 mm (90%), kedalaman kala ulang 100 tahun 195 sampai 269 mm, dan risiko selama umur 10 tahun 0,27 sampai 0,85, dengan taksiran titik 174 mm, 236 mm dan 0,65."}
+
+Peluang pelampauan tahunan sebenarnya dari desain 174 mm bisa di mana saja dari 0,031 sampai 0,175, bukan tepat 0,10. Selama umur 10 tahun, "risiko 65%" yang dikutip sebenarnya berada di antara 27% dan 85%. Badai tunggal 238 mm menyumbang banyak dari ketidakpastian ini: buang badai itu, dan setiap kuantil ekor atas turun cukup jelas.
+
+**Yang perlu dilakukan:** laporkan kedalaman rencana beserta pita kepercayaannya, dan rancang bangunan kritis pada batas atasnya atau rambatkan ketidakpastian penuh dengan pencocokan Bayesian. Perpanjang catatan efektif dengan analisis frekuensi regional, yang menggabungkan stasiun-stasiun terdekat [@hosking1997].
+
+### 4. Skala waktu sudah tepat: hujan harian versus sub-harian
+
+**Diasumsikan:** total harian dapat diubah dengan andal menjadi intensitas durasi pendek yang menentukan debit puncak.
+
+**Mengapa gagal:** ada dua masalah terpisah.
+
+- **Jam baca tetap.** Penakar yang dibaca dari pukul 07.00 sampai 07.00 memotong badai menjadi dua "hari", sehingga maksimum harian yang tercatat lebih kecil daripada maksimum sebenarnya dalam 24 jam mana pun. Koreksi bakunya, dari karya Hershfield dan Wilson dan dipakai dalam atlas frekuensi curah hujan Amerika Serikat, mengalikannya dengan sekitar 1,13 [@hershfield1961].
+- **Bentuk badai tetap.** Mononobe menetapkan kedalaman 1 jam sebesar 34,7% dari kedalaman harian. Badai konvektif tropis sering mencurahkan jauh lebih banyak pada jam pertamanya. Pada 50%, intensitas 1 jam, dan dengan demikian debit puncak, sekitar 44% lebih tinggi.
+
+Daerah tangkapan *sump* seluas 0,5 km² merespons dalam 15 sampai 60 menit, sehingga debit rencananya hampir seluruhnya bergantung pada intensitas durasi pendek, yang tidak diukur oleh catatan harian.
+
+**Yang perlu dilakukan:** pasang penakar hujan otomatis di lokasi; data sub-harian beberapa tahun saja sudah dapat mengkalibrasi rasio harian-ke-jam atau kurva IDF lokal. Terapkan faktor 1,13 pada data harian dengan jam baca tetap. Perlakukan Mononobe sebagai kasus sensitivitas, bukan jawaban.
+
+### 5. Kala ulang hujan sama dengan kala ulang kegagalan
+
+**Diasumsikan:** hujan kala ulang 50 tahun menghasilkan debit kala ulang 50 tahun, dan debit kala ulang 50 tahun melimpasi bangunan yang dirancang untuknya.
+
+**Mengapa gagal:**
+
+- **Kelembapan anteseden.** Setelah seminggu hujan, koefisien limpasan mendekati 1; setelah kemarau, badai yang sama menghasilkan limpasan jauh lebih sedikit.
+- **Tampungan.** *Sump* yang setengah penuh meluap oleh badai yang lebih kecil, sehingga total beberapa hari sama pentingnya dengan puncak satu hari.
+- **Operasi.** Pompa yang rusak, listrik padam atau saluran masuk yang tersumbat menurunkan kapasitas nyata di bawah kapasitas rencana.
+
+**Seberapa besar:** misalkan luapan memerlukan hujan kala ulang 10 tahun dan *sump* lebih dari setengah penuh, yang terjadi 30% dari waktu. Jika keduanya saling bebas, kala ulang luapan adalah 1/(0,1 × 0,3) ≈ 33 tahun. Tetapi keduanya berkorelasi: *sump* penuh justru pada periode basah, ketika badai besar lebih mungkin terjadi, sehingga kala ulang luapan sebenarnya bisa mendekati 10 tahun.
+
+**Yang perlu dilakukan:** untuk bangunan dengan tampungan, jalankan neraca air harian kontinu sepanjang seluruh catatan, termasuk pemompaan. Hitung langsung tahun-tahun luapan dan terapkan binomial pada peluang itu.
+
+## Arah kesalahan
+
+Non-stasioneritas, ketidakpastian parameter dan kesenjangan harian-ke-jam biasanya membuat risiko sebenarnya **lebih tinggi** daripada angka nominal. Pengelompokan terutama menaikkan peluang pelampauan **berulang**. Kesenjangan antara kala ulang hujan dan kala ulang banjir bisa mendorong risiko ke arah mana pun, dan hanya simulasi neraca air yang dapat memberi tahu arahnya.
+
+Pesan praktis untuk pengelolaan air tambang: sebutkan hujan rencana sebagai risiko selama umur bangunan, bukan sebagai kala ulang; tunjukkan pita kepercayaannya; dan periksa tren dan pengelompokan dalam catatan curah hujan sebelum memercayai keduanya.
+
+*Semua data curah hujan di halaman ini sintetis. Semua angka dihitung ulang dalam Python (NumPy, SciPy) dari deret yang ditampilkan; bootstrap memakai 5.000 resample. Label gambar dalam bahasa Inggris.*
+
+## Referensi
+
+::: {#refs}
+:::

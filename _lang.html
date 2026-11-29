@@ -2,65 +2,51 @@
 .lang-toggle{display:inline-flex;align-items:center;margin:0 6px;border:1px solid rgba(255,255,255,.55);border-radius:14px;overflow:hidden;font-size:12.5px;line-height:1}
 .lang-toggle button{background:transparent;border:0;color:rgba(255,255,255,.8);padding:5px 9px;cursor:pointer;font-weight:600;letter-spacing:.03em}
 .lang-toggle button.on{background:#fff;color:#1f5f5b}
-.lang-note{font-size:12.5px;opacity:.75;margin:.2rem 0 1rem}
-/* hide Google Translate's own bar and tooltips */
-.skiptranslate iframe,.goog-te-banner-frame,#goog-gt-tt,.goog-te-balloon-frame,.VIpgJd-ZVi9od-ORHb-OEVmcd,.VIpgJd-ZVi9od-aZ2wEe-wOHMyf{display:none!important}
-body{top:0!important}
-.goog-text-highlight{background:none!important;box-shadow:none!important}
-#gt_el{display:none}
+.lang-toggle button:disabled{opacity:.4;cursor:not-allowed}
 </style>
-<div id="gt_el"></div>
 <script>
 (function(){
-  // Hand-written Indonesian pages. Every other page is machine-translated when ID is chosen.
-  var PAIRS=[["/","/id/"],["/experience.html","/id/experience.html"],["/research/","/id/research/"],["/publications.html","/id/publications.html"]];
+  // Every Indonesian page lives at /id/<same path as the English page>.
+  // The ID button is enabled only when that page exists.
   function norm(p){return p.replace(/index\.html$/,"")}
-  var path=norm(location.pathname);
-  var isId=path.indexOf("/id/")===0;
-  function counterpart(p,toId){for(var i=0;i<PAIRS.length;i++){var a=PAIRS[i][toId?0:1];if(norm(a)===p)return PAIRS[i][toId?1:0]}return null}
+  var path=norm(location.pathname), isId=path.indexOf("/id/")===0;
+  function toId(p){return "/id"+p}
+  function toEn(p){return p.slice(3)||"/"}
   function getLang(){try{return localStorage.getItem("site-lang")||"en"}catch(e){return "en"}}
   function setLang(l){try{localStorage.setItem("site-lang",l)}catch(e){}}
-  function setGt(on){
-    var h=location.hostname,v=on?"/en/id":"",exp=on?"":";expires=Thu, 01 Jan 1970 00:00:00 GMT";
-    document.cookie="googtrans="+v+";path=/"+exp;
-    if(h.indexOf(".")>0){document.cookie="googtrans="+v+";path=/;domain="+h+exp;document.cookie="googtrans="+v+";path=/;domain=."+h+exp}
-  }
+  // clear any cookie left by the earlier machine-translation version
+  (function(){var h=location.hostname,x=";expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/";document.cookie="googtrans="+x;if(h.indexOf(".")>0){document.cookie="googtrans="+x+";domain="+h;document.cookie="googtrans="+x+";domain=."+h}})();
+  var cache={};
+  function exists(p){if(!(p in cache))cache[p]=fetch(p,{method:"HEAD",cache:"no-cache"}).then(function(r){return r.ok}).catch(function(){return false});return cache[p]}
   var lang=getLang();
 
-  // Choosing Indonesian sends the four main pages to their hand-written versions.
-  if(lang==="id"&&!isId){var c=counterpart(path,true);if(c){location.replace(c);return}}
-
-  // Toggle in the navbar (visible on mobile too).
-  var cur=isId?"id":lang;
-  var box=document.createElement("div");box.className="lang-toggle notranslate";box.setAttribute("translate","no");box.setAttribute("role","group");box.setAttribute("aria-label","Language / Bahasa");
-  ["en","id"].forEach(function(l){var b=document.createElement("button");b.type="button";b.textContent=l.toUpperCase();b.title=l==="en"?"English":"Bahasa Indonesia";if(l===cur)b.className="on";
-    b.addEventListener("click",function(){if(l===cur)return;setLang(l);
-      var c=counterpart(path,l==="id");
-      if(c){setGt(false);location.href=c;return}
-      if(isId&&l==="en"){location.href="/";return}
-      setGt(l==="id");location.reload()});
-    box.appendChild(b)});
+  var box=document.createElement("div");box.className="lang-toggle";box.setAttribute("role","group");box.setAttribute("aria-label","Language / Bahasa");
+  var bEn=document.createElement("button"),bId=document.createElement("button");
+  bEn.type=bId.type="button";bEn.textContent="EN";bId.textContent="ID";bEn.title="English";bId.title="Bahasa Indonesia";
+  (isId?bId:bEn).className="on";box.append(bEn,bId);
   var tools=document.querySelector(".quarto-navbar-tools")||document.querySelector("#quarto-header .navbar-container");
   if(tools)tools.insertBefore(box,tools.firstChild);
 
   if(isId){
-    // Indonesian labels and links in the navbar on hand-written pages.
+    bEn.addEventListener("click",function(){setLang("en");location.href=toEn(path)+location.hash});
+    // Indonesian labels; navbar links go to the Indonesian page where one exists
     var LBL={"Home":"Beranda","Experience":"Pengalaman","Research":"Riset","Publications":"Publikasi","Thoughts":"Pemikiran"};
     document.querySelectorAll("#quarto-header .nav-link, #quarto-header .navbar-brand").forEach(function(a){
       var t=a.querySelector(".menu-text");if(t&&LBL[t.textContent.trim()])t.textContent=LBL[t.textContent.trim()];
-      var u=new URL(a.href,location.href);if(u.origin!==location.origin)return;
-      var c=counterpart(norm(u.pathname),true);if(c)a.href=c});
-    setGt(false);
+      var u=new URL(a.href,location.href);if(u.origin!==location.origin||u.pathname.indexOf("/id/")===0)return;
+      var p=toId(norm(u.pathname));exists(p).then(function(ok){if(ok)a.href=p})});
     return;
   }
-  if(lang!=="id"){setGt(false);return}
-
-  // Machine translation for Thoughts posts, tools and the rest.
-  document.querySelectorAll("svg,canvas,pre,code,.math,mjx-container,.katex,.navbar-title,.citation,#refs").forEach(function(e){e.setAttribute("translate","no");e.classList.add("notranslate")});
-  var main=document.querySelector("main");
-  if(main){var n=document.createElement("p");n.className="lang-note notranslate";n.setAttribute("translate","no");n.textContent="Halaman ini diterjemahkan otomatis oleh Google Translate dari bahasa Inggris. Istilah teknis bisa kurang tepat; pilih EN untuk teks aslinya.";var h=main.querySelector("header")||main.firstChild;h&&h.nextSibling?main.insertBefore(n,h.nextSibling):main.prepend(n)}
-  setGt(true);
-  window.__gtInit=function(){new google.translate.TranslateElement({pageLanguage:"en",includedLanguages:"id",autoDisplay:false},"gt_el")};
-  var s=document.createElement("script");s.src="https://translate.google.com/translate_a/element.js?cb=__gtInit";s.async=true;document.body.appendChild(s);
+  var idp=toId(path);
+  bId.disabled=true;
+  exists(idp).then(function(ok){
+    if(ok){
+      if(lang==="id"){location.replace(idp+location.hash);return}
+      bId.disabled=false;
+      bId.addEventListener("click",function(){setLang("id");location.href=idp+location.hash});
+    }else{
+      bId.title="Halaman ini belum tersedia dalam bahasa Indonesia";
+    }
+  });
 })();
 </script>

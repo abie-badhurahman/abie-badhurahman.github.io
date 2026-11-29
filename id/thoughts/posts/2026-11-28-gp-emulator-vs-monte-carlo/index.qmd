@@ -1,0 +1,128 @@
+---
+title: "Emulator GP atau Monte Carlo? Ketidakpastian ketika satu kali run model makan waktu satu jam"
+description: "Mengapa emulator *Gaussian process* bukan pesaing Monte Carlo melainkan cara agar Monte Carlo terjangkau, dengan contoh rembesan timbunan yang mencakup desain Latin hypercube, sensitivitas Sobol dan kalibrasi Kennedy–O'Hagan."
+date: 2026-11-28
+lang: id
+categories: [ketidakpastian, statistik, pemodelan, air tambang]
+image: ../../../../thoughts/posts/2026-11-28-gp-emulator-vs-monte-carlo/gp-emulator-workflow.jpg
+---
+
+Analisis ketidakpastian untuk model air tambang biasanya terbentur pada tembok yang sama. Model rembesan MODFLOW/MT3D atau run *reactive transport* memakan puluhan menit sampai berjam-jam, sedangkan analisis Monte Carlo yang layak memerlukan ribuan run. Akibatnya laporan berakhir dengan tiga skenario (rendah, dasar, tinggi) dan satu kalimat bahwa hasilnya "konservatif". Emulator *Gaussian process* (GP) adalah salah satu cara melewati tembok itu, tetapi sering disajikan sebagai alternatif Monte Carlo, padahal bukan.
+
+**Monte Carlo adalah metode pengambilan sampel** untuk merambatkan ketidakpastian: tarik masukan dari distribusinya, jalankan model, lihat sebaran keluarannya. **Emulator GP adalah pengganti statistik yang murah** untuk model yang mahal. Alur kerja yang lazim menjalankan Monte Carlo *pada emulator*, bukan pada simulator. Jadi pertanyaan sebenarnya bukan "emulator atau Monte Carlo?" melainkan "sanggupkah saya menjalankan Monte Carlo pada model sebenarnya, dan jika tidak, bisakah saya memercayai penggantinya?"
+
+## Kapan Monte Carlo langsung sudah cukup
+
+Monte Carlo biasa pada model sebenarnya tidak memerlukan asumsi tentang seberapa mulus model itu. Galat samplingnya mengecil kira-kira sebanding 1/√N berapa pun jumlah masukannya, dan metode ini menangani ambang, diskontinuitas dan perubahan rezim dengan jujur, karena ia hanya menjalankan model di mana pun sampel jatuh. Jika satu run hanya butuh beberapa detik (perhitungan *batch* PHREEQC, neraca air di *spreadsheet*, model kotak sederhana), tidak ada alasan membangun emulator. Jalankan saja modelnya sepuluh ribu kali.
+
+Masalah muncul ketika satu run butuh 40 menit. Lima ribu run berarti sekitar 140 hari komputasi.
+
+## Jalur emulator
+
+Ambil kasus konkret: rembesan dari timbunan batuan berpotensi membentuk asam (PAF) ke sumur pantau di hilir, dimodelkan dengan MODFLOW/MT3D. Keluarannya adalah puncak sulfat di sumur, dan pertanyaannya adalah peluang puncak itu melampaui batas baku mutu. Lima masukan tidak pasti: konduktivitas hidraulik K, imbuhan, fraksi hujan yang menyusup melalui lapisan penutup, laju oksidasi sulfida, dan porositas efektif.
+
+![Dua jalur dari masukan tidak pasti yang sama. Monte Carlo langsung memerlukan ribuan run model penuh. Jalur emulator memakai sekitar 50 run untuk eksperimen yang dirancang, mencocokkan dan memvalidasi GP, lalu menjalankan Monte Carlo pada GP.](../../../../thoughts/posts/2026-11-28-gp-emulator-vs-monte-carlo/gp-emulator-workflow.jpg){fig-alt="Diagram alir. Masukan tidak pasti menuju dua jalur. Kiri: Monte Carlo langsung, 5.000 run model penuh, sekitar 140 hari komputasi, tidak layak. Kanan: 1, desain 50 run LHS, sekitar 33 jam; 2, cocokkan emulator GP; 3, validasi dengan run yang disisihkan, tambah run dan cocokkan ulang bila kecocokan buruk; 4, Monte Carlo pada emulator, 100.000 sampel dalam hitungan detik; hasil: peluang pelampauan dan sensitivitas Sobol."}
+
+Jalur emulator terdiri atas empat langkah.
+
+1. **Desain.** Jalankan model sebenarnya sekitar 10 × d kali, dengan d jumlah masukan yang tidak pasti. Untuk lima masukan berarti 50 run, sekitar 33 jam. Aturan 10d adalah titik awal, bukan jaminan (Loeppky dkk., 2009).
+2. **Pencocokan.** Cocokkan GP pada 50 pasangan masukan–keluaran itu. Kernel Matérn 5/2 anisotropik adalah pilihan bawaan yang masuk akal: setiap masukan punya skala panjangnya sendiri dan respons tidak diasumsikan mulus tak terhingga (Rasmussen & Williams, 2006). Cocokkan besaran yang ditransformasi bila fisikanya menyarankan, misalnya log K, log laju oksidasi dan log sulfat.
+3. **Validasi.** Jalankan 15–20 run tambahan yang belum pernah dilihat GP dan periksa apakah GP memprediksinya, serta apakah meleset-melesetnya jatuh di dalam pita ±2σ miliknya sendiri. Jika tidak, tambahkan run di tempat GP paling tidak yakin lalu cocokkan ulang.
+4. **Pemakaian.** Prediksi dari GP yang sudah dicocokkan hampir tanpa biaya, sehingga Monte Carlo dengan 100.000 sampel selesai dalam hitungan detik. Begitu pula analisis sensitivitas dan kalibrasi, yang memerlukan puluhan ribu evaluasi.
+
+GP punya satu sifat yang membuatnya lebih dari sekadar pencocokan kurva: ia melaporkan variansi prediksinya sendiri. Di dekat titik desain ia yakin; di celah di antaranya ia mengakuinya. Sifat itulah yang memungkinkan desain adaptif, dan sifat itu pula yang membuat GP berbahaya bila variansinya dipercaya tanpa diperiksa (lihat di bawah).
+
+## Desain Latin hypercube
+
+Dengan hanya 50 run, letak run itu menentukan. Sampel *Latin hypercube* (LHS) memotong rentang setiap masukan menjadi N irisan berpeluang sama dan memakai setiap irisan tepat satu kali (McKay dkk., 1979). Sebaliknya, pengambilan sampel acak bisa membuat titik bergerombol dan meninggalkan seluruh wilayah kosong.
+
+![Lima titik yang ditempatkan acak (kiri) bisa bergerombol dan meninggalkan celah. Latin hypercube (kanan) menempatkan tepat satu titik di setiap baris dan kolom grid.](../../../../thoughts/posts/2026-11-28-gp-emulator-vs-monte-carlo/lhs-vs-random.jpg){fig-alt="Dua grid 5 kali 5. Kiri, sampel acak: empat titik bergerombol di kiri atas dan satu di kanan bawah. Kanan, Latin hypercube: lima titik, satu di setiap baris dan kolom."}
+
+Dalam praktik LHS dibangkitkan pada kubus satuan lalu dipetakan ke distribusi sebenarnya setiap masukan melalui fungsi distribusi kumulatif inversnya. Beberapa detail menentukan baik tidaknya desain.
+
+- **LHS biasa masih bisa buruk secara keseluruhan.** Ia menyebar titik di sepanjang setiap masukan secara terpisah, tetapi dua masukan masih bisa berjajar di sepanjang diagonal. Gunakan desain yang dioptimalkan (maximin, atau opsi *centred discrepancy* pada `qmc.LatinHypercube` di SciPy).
+- **Ambil sampel pada skala yang tepat.** Konduktivitas hidraulik membentang beberapa orde besaran, jadi ambil sampel log K. Pada skala linear hampir setiap run jatuh di dekade teratas rentangnya.
+- **Masukan yang berkorelasi perlu perlakuan eksplisit.** LHS mengasumsikan masukan saling bebas. Jika K dan porositas terkait secara fisik, terapkan korelasi peringkat itu sesudahnya (Iman & Conover, 1982), jangan diabaikan.
+- **Rentang lebih penting daripada skema sampling.** GP hanya bisa menginterpolasi di dalam rentang tempat ia dilatih. Rentang yang terlalu sempit berarti emulator tidak pernah melihat ekor yang justru Anda pedulikan.
+- **Pisahkan run validasi.** Bangkitkan run yang disisihkan sebagai LHS tersendiri, bukan sebagai baris yang dibuang dari desain pelatihan.
+
+## Sensitivitas Sobol: masukan mana yang menggerakkan risiko?
+
+Begitu emulator ada, analisis sensitivitas berbasis variansi menjadi murah. Indeks Sobol membagi variansi keluaran menjadi porsi yang disumbangkan setiap masukan (Sobol', 2001).
+
+- **Indeks orde pertama S₁** adalah porsi variansi keluaran yang disebabkan suatu masukan yang bekerja sendiri.
+- **Indeks total S_T** adalah porsinya termasuk semua interaksi dengan masukan lain.
+- Jika S_T jauh lebih besar daripada S₁, masukan itu berpengaruh terutama melalui interaksi: misalnya K paling berpengaruh saat infiltrasi lapisan penutup tinggi.
+- Jika S_T ≈ 0, masukan itu dapat ditetapkan pada nilai nominal, dan dana karakterisasi lapangan lebih baik dipakai di tempat lain.
+
+Estimator bakunya (Saltelli dkk., 2010) memerlukan N(d + 2) evaluasi model. Dengan N = 1.024 dan lima masukan, itu sekitar 7.000 run: kira-kira 200 hari di MODFLOW, kurang dari satu detik di GP. Oakley dan O'Hagan (2004) menunjukkan cara menghitung indeks ini langsung dari emulator, dan cara membawa ketidakpastian emulator itu sendiri ke dalamnya.
+
+Ada empat catatan. Indeks mewarisi galat emulator, sehingga nilai di bawah sekitar 0,05 sebagian besar derau dan urutan peringkat lebih penting daripada desimalnya. Indeks Sobol baku mengasumsikan masukan saling bebas; dengan masukan berkorelasi, pembagian variansi kehilangan makna yang bersih. Indeks bergantung pada rentang yang dipilih: perlebar rentang K maka indeksnya naik, sehingga hasilnya menggambarkan analisis sebagaimana disusun, bukan sistem fisiknya. Dan sasarannya menentukan: indeks Sobol untuk rata-rata sulfat bisa mengurutkan masukan berbeda dari indeks untuk peluang pelampauan, jadi jalankan analisis pada besaran yang menjadi dasar keputusan.
+
+## Kalibrasi Kennedy–O'Hagan: mencocokkan model tanpa berpura-pura model itu sempurna
+
+Kalibrasi menanyakan nilai parameter mana yang konsisten dengan pengamatan lapangan. Praktik yang lazim menyetel parameter sampai model cocok dengan sumur pantau. Kennedy dan O'Hagan (2001) meletakkannya di atas landasan statistik dan, yang lebih penting, mengakui bahwa model itu salah:
+
+*z*(*x*) = *η*(*x*, *θ*) + *δ*(*x*) + *ε*
+
+Di sini *z* adalah pengamatan lapangan (muka air, sulfat di sumur) pada kondisi *x* seperti lokasi dan waktu; *η* adalah simulator, yang digantikan emulator GP; *θ* adalah parameter yang tidak diketahui (K, laju oksidasi); *δ*(*x*) adalah **diskrepansi model**, yaitu galat struktural akibat geometri yang salah atau proses yang terlewat, yang juga dimodelkan sebagai GP; dan *ε* adalah derau pengukuran.
+
+Dalam praktik analisis dilakukan dua tahap (Bayarri dkk., 2007; Liu dkk., 2009). Pertama, hiperparameter emulator ditaksir dari run simulator saja lalu ditetapkan, sehingga data lapangan tidak dapat mendistorsi emulator. Kedua, posterior *θ*, hiperparameter diskrepansi dan variansi derau diambil sampelnya dengan *Markov chain Monte Carlo*, dengan setiap evaluasi *likelihood* memanggil emulator.
+
+Suku diskrepansi penting karena tanpanya parameter menyerap galat struktural model. Hasilnya K yang cocok dengan sumur tetapi salah secara fisik, dengan pita ketidakpastian yang bias sekaligus terlalu sempit (Brynjarsdóttir & O'Hagan, 2014). Makalah yang sama juga menunjukkan kelemahan obatnya: *θ* dan *δ* bisa saling menggantikan, dan data saja tidak dapat membedakan parameter yang salah dari model yang salah. Hanya *prior* yang informatif yang dapat memisahkannya. Dalam konteks air tambang artinya *prior* untuk K dari uji pemompaan, untuk laju oksidasi dari uji kinetik kolom, untuk galat pengukuran dari duplikat laboratorium, dan *prior* diskrepansi yang mulus dan kecil dibanding variasi data. Tanpa itu posterior *θ* hampir sembarang.
+
+## Contoh perhitungan
+
+Untuk melihat apakah alur kerja ini berhasil, saya menjalankannya dari awal sampai akhir pada simulator rembesan timbunan mainan dengan lima masukan yang sama. Model mainan ini murah, sehingga jawaban sebenarnya juga dapat dihitung langsung dan dibandingkan dengan yang dilaporkan alur kerja berbasis emulator. Dalam proyek nyata perbandingan itu mustahil, dan justru karena itu layak dilakukan sekali pada masalah yang memungkinkannya.
+
+![Kiri: desain Latin hypercube 50 run (dua dari lima masukan ditampilkan) dengan 20 run terpisah yang disisihkan. Kanan: prediksi emulator untuk run yang disisihkan terhadap simulator, dengan batang ±2σ; garis merah menandai batas baku mutu.](../../../../thoughts/posts/2026-11-28-gp-emulator-vs-monte-carlo/emulator-validation.jpg){fig-alt="Dua panel. Kiri: sebaran 50 titik latih dan 20 titik yang disisihkan pada log10 K dan fraksi infiltrasi lapisan penutup. Kanan: rata-rata emulator dengan batang galat plus minus 2 sigma terhadap log10 sulfat simulator untuk 20 run yang disisihkan, semuanya pada garis 1:1; Q kuadrat 1,000, cakupan 100%."}
+
+Emulator mereproduksi 20 run yang disisihkan hampir sempurna (Q² = 1,000, semuanya di dalam ±2σ). Monte Carlo pada emulator memberi P(sulfat > 1.500 mg/L) = 0,178 dibanding nilai sebenarnya 0,177.
+
+![Indeks Sobol dari emulator dibanding nilai sebenarnya. Garis kumis menunjukkan rentang 90% dari 150 fungsi yang ditarik dari posterior GP, yaitu bagian ketidakpastian yang berasal dari emulator itu sendiri.](../../../../thoughts/posts/2026-11-28-gp-emulator-vs-monte-carlo/sobol-indices.jpg){fig-alt="Diagram batang berkelompok untuk lima masukan. log10 K: indeks total sekitar 0,65 baik sebenarnya maupun emulator. Imbuhan sekitar 0,07. Infiltrasi lapisan penutup: orde pertama 0,11, total 0,18. log10 laju oksidasi sekitar 0,17. Porositas sekitar 0,003. Batang emulator sangat cocok dengan batang sebenarnya."}
+
+Analisis sensitivitas juga cocok. Log K mendominasi (S_T 0,648 dari emulator, 0,644 sebenarnya). Infiltrasi lapisan penutup memiliki S₁ = 0,112 tetapi S_T = 0,176, jadi sekitar sepertiga pengaruhnya datang dari interaksinya dengan K. Porositas memiliki S_T = 0,003 dan dapat ditetapkan. Dalam proyek nyata, urutan itu menunjukkan ke mana dana karakterisasi sebaiknya dibelanjakan: uji pemompaan dan kinerja lapisan penutup, bukan porositas.
+
+Kalibrasi adalah bagian yang paling banyak memberi pelajaran. Saya hanya mengkalibrasi dua parameter yang dominan (log K dan log laju oksidasi) terhadap sepuluh tahun data sulfat tahunan sintetis di sumur. Sistem "sebenarnya" memuat proses yang tidak dimiliki model: batas atas sulfat pada waktu akhir, sebagai pengganti sesuatu seperti pengendapan gipsum. Dengan demikian model salah secara struktural, seperti model sungguhan.
+
+![Kiri: posterior dua parameter yang dikalibrasi dengan dan tanpa suku diskrepansi; bintang adalah nilai sebenarnya. Kanan: prakiraan hasil kalibrasi dengan pita 90%, data sumur sepuluh tahun, dan sistem sebenarnya diperpanjang lima tahun ke periode prakiraan.](../../../../thoughts/posts/2026-11-28-gp-emulator-vs-monte-carlo/koh-calibration.jpg){fig-alt="Kiri: sebaran sampel posterior untuk log10 K dan log10 laju oksidasi. Tanpa suku diskrepansi, sampel mengumpul rapat di batas bawah laju oksidasi dan log K dekat minus 4,7, jauh dari bintang nilai sebenarnya di minus 5,0, minus 8,3. Dengan suku diskrepansi, sampel menyebar luas dan mencakup nilai sebenarnya. Kanan: sulfat terhadap tahun sejak penimbunan. Tanpa diskrepansi, median naik dan mendatar dekat 650 mg/L dengan pita sempit. Dengan diskrepansi, median mengikuti data lalu mendatar dekat 460 mg/L pada prakiraan dengan pita lebih lebar. Sistem sebenarnya terus turun hingga 240 mg/L pada tahun ke-15."}
+
+Tiga hasil menonjol.
+
+- **Tanpa suku diskrepansi, kalibrasi salah tetapi yakin.** Log K keluar −4,72 (selang 90% −4,88 sampai −4,57) dibanding nilai sebenarnya −5,0, dan laju oksidasi terdorong ke batas bawahnya untuk menyerap proses yang terlewat. Selangnya tidak mencakup kebenaran.
+- **Dengan suku diskrepansi, kalibrasi menemukan kembali kebenaran, tetapi hanya kasar.** Log K −5,10 (−5,46 sampai −4,74), dan posterior laju oksidasi mencakup sebagian besar rentang *prior*-nya. Sepuluh sampel sulfat tahunan tidak dapat memisahkan laju oksidasi yang lambat dari penyerap (*sink*) yang terlewat, dan log K terutama ditentukan oleh *prior* dari uji pemompaan. Inilah masalah identifiabilitas dalam praktik.
+- **Kedua prakiraan meleset pada tahun ke-15.** Sulfat sebenarnya 240 mg/L. Kalibrasi dengan diskrepansi memberi median 464 mg/L (376–621) dan kalibrasi tanpa diskrepansi memberi 659 mg/L (626–693). GP diskrepansi kembali ke *prior* rata-rata nolnya begitu melewati data, sehingga tidak dapat mengekstrapolasi tren yang terus berkembang. Ia memperlebar pita tetapi tidak memperbaiki prakiraan. Untuk prediksi penutupan dan pascatambang, inilah keterbatasan utama yang perlu dinyatakan terus terang dalam laporan.
+
+Contoh ini juga terlalu memanjakan emulator. Q² = 1,000 adalah sifat fungsi mainan yang mulus. Respons MODFLOW atau PHREEQC sungguhan dengan sel kering, kegagalan konvergensi atau penyangga pH yang habis tidak akan tercocokkan sebaik ini; Q² 0,8–0,95 lebih realistis, dan residual di dekat batas baku mutu adalah yang perlu diperhatikan.
+
+## Di mana emulator GP gagal
+
+Alur kerja di atas bekerja paling baik dengan respons yang mulus, masukan kurang dari sekitar 10–20, dan keluaran skalar. Model air tambang sering melanggar ketiganya.
+
+- **Ambang dan perubahan rezim.** Kejenuhan mineral, saat kapasitas penetralan habis, sel yang mengering: GP baku menghaluskan lompatan ini dan bisa salah dengan yakin tepat di ekor yang penting untuk ketaatan baku mutu. Mencocokkan log konsentrasi sedikit membantu. Membagi ruang masukan, memakai GP lokal atau GP pohon (*treed GP*), atau memasangkan pengklasifikasi ("apakah run ini menjadi asam?") dengan regresi lebih membantu.
+- **Banyak masukan.** Medan K yang terdistribusi spasial atau puluhan konstanta laju terlalu banyak untuk satu GP. Lakukan penyaringan dulu (*Morris elementary effects*, atau satu putaran Sobol yang murah) atau kurangi dimensi (komponen utama, ekspansi Karhunen–Loève).
+- **Keluaran berupa medan.** Peta lengkap muka air atau konsentrasi memerlukan dekomposisi menjadi beberapa komponen dengan satu GP per komponen, atau GP multi-keluaran.
+- **Ekstrapolasi.** Emulator hanya andal di dalam wilayah yang dicakup desainnya.
+- **Ukuran.** Biaya pencocokan tumbuh sebanding pangkat tiga jumlah run pelatihan, sehingga GP biasa melambat di atas beberapa ribu run. Pada titik itu model biasanya sudah cukup murah untuk Monte Carlo langsung.
+
+## Aturan praktis
+
+Jika run murah, gunakan Monte Carlo langsung dan lewati emulator. Jika run mahal, masukan sedikit dan responsnya mulus, gunakan GP dan jalankan Monte Carlo, analisis Sobol dan kalibrasi padanya. Jika run mahal dan responsnya memiliki ambang, gunakan pengganti adaptif atau lokal dan validasi terhadap run sungguhan yang disisihkan, jangan hanya terhadap variansi emulator itu sendiri.
+
+Jalur mana pun yang diambil, langkah yang paling sering dilewati adalah langkah yang menentukan apakah sisanya bermakna: memeriksa emulator terhadap run model yang belum pernah dilihatnya, terutama di dekat batas baku mutu. Dan saat mengkalibrasi, nyatakan *prior* diskrepansi dan tunjukkan apa yang terjadi dengan *prior* yang lebih longgar. Penelaah yang paham bidangnya akan menanyakannya.
+
+*Contoh perhitungan memakai simulator mainan sintetis, bukan data lokasi. Skrip Python yang mereproduksi setiap angka dan gambar di tulisan ini [tersedia di sini](../../../../thoughts/posts/2026-11-28-gp-emulator-vs-monte-carlo/gp_emulator_example.py) (numpy, SciPy, scikit-learn, SALib dan emcee; sekitar satu menit untuk dijalankan). Label gambar dalam bahasa Inggris.*
+
+## Referensi
+
+- Bayarri, M. J., Berger, J. O., Paulo, R., Sacks, J., Cafeo, J. A., Cavendish, J., Lin, C.-H., & Tu, J. (2007). A framework for validation of computer models. *Technometrics*, 49(2), 138–154. [doi:10.1198/004017007000000092](https://doi.org/10.1198/004017007000000092)
+- Brynjarsdóttir, J., & O'Hagan, A. (2014). Learning about physical parameters: The importance of model discrepancy. *Inverse Problems*, 30(11), 114007. [doi:10.1088/0266-5611/30/11/114007](https://doi.org/10.1088/0266-5611/30/11/114007)
+- Iman, R. L., & Conover, W. J. (1982). A distribution-free approach to inducing rank correlation among input variables. *Communications in Statistics – Simulation and Computation*, 11(3), 311–334. [doi:10.1080/03610918208812265](https://doi.org/10.1080/03610918208812265)
+- Kennedy, M. C., & O'Hagan, A. (2001). Bayesian calibration of computer models. *Journal of the Royal Statistical Society: Series B*, 63(3), 425–464. [doi:10.1111/1467-9868.00294](https://doi.org/10.1111/1467-9868.00294)
+- Liu, F., Bayarri, M. J., & Berger, J. O. (2009). Modularization in Bayesian analysis, with emphasis on analysis of computer models. *Bayesian Analysis*, 4(1), 119–150. [doi:10.1214/09-BA404](https://doi.org/10.1214/09-BA404)
+- Loeppky, J. L., Sacks, J., & Welch, W. J. (2009). Choosing the sample size of a computer experiment: A practical guide. *Technometrics*, 51(4), 366–376. [doi:10.1198/TECH.2009.08040](https://doi.org/10.1198/TECH.2009.08040)
+- McKay, M. D., Beckman, R. J., & Conover, W. J. (1979). A comparison of three methods for selecting values of input variables in the analysis of output from a computer code. *Technometrics*, 21(2), 239–245. [doi:10.1080/00401706.1979.10489755](https://doi.org/10.1080/00401706.1979.10489755)
+- Oakley, J. E., & O'Hagan, A. (2004). Probabilistic sensitivity analysis of complex models: A Bayesian approach. *Journal of the Royal Statistical Society: Series B*, 66(3), 751–769. [doi:10.1111/j.1467-9868.2004.05304.x](https://doi.org/10.1111/j.1467-9868.2004.05304.x)
+- Rasmussen, C. E., & Williams, C. K. I. (2006). *Gaussian Processes for Machine Learning*. MIT Press.
+- Saltelli, A., Annoni, P., Azzini, I., Campolongo, F., Ratto, M., & Tarantola, S. (2010). Variance based sensitivity analysis of model output: Design and estimator for the total sensitivity index. *Computer Physics Communications*, 181(2), 259–270. [doi:10.1016/j.cpc.2009.09.018](https://doi.org/10.1016/j.cpc.2009.09.018)
+- Sobol', I. M. (2001). Global sensitivity indices for nonlinear mathematical models and their Monte Carlo estimates. *Mathematics and Computers in Simulation*, 55(1–3), 271–280. [doi:10.1016/S0378-4754(00)00270-6](https://doi.org/10.1016/S0378-4754%2800%2900270-6)

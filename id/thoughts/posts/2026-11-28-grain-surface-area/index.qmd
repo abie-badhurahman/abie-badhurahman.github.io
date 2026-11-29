@@ -1,0 +1,93 @@
+---
+title: "Permukaan butir yang mana? Bentuk, ukuran, dan luas permukaan di balik laju AAT"
+description: "Mengapa luas permukaan yang dimasukkan ke model kinetik lebih menentukan daripada konstanta laju, dan bagaimana sferisitas serta diameter rata-rata Sauter mengubahnya."
+date: 2026-11-28
+lang: id
+categories: [air asam tambang, pemodelan geokimia, limbah tambang]
+image: ../../../../thoughts/posts/2026-11-28-grain-surface-area/mass-vs-area.jpg
+---
+
+Model kinetik oksidasi sulfida tampak presisi. Konstanta laju diambil dari literatur, ada suku oksigen atau besi feri, ada ketergantungan pada pH, semuanya dirangkai di PHREEQC atau kode sejenis. Namun satu suku dalam persamaan laju biasanya diisi jauh lebih sembarangan daripada yang lain, padahal suku itu bisa menggeser hasil hingga beberapa orde besaran: luas permukaan butir.
+
+Persamaan laju oksidasi pirit yang umum berbentuk
+
+$$
+r = k \cdot \frac{A}{V} \cdot f(\mathrm{Fe^{3+}}, \mathrm{O_2}, \mathrm{pH}) \cdot \left(\frac{m}{m_0}\right)^{n}
+$$
+
+dengan *A/V* adalah luas permukaan reaktif per volume air, dan suku terakhir, dengan *n* ≈ 2/3, mendekati butir yang mengecil saat melarut. Konstanta laju *k* yang selalu mendapat perhatian. Padahal *A* yang sering menentukan hasil.
+
+## Tiga luas permukaan yang tidak bisa saling menggantikan
+
+"Luas permukaan butir" bisa berarti tiga besaran yang berbeda, dan selisihnya bisa beberapa orde besaran.
+
+Luas permukaan **geometrik** dihitung dari ukuran butir dengan menganggap butir berupa bola atau kubus yang mulus. Untuk bola, SSA = 6/(ρ·d). Besaran ini mengabaikan kekasaran dan porositas internal, sehingga biasanya lebih kecil satu sampai tiga orde besaran daripada permukaan sebenarnya.
+
+Luas permukaan **BET** diukur di laboratorium dengan adsorpsi nitrogen. Besaran ini menangkap kekasaran mikro dan pori internal, dan menjadi nilai baku yang dilaporkan.
+
+Luas permukaan **reaktif** adalah bagian yang benar-benar ikut bereaksi. Karena adanya lapisan pelapis (*coating*), *armouring* dan aliran preferensial, nilainya sering hanya sebagian kecil dari nilai BET, umumnya disebut sekitar 1–10%. Besaran ini jarang diukur langsung. Dalam praktik, nilainya dikalibrasi balik terhadap data kolom atau lapangan.
+
+Kesalahan yang paling umum adalah memasukkan luas BET ke persamaan laju kinetik seolah seluruhnya reaktif. Laju yang dihasilkan menjadi jauh lebih tinggi daripada yang teramati di lapangan, dan inilah salah satu penyebab kesenjangan yang terkenal antara laju pelapukan laboratorium dan lapangan.
+
+## Bentuk: sferisitas
+
+Butir batuan sisa dan tailing yang sebenarnya tidak berbentuk bola, dan butir yang tidak bulat memiliki permukaan lebih luas untuk volume yang sama. Koreksi bakunya adalah faktor bentuk pada rumus bola:
+
+$$
+\mathrm{SSA} = \frac{6}{\psi \cdot \rho \cdot d}
+$$
+
+Di sini *ψ* adalah **sferisitas Wadell**, yaitu luas permukaan bola yang volumenya sama dengan partikel dibagi luas permukaan partikel yang sebenarnya. Bola memiliki permukaan terkecil untuk volumenya, sehingga *ψ* = 1 hanya untuk bola dan kurang dari 1 untuk bentuk lain.
+
+![Bentuk butir yang umum dan perkiraan sferisitas Wadell-nya. Sferisitas yang lebih rendah berarti permukaan per satuan volume lebih luas.](../../../../thoughts/posts/2026-11-28-grain-surface-area/sphericity-shapes.jpg){fig-alt="Lima garis bentuk butir dari kiri ke kanan: bola dengan sferisitas 1,0, butir membulat 0,85 sampai 0,95, kubus 0,81, butir pecahan menyudut 0,55 sampai 0,70, dan serpih 0,1 sampai 0,3."}
+
+Batuan hasil peremukan dan limbah tambang umumnya sekitar 0,55–0,70, pasir yang sangat membulat sekitar 0,85–0,95, kubus 0,81, dan mineral pipih seperti mika bisa serendah 0,1–0,3. Untuk butir yang sangat pipih atau sangat memanjang, rumus batasnya lebih baik daripada *ψ*: sekitar 2/(ρ·t) untuk lempeng setebal *t*, dan sekitar 4/(ρ·d) untuk jarum berdiameter *d*.
+
+Sebagai contoh, ambil pirit (ρ = 5,01 g/cm³) berukuran 100 µm. Sebagai bola, luas geometriknya sekitar 0,012 m²/g. Sebagai butir menyudut dengan *ψ* = 0,7, luasnya sekitar 0,017 m²/g, kira-kira 40% lebih besar.
+
+Ada dua hal yang perlu diwaspadai. Pertama, sferisitas tidak sama dengan kebundaran (*roundness*). Kebundaran menggambarkan seberapa tajam sudut-sudutnya. Kubus bersudut tajam tetapi cukup sferis, sedangkan kerikil pipih bisa sangat membulat tetapi sferisitasnya rendah. Kedua, sferisitas punya beberapa definisi. Sferisitas sejati Wadell memakai luas permukaan sebenarnya, yang sulit diukur. Pengganti praktisnya memakai sumbu partikel, misalnya sferisitas intersep Krumbein, (I·S/L²)^(1/3), atau sferisitas proyeksi maksimum Sneed dan Folk. Sirkularitas citra dua dimensi adalah besaran lain lagi. Semuanya memberi angka berbeda untuk butir yang sama. Hanya sferisitas sejati yang layak masuk ke rumus luas permukaan, dan nilai berbasis sumbu cenderung melebih-lebihkan *ψ* untuk material pecahan yang menyudut dan kasar, sehingga luas permukaannya terlalu kecil. Setiap laporan sebaiknya menyebutkan definisi yang dipakai.
+
+## Ukuran: mengapa median adalah diameter yang keliru
+
+Koreksi bentuk paling banyak mengubah luas permukaan dua kali lipat. Distribusi ukuran butir mengubahnya jauh lebih besar, dan di sinilah jalan pintas yang paling umum paling merusak: memakai ukuran median, d₅₀, sebagai "ukuran butir".
+
+Diameter tunggal yang tepat untuk luas permukaan adalah **diameter rata-rata Sauter**, d₃₂. Ini adalah diameter bola yang rasio volume terhadap permukaannya sama dengan seluruh populasi, sehingga populasi bola seragam berdiameter d₃₂ memiliki total volume dan luas permukaan yang sama dengan sampel sebenarnya. Dari data ayakan dengan fraksi massa *wᵢ* dan ukuran wakil *dᵢ* (rata-rata geometrik batas tiap interval ayakan):
+
+$$
+d_{32} = \frac{1}{\sum_i w_i / d_i}
+$$
+
+Ambil contoh ilustratif sampel batuan sisa dengan 40% massanya pada fraksi 2–1 mm, 30% pada 1–0,5 mm, 20% pada 0,5–0,075 mm, dan 10% lebih halus dari 75 µm (di sini dianggap sekitar 35 µm). Ukuran mediannya sekitar 0,8 mm. Rata-rata Sauter-nya sekitar 0,22 mm.
+
+![Sampel ilustratif yang sama dibagi menurut massa dan menurut luas permukaan. Fraksi terhalus memuat 10% massa tetapi sekitar 62% permukaan.](../../../../thoughts/posts/2026-11-28-grain-surface-area/mass-vs-area.jpg){fig-alt="Dua batang bertumpuk. Massa: 40, 30, 20 dan 10 persen dari fraksi terkasar ke terhalus. Luas permukaan: 6, 9, 22 dan 62 persen."}
+
+Sepuluh persen massa yang paling halus memikul sekitar 62% luas permukaan. Memakai d₅₀ alih-alih d₃₂ akan meremehkan permukaan sekitar tiga sampai empat kali, lebih besar daripada yang bisa diperbaiki oleh koreksi bentuk mana pun.
+
+Hasil itu membawa peringatannya sendiri. Karena fraksi halus mendominasi, jawabannya sangat bergantung pada ukuran yang diasumsikan untuk fraksi terhalus, sedangkan ayakan berhenti di 75 µm. Tanpa data difraksi laser atau hidrometer untuk fraksi tersebut, d₃₂ hanya sebaik tebakannya.
+
+## Dari geometri ke reaktivitas
+
+Untuk model oksidasi sulfida, d₃₂ yang benar pun belum akhir rantainya. Sulfida sering terkonsentrasi pada kelas ukuran tertentu, dan fraksi halus cenderung lebih menyudut, sehingga satu nilai d₃₂ untuk batuan curah bisa menyesatkan. Lebih baik menghitung luas permukaan sulfida per fraksi, dengan sferisitas dan kandungan sulfida masing-masing fraksi, lalu menjumlahkannya.
+
+Batuan kasar menambah masalah lain. Reaktivitasnya terutama berasal dari fraksi halus dan permukaan rekahan, bukan dari seluruh permukaan luar tiap bongkah. Seiring waktu, lapisan oksihidroksida besi atau gipsum menyelimuti butir sulfida dan karbonat dan mengurangi permukaan yang benar-benar reaktif. Proses yang sama menjelaskan mengapa saluran batu gamping kehilangan efektivitasnya dan mengapa bahan alkali di timbunan berkinerja di bawah harapan bila dimodelkan seolah reaktif sepenuhnya.
+
+Jadi rantainya adalah: luas geometrik yang dikoreksi untuk bentuk dan ukuran, dikalikan faktor kekasaran, dikalikan fraksi reaktif. Faktor kekasaran dapat diperkirakan dari pengukuran BET. Fraksi reaktif harus dikalibrasi terhadap data kolom, *humidity cell* atau lapangan.
+
+## Intinya
+
+Model kinetik dengan konstanta laju yang dipilih cermat tetapi luas permukaan yang asal-asalan hanya presisi di tempat yang salah. Sebelum memperdebatkan konstanta laju, ada baiknya bertanya permukaan mana yang ada di dalam model: geometrik, BET atau reaktif; sferisitas mana, jika ada; dan apakah ukuran di baliknya median atau rata-rata Sauter. Masing-masing pilihan itu bisa menggeser laju prediksi lebih jauh daripada konstanta laju.
+
+*Gambar memakai nilai ilustratif dan labelnya dalam bahasa Inggris.*
+
+## Referensi
+
+- Brunauer, S., Emmett, P. H., & Teller, E. (1938). Adsorption of gases in multimolecular layers. *Journal of the American Chemical Society*, 60(2), 309–319. [doi:10.1021/ja01269a023](https://doi.org/10.1021/ja01269a023)
+- Hammarstrom, J. M., Sibrell, P. L., & Belkin, H. E. (2003). Characterization of limestone reacted with acid-mine drainage in a pulsed limestone bed treatment system at the Friendship Hill National Historical Site, Pennsylvania, USA. *Applied Geochemistry*, 18(11), 1705–1721. [doi:10.1016/S0883-2927(03)00105-7](https://doi.org/10.1016/S0883-2927(03)00105-7)
+- Krumbein, W. C. (1941). Measurement and geological significance of shape and roundness of sedimentary particles. *Journal of Sedimentary Petrology*, 11(2), 64–72. [doi:10.1306/D42690F3-2B26-11D7-8648000102C1865D](https://doi.org/10.1306/D42690F3-2B26-11D7-8648000102C1865D)
+- Malmström, M. E., Destouni, G., Banwart, S. A., & Strömberg, B. H. E. (2000). Resolving the scale-dependence of mineral weathering rates. *Environmental Science & Technology*, 34(7), 1375–1378. [doi:10.1021/es990682u](https://doi.org/10.1021/es990682u)
+- Parkhurst, D. L., & Appelo, C. A. J. (2013). *Description of input and examples for PHREEQC version 3*. U.S. Geological Survey Techniques and Methods, book 6, chap. A43. [pubs.usgs.gov/tm/06/a43](https://pubs.usgs.gov/tm/06/a43/)
+- Sneed, E. D., & Folk, R. L. (1958). Pebbles in the lower Colorado River, Texas: A study in particle morphogenesis. *The Journal of Geology*, 66(2), 114–150. [doi:10.1086/626490](https://doi.org/10.1086/626490)
+- Wadell, H. (1932). Volume, shape, and roundness of rock particles. *The Journal of Geology*, 40(5), 443–451. [doi:10.1086/623964](https://doi.org/10.1086/623964)
+- Wadell, H. (1935). Volume, shape, and roundness of quartz particles. *The Journal of Geology*, 43(3), 250–280.
+- White, A. F., & Brantley, S. L. (2003). The effect of time on the weathering of silicate minerals: Why do weathering rates differ in the laboratory and field? *Chemical Geology*, 202(3–4), 479–506. [doi:10.1016/j.chemgeo.2003.03.001](https://doi.org/10.1016/j.chemgeo.2003.03.001)
+- Williamson, M. A., & Rimstidt, J. D. (1994). The kinetics and electrochemical rate-determining step of aqueous pyrite oxidation. *Geochimica et Cosmochimica Acta*, 58(24), 5443–5454. [doi:10.1016/0016-7037(94)90241-0](https://doi.org/10.1016/0016-7037(94)90241-0)

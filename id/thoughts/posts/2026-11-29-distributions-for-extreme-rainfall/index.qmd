@@ -1,0 +1,164 @@
+---
+title: "Distribusi mana untuk hujan ekstrem? Panduan lapangan bagi para kandidat"
+description: "Normal, Gamma, Log-Normal, Gumbel, Pearson III, Log-Pearson III, GEV, GLO, GPD dan TCEV: dari mana asal masing-masing, apa implikasi ekornya, dan mengapa data 30 tahun saja tidak dapat memilih di antaranya."
+date: 2026-11-29
+lang: id
+categories: [hujan ekstrem, hidrologi, statistik, rujukan]
+image: ../../../../thoughts/posts/2026-11-29-distributions-for-extreme-rainfall/nine-fits.jpg
+toc: true
+toc-depth: 2
+bibliography: ../../../../thoughts/posts/2026-11-29-distributions-for-extreme-rainfall/refs.bib
+link-citations: true
+---
+
+Setiap curah hujan rencana dalam laporan air tambang berawal dari pilihan yang sering luput dibahas: distribusi peluang mana yang dicocokkan pada maksimum tahunan. Perangkat lunak seperti Hydrognomon atau HEC-SSP dapat mencocokkan dua puluh kandidat atau lebih dalam satu detik, dan dalam analisis frekuensi yang saya kerjakan, nilai kala ulang 1000 tahun dari kandidat yang berbeda bisa berselisih lebih dari 50% pada catatan yang sama. Tulisan ini merangkum apa yang telah saya pelajari tentang pilihan itu: dari mana asal setiap distribusi, apa asumsinya tentang ekor, bagaimana mencocokkan dan membandingkannya, dan apa yang bisa dan tidak bisa diputuskan oleh data.
+
+Ini tulisan ketiga dalam satu rangkaian. Halaman [distribusi binomial](../2026-11-29-binomial-distribution/index.qmd) membahas aritmetika risiko; [curah hujan ekstrem dan risiko sump meluap](../2026-11-29-rainfall-extremes/index.qmd) mengikuti satu perhitungan desain dari awal sampai akhir. Di sini pertanyaannya selangkah lebih awal: kurva mana yang ditarik melalui maksimum tahunan sejak awal?
+
+::: {.callout-note appearance="simple"}
+**Tentang contohnya.** Agar data proyek tetap tertutup, setiap angka di bawah berasal dari catatan sintetis yang sama dengan halaman curah hujan ekstrem: 30 maksimum curah hujan harian tahunan dengan rata-rata 130,5 mm, simpangan baku 33,5 mm dan kemencengan 1,44. Pelajarannya berlaku untuk catatan nyata; nilainya tidak.
+:::
+
+## Satu gagasan yang menentukan: ekor
+
+Di dalam rentang data, hampir semua distribusi yang masuk akal cocok. Distribusi-distribusi itu berbeda dalam apa yang dikatakannya di luar rentang itu, dan di situlah nilai rencana kala ulang 50, 100 atau 1000 tahun berada. Jadi cara yang berguna untuk memilah distribusi adalah menurut **kelas ekor**:
+
+- **Ekor terbatas.** Ada nilai maksimum yang tidak dapat dilampaui variabel. Pada plot Gumbel kurvanya membengkok ke bawah dan mendatar.
+- **Ekor tipe eksponensial (ringan).** Nilai kala ulang tumbuh linear terhadap logaritma kala ulang. Pada plot Gumbel kurvanya berupa garis lurus.
+- **Ekor hukum pangkat (berat).** Nilai kala ulang tumbuh makin cepat. Pada plot Gumbel kurvanya membengkok ke atas.
+
+Ketiga kasus ini persis tiga tipe limit dalam teori nilai ekstrem, yang dibedakan oleh satu angka, parameter bentuk ξ.
+
+![Tiga kurva nilai ekstrem tergeneralisasi dengan lokasi dan skala yang sama. Hanya bentuk ξ yang berbeda, dan selisihnya mulai terbuka di atas sekitar kala ulang 10 tahun.](../../../../thoughts/posts/2026-11-29-distributions-for-extreme-rainfall/tail-classes.jpg){fig-alt="Tiga kurva nilai kala ulang pada plot Gumbel. Kurva ξ kurang dari nol membengkok ke bawah dan mendatar; kurva ξ sama dengan nol berupa garis lurus; kurva ξ lebih dari nol membengkok ke atas. Ketiganya berimpit di bawah kala ulang 10 tahun dan sangat menyebar pada kala ulang 1000 tahun."}
+
+## Dari mana teorinya berasal
+
+### Teorema nilai ekstrem
+
+Ambil nilai terbesar dari *n* nilai yang saling bebas dari hampir semua distribusi. Ketika *n* membesar, maksimum yang dinormalisasi hanya dapat konvergen ke salah satu dari tiga bentuk limit [@fisher1928]. Jenkinson menggabungkan ketiganya ke dalam satu rumus, distribusi **nilai ekstrem tergeneralisasi (GEV)**, dan menerapkannya pada maksimum tahunan unsur-unsur meteorologi [@jenkinson1955]:
+
+$$G(x) = \exp\!\left\{-\left[1 + \xi\,\frac{x-\mu}{\sigma}\right]^{-1/\xi}\right\}, \qquad 1 + \xi\,\frac{x-\mu}{\sigma} > 0$$
+
+| Bentuk | Tipe | Ekor atas | Ekor induk yang berujung di sini |
+|---|---|---|---|
+| ξ < 0 | Weibull (EV3) | Terbatas pada μ − σ/ξ | Induk terbatas (seragam, beta) |
+| ξ = 0 | Gumbel (EV1) | Eksponensial | Eksponensial, Gamma, Normal, Log-Normal |
+| ξ > 0 | Fréchet (EV2) | Hukum pangkat | Pareto, Student t, log-Gamma |
+
+Perhatikan konvensi tandanya: banyak perangkat lunak hidrologi dan rumus L-momen Hosking memakai *k* = −ξ, sehingga "*k* negatif" pada keluaran itu berarti ekor **berat**.
+
+Inilah sebabnya GEV menjadi model bawaan untuk maksimum tahunan: GEV adalah jawaban asimtotik apa pun bentuk distribusi curah hujan hariannya. Blok satu tahun adalah "sampel" dan hari terbesarnya adalah maksimum.
+
+### Mengapa teorema ini hanya panduan untuk hujan tropis
+
+Tiga syarat di baliknya lemah untuk curah hujan harian di Indonesia:
+
+- **Konvergensinya lambat.** Setahun memiliki 365 hari, tetapi dua sampai lima sistem badai mendominasinya. Bloknya secara efektif kecil, dan catatan yang belum asimtotik sering *tampak* berekor lebih ringan daripada sebenarnya.
+- **Distribusi identik tidak terpenuhi** ketika badai berasal dari mekanisme berbeda (monsun, konveksi terorganisasi, siklon yang jarang). Maksimum dari campuran bukan satu GEV tunggal.
+- **Kebebasan tidak terpenuhi** di dalam kejadian beberapa hari, sehingga maksimum 1, 2 dan 3 hari memerlukan analisis terpisah, bukan diskalakan dari satu ke yang lain.
+
+### *Peaks over threshold*
+
+Teorema kedua menyatakan bahwa kelebihan di atas ambang yang tinggi konvergen ke **distribusi Pareto tergeneralisasi (GPD)**, dengan ξ yang sama dengan GEV maksimum tahunan. Dengan jumlah pelampauan berdistribusi Poisson, model ambang menyiratkan GEV untuk maksimum tahunan [@coles2001]. Keunggulannya, model ini memakai setiap badai besar, bukan hanya satu per tahun, biasanya tiga sampai lima kali lebih banyak data ekor dari catatan yang sama. Harganya, model ini memerlukan deret harian, bukan hanya maksimum tahunan.
+
+## Para kandidat, satu per satu
+
+Distribusi masuk ke hidrologi melalui salah satu dari tiga jalur. **Teori asimtotik** menyatakan seperti apa maksimum seharusnya (GEV, Gumbel, GPD). **Mekanisme pembangkit** menggambarkan variabel itu sendiri: penjumlahan menghasilkan Normal, perkalian menghasilkan Log-Normal, penjumlahan waktu tunggu eksponensial menghasilkan Gamma. **Kepraktisan empiris** memberi bentuk lentur yang diadopsi lembaga-lembaga (Pearson III, Log-Pearson III, GLO). Hanya jalur pertama yang mengatakan sesuatu secara khusus tentang maksimum tahunan.
+
+| Distribusi | Parameter | Jalur | Ekor | Peran |
+|---|---|---|---|---|
+| Normal | 2 | Jumlah banyak pengaruh | Ringan, simetris | Hanya pembanding |
+| Gamma | 2 | Jumlah pertambahan eksponensial | Ringan | Hanya pembanding |
+| Log-Normal | 2 | Hasil kali banyak pengaruh | Sub-eksponensial | Kandidat SNI |
+| Gumbel (EV1) | 2 | Teori nilai ekstrem, ξ = 0 | Eksponensial | Kandidat SNI; acuan ekor ringan |
+| Pearson III | 3 | Empiris, didorong kemencengan | Tipe eksponensial | Kandidat |
+| Log-Pearson III | 3 | Empiris; standar AS | Ditentukan kemencengan ruang log | Kandidat SNI |
+| GNO (Log-Normal 3 parameter) | 3 | Mekanisme perkalian dengan batas bawah | Sub-eksponensial | Kandidat |
+| GEV | 3 | Teori nilai ekstrem | Ditentukan ξ | Kandidat utama |
+| GLO | 3 | Empiris; banjir Inggris | Hukum pangkat bila *k* < 0 | Batas ekor berat |
+| GPD (dengan POT) | 3 + laju | Teorema ambang | Ditentukan ξ | Memerlukan data harian |
+| Kappa, Wakeby | 4–5 | Keluarga yang lentur | Sangat lentur | Hanya analisis regional |
+| TCEV | 4 | Dua populasi badai | Dua komponen | Iklim campuran; regional |
+
+**Normal.** Teorema limit pusat membuat jumlah berdistribusi Normal, yang cocok untuk total curah hujan tahunan, bukan maksimum. Maksimum didominasi satu nilai, bukan rata-rata dari banyak nilai. Kesimetrisannya bertentangan dengan kemencengan positif setiap deret maksimum yang nyata. Distribusi ini bertahan dalam SNI 2415:2016 sebagai kandidat penyaringan [@bsn2016].
+
+**Gamma.** Jumlah pertambahan eksponensial yang saling bebas, sehingga menjadi model baku untuk kedalaman hujan pada hari hujan. Kemencengannya terikat pada koefisien variasinya, sehingga biasanya tidak dapat mereproduksi kemencengan maksimum tahunan, dan ekornya ringan.
+
+**Log-Normal.** Jika suatu besaran adalah hasil kali banyak faktor positif yang saling bebas (pasokan uap air, pengangkatan, durasi), logaritmanya adalah jumlah dan menjadi Normal. "Hukum efek proporsional" ini memberi Log-Normal mekanisme pembangkit yang paling jelas di antara kandidat SNI. Ekornya lebih berat daripada eksponensial tetapi tetap dalam domain Gumbel, dan kemencengannya ditetapkan oleh koefisien variasi: Cs = 3Cv + Cv³. Identitas itulah yang diuji dalam penyaringan momen SNI.
+
+**Gumbel (EV1).** Limit nilai ekstrem untuk induk mana pun yang berekor tipe eksponensial, dan distribusi tempat Gumbel membangun praktik maksimum tahunan, kertas peluang dan variat tereduksi [@gumbel1958]. Argumen yang menentangnya untuk curah hujan kuat. Koutsoyiannis menunjukkan bahwa konvergensi ke Tipe I sangat lambat sehingga catatan yang realistis berperilaku seperti Tipe II, dan bahwa distribusi Gumbel sangat meremehkan curah hujan terbesar [@koutsoyiannis2004]. Dari 15.137 catatan di seluruh dunia, Papalexiou dan Koutsoyiannis menemukan bahwa hukum Fréchet lebih dominan daripada Gumbel [@papalexiou2013]. Dengan catatan beberapa dekade, gagal menolak Gumbel adalah hasil yang wajar bahkan ketika ekor sebenarnya lebih berat.
+
+**Pearson III.** Keluarga kurva Karl Pearson mencakup, sebagai Tipe III, distribusi Gamma dengan titik asal yang digeser. Distribusi ini masuk ke hidrologi banjir karena memungkinkan kemencengan sampel memilih bentuknya. Dasarnya adalah kelenturan, bukan teori nilai ekstrem, dan ekornya bertipe eksponensial, mirip Gumbel.
+
+**Log-Pearson III.** Pearson III yang diterapkan pada log₁₀ data. Amerika Serikat mengadopsinya sebagai metode nasional seragam pada 1967 demi konsistensi antarlembaga, bukan atas dasar teori; Bulletin 17C adalah versi terkininya [@england2018], dan SNI 2415 mewarisi metode ini melalui tabel faktor frekuensinya. **Kemencengan logaritma** mengendalikan ekornya. Positif: lebih berat daripada Log-Normal. Nol: Log-Normal. Negatif: ada batas atas, dan catatan pendek dengan satu pencilan rendah dapat menghasilkan kemencengan negatif, membatasi ekor, dan membuat nilai ekstrem berikutnya tampak mustahil. Kemencengan stasiun dari beberapa dekade memiliki galat baku sekitar 0,4, itulah sebabnya Bulletin 17C membobotkannya terhadap nilai regional.
+
+**GEV.** Dasar teoretis terkuat di antara semua kandidat, karena alasan di atas. Bukti global menempatkan ξ untuk maksimum curah hujan harian pada rentang agak berat, sekitar +0,1 sampai +0,15 [@koutsoyiannis2004; @papalexiou2013]. Kelemahannya ada pada penaksiran: dengan catatan pendek, *maximum likelihood* biasa memberi nilai bentuk yang tidak menentu.
+
+**GLO (logistik tergeneralisasi).** Distribusi log-logistik yang diparameterisasi ulang, diadopsi untuk banjir maksimum tahunan di Inggris karena data gabungan Inggris terplot lebih dekat ke kurvanya daripada ke kurva GEV pada diagram L-momen. Dasarnya regional dan empiris. Untuk L-kemencengan yang sama, ekornya lebih berat daripada GEV, sehingga berguna sebagai batas sensitivitas atas.
+
+**GPD dengan *peaks over threshold*.** Secara teoretis sekuat GEV dan lebih hemat data, tetapi memerlukan deret harian, ambang yang dapat dipertanggungjawabkan (dari plot *mean residual life* dan stabilitas parameter), serta *declustering* agar satu badai tidak terhitung dua kali.
+
+**Kappa dan Wakeby.** Keluarga empat dan lima parameter yang memuat GEV, GPD dan GLO sebagai kasus khusus. Tempatnya dalam analisis regional, di mana data gabungan dapat mendukung parameter sebanyak itu [@hosking1997]. Pada satu lokasi, keduanya hanya mencocokkan derau.
+
+**TCEV (nilai ekstrem dua komponen).** Rossi, Fiorentino dan Versace mengasumsikan dua jenis badai yang saling bebas, biasa dan langka, masing-masing proses Poisson dengan besaran eksponensial [@rossi1984]. Distribusi maksimum tahunannya adalah hasil kali kedua komponen, yang tampak pada plot Gumbel sebagai "kaki anjing": garis lurus yang membengkok ke atas di titik populasi langka mengambil alih. Inilah satu-satunya kandidat dengan penjelasan fisik eksplisit untuk pencilan. Komponen langkanya tidak dapat ditaksir dari segelintir pencilan di satu lokasi, sehingga dirancang untuk pemakaian regional.
+
+## Satu catatan, sembilan jawaban
+
+Mencocokkan sembilan kandidat ini pada 30 maksimum tahunan sintetis yang sama menunjukkan masalahnya secara langsung.
+
+![Sembilan distribusi hasil pencocokan pada plot Gumbel. Garis putus-putus abu-abu berekor ringan, emas sub-eksponensial, merah berekor berat, dan hijau tosca adalah Gumbel. Titik hitam adalah data dengan posisi plot Gringorten.](../../../../thoughts/posts/2026-11-29-distributions-for-extreme-rainfall/nine-fits.jpg){fig-alt="Sembilan kurva hasil pencocokan melewati 30 titik data dengan rapat hingga sekitar kala ulang 10 tahun, lalu menyebar. Pada kala ulang 1000 tahun rentangnya dari 228 mm untuk Normal sampai 473 mm untuk GLO, dengan GEV 412 mm dan Gumbel 293 mm."}
+
+![Nilai rencana kala ulang 100 tahun dan 1000 tahun dari setiap pencocokan.](../../../../thoughts/posts/2026-11-29-distributions-for-extreme-rainfall/design-values.jpg){fig-alt="Diagram batang R100 dan R1000 untuk sembilan distribusi. R100 berkisar dari 204 mm untuk Normal sampai 273 mm untuk GLO. R1000 berkisar dari 228 mm untuk Normal sampai 473 mm untuk GLO."}
+
+Di dalam catatan, semuanya sepakat dalam selisih beberapa milimeter. Di luar catatan, nilai kala ulang 100 tahun berkisar 204 sampai 273 mm dan nilai 1000 tahun 228 sampai 473 mm, berbeda dua kali lipat dari data yang identik. Urutannya hampir persis mengikuti kelas ekor: Normal dan Gamma yang berekor ringan terendah, Gumbel di tengah, dan GEV serta GLO yang berekor berat tertinggi.
+
+GEV hasil pencocokan di sini memiliki ξ ≈ +0,19 dengan L-momen dan +0,28 dengan *maximum likelihood*, keduanya pada rentang ekor berat. Itu konsisten dengan bukti global, dan sebagian akibat satu nilai besar (238 mm) dalam catatan yang pendek.
+
+## Pencocokan: tiga penaksir
+
+- **Metode momen** menyamakan rata-rata, variansi dan kemencengan. Inilah jalur dalam SNI 2415 dan Bulletin 17C (pada logaritma untuk Log-Pearson III). Kemencengan sampel memakai simpangan pangkat tiga, sehingga satu nilai besar mendominasinya. Dengan 30 nilai, galat bakunya sering lebih besar daripada selisih antardistribusi kandidat.
+- **L-momen** adalah kombinasi linear dari data yang diurutkan [@hosking1990]. Rasionya, L-kemencengan τ₃ dan L-kurtosis τ₄, berperan seperti kemencengan dan kurtosis, tetapi karena data masuk secara linear, bukan dipangkatkan tiga, keduanya hampir tak bias dan jauh kurang peka terhadap satu pencilan. Untuk catatan yang lebih pendek dari sekitar 50 tahun, L-momen biasanya memberi kuantil dengan galat lebih kecil daripada *maximum likelihood* [@hosking1997].
+- ***Maximum likelihood*** efisien untuk sampel besar dan memberi uji rasio *likelihood* serta selang profil. Untuk GEV dengan catatan pendek, taksiran bentuknya tidak menentu dan *likelihood*-nya bisa punya beberapa optimum lokal, jadi selalu gunakan beberapa titik awal. ***Generalised maximum likelihood*** menambahkan *prior* pada bentuk yang membatasinya pada rentang yang masuk akal secara fisik, yang menurut Martins dan Stedinger menghilangkan nilai-nilai sampel kecil yang tidak masuk akal [@martins2000]. Jika memakainya, ungkapkan: *prior* itu sedikit menarik ekor ke atas.
+
+## Memilih: apa yang bisa dan tidak bisa dilakukan uji
+
+**Penyaringan momen SNI 2415** memeriksa kemencengan dan kurtosis yang tersirat dari setiap kandidat terhadap sampel. Untuk catatan ini (Cv 0,257, Cs 1,44, Ck 5,35): Normal gagal (memerlukan Cs ≈ 0); Log-Normal gagal (memerlukan Cs = 3Cv + Cv³ = 0,79); Gumbel gagal pada batas kemencengannya (Cs ≤ 1,14) meskipun lolos kurtosis; Log-Pearson III tidak punya batasan dan terpilih. Itu penyaringan, bukan uji. Penyaringan ini mengabaikan galat sampling Cs dan Ck yang besar.
+
+**Uji kecocokan** menolak distribusi yang tidak cocok pada bagian tengah, tetapi dayanya kecil di ekor:
+
+- **Kolmogorov–Smirnov** didominasi bagian tengah distribusi. Di sini kesembilan kandidat lolos dengan mudah (D terbesar = 0,22 terhadap nilai kritis 5% sebesar 0,25).
+- **Chi-kuadrat** dengan lima atau enam kelas berisi lima atau enam nilai hampir tidak punya daya.
+- **Anderson–Darling** membobotkan ekor dan paling relevan untuk nilai ekstrem. Di sini uji ini menempatkan GNO, GEV dan Log-Pearson III terbaik dan Normal terburuk, tetapi selisih di antara kandidat yang masuk akal tetap kecil.
+
+**Diagram rasio L-momen** menampilkan setiap keluarga tiga parameter sebagai kurva pada bidang (τ₃, τ₄) dan sampel sebagai satu titik. Bootstrap pada sampel menunjukkan seberapa jauh titik itu bisa berpindah.
+
+![Diagram rasio L-momen. Setiap garis adalah satu keluarga; titik besar adalah sampel dan awan titik adalah 1.000 resample bootstrap.](../../../../thoughts/posts/2026-11-29-distributions-for-extreme-rainfall/lmoment-diagram.jpg){fig-alt="Diagram rasio L-momen dengan kurva untuk GEV, GLO, GNO, Pearson III dan Pareto tergeneralisasi, serta titik untuk Normal, Gumbel dan Eksponensial. Titik sampel terletak dekat kurva Pearson III dan GNO, tetapi awan bootstrap cukup lebar untuk menjangkau setiap kurva."}
+
+Sampel berada dekat kurva Pearson III dan GNO, tetapi awan bootstrap mencakup semuanya. Tiga puluh nilai tidak dapat memilih keluarga berdasarkan bentuk saja.
+
+**Profil *likelihood* untuk bentuk GEV** menunjukkan hal yang sama untuk ekor secara langsung.
+
+![Profil likelihood untuk bentuk GEV ξ. Pita yang diarsir adalah selang 95%; pita merah menandai rentang nilai bentuk yang ditemukan dalam studi global besar tentang curah hujan harian.](../../../../thoughts/posts/2026-11-29-distributions-for-extreme-rainfall/shape-profile.jpg){fig-alt="Kurva deviansi untuk parameter bentuk GEV dengan minimum dekat 0,28. Selang 95% membentang dari sekitar minus 0,04 sampai 0,69 dan mencakup nol, kasus Gumbel, maupun rentang 0,10 sampai 0,15 dari studi global."}
+
+Selang 95% untuk ξ membentang dari sekitar −0,04 sampai +0,69. Selang itu mencakup nol, sehingga uji rasio *likelihood* tidak dapat menolak Gumbel (deviansi 2,77 terhadap 3,84). Selang itu juga mencakup rentang bukti global dan ekor yang jauh lebih berat. **Tidak ada uji pada 30 nilai yang dapat memilih ekor.** Pilihan itu harus datang dari teori, dari bukti regional atau global tentang ξ, dan dari akibat bila keliru.
+
+## Urutan kerja praktis
+
+1. **Plot dulu.** Letakkan maksimum tahunan pada kertas Gumbel dengan posisi plot Gringorten. Cari kelengkungan, "kaki anjing" atau pencilan tunggal sebelum mencocokkan apa pun.
+2. **Analisis setiap durasi secara terpisah.** Maksimum 1 hari, 2 hari dan 3 hari bisa berperilaku sangat berbeda, dan badai yang biasa saja pada durasi satu hari bisa luar biasa pada tiga hari.
+3. **Cocokkan dengan L-momen**, atau dengan *generalised maximum likelihood* untuk GEV, bukan dengan *maximum likelihood* biasa pada catatan pendek.
+4. **Penuhi SNI 2415, lalu lampaui.** Jalankan penyaringan momen dan uji yang diwajibkan pada empat kandidat SNI, lalu tambahkan GEV dan diagram L-momen, dan jelaskan secara eksplisit setiap penyimpangan.
+5. **Laporkan rentang, bukan satu kurva.** Berikan nilai rencana dari distribusi terpilih dengan selang kepercayaan bootstrap, dan tampilkan sebaran antarkelas ekor yang masuk akal di sampingnya.
+6. **Uji asumsinya.** Periksa tren (stasioneritas), pencilan (uji *Multiple Grubbs–Beck* dalam Bulletin 17C), dan populasi badai campuran.
+7. **Perpanjang catatan bila bisa.** Analisis frekuensi regional, yang menggabungkan stasiun-stasiun terdekat, adalah satu-satunya obat sesungguhnya untuk catatan satu lokasi yang pendek [@hosking1997]. *Peaks over threshold* pada deret harian adalah pilihan terbaik berikutnya.
+
+## Hal yang perlu dibawa pulang
+
+Dengan data beberapa dekade, memilih distribusi sebagian besar berarti memilih ekor, dan data saja tidak dapat menentukan pilihan itu. Posisi yang dapat dipertanggungjawabkan adalah memakai teori (GEV), bukti global (ekor agak berat untuk curah hujan harian), kerangka regulasi (SNI 2415) dan batas sensitivitas (alternatif berekor berat seperti GLO), lalu menyatakan terus terang mana yang menentukan keputusan. Satu kurva yang disajikan tanpa alternatifnya menyembunyikan ketidakpastian terbesar dalam desain.
+
+*Semua nilai di halaman ini berasal dari catatan sintetis 30 tahun dan dihitung dalam Python (NumPy, SciPy) dengan penaksir L-momen Hosking; bootstrap memakai 1.000 resample. Nilai Anderson–Darling dibandingkan secara deskriptif, tanpa nilai p hasil bootstrap. Label gambar dalam bahasa Inggris.*
+
+## Referensi
+
+::: {#refs}
+:::

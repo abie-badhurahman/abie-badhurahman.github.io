@@ -1,0 +1,275 @@
+---
+title: "Distribusi binomial: rujukan bagi insinyur lapangan"
+description: "Menghitung pelampauan, sampel PAF dan kegagalan laboratorium: model binomial dengan penjelajah interaktif, contoh perhitungan dari pemantauan air tambang, selang kepercayaan, dan di mana model ini gagal."
+date: 2026-11-29
+lang: id
+categories: [statistik, pemantauan, air tambang, rujukan]
+image: ../../../../thoughts/posts/2026-11-29-binomial-distribution/binomial-pmf.jpg
+toc: true
+toc-depth: 2
+bibliography: ../../../../thoughts/posts/2026-11-29-binomial-distribution/refs.bib
+link-citations: true
+---
+
+Sebagian besar pemantauan lingkungan adalah kegiatan menghitung: berapa sampel bulanan yang melampaui baku mutu, berapa sampel batuan penutup yang ternyata PAF, berapa bahan acuan yang gagal dalam satu *batch* laboratorium. Distribusi binomial adalah model untuk hitungan seperti itu. Modelnya sederhana, dan sebagian besar masalah justru berasal dari asumsinya, bukan dari rumusnya. Halaman ini adalah rujukan kerja: teori, contoh perhitungan, penerapan dari praktik pertambangan dan laboratorium, serta titik-titik di mana model ini runtuh.
+
+## Penjelajah
+
+Geser penggeser untuk melihat Bin(*n*, *p*). Batang dari 0 sampai *k* diarsir, dan panel menampilkan P(X ≤ *k*). Centang kotaknya untuk menumpangkan pendekatan normal.
+
+```{=html}
+<style>
+.bino{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:22px;margin:10px 0 24px}
+.bino .fig{position:relative;min-height:340px;border-bottom:2px solid currentColor}
+.bino .fig svg{position:absolute;inset:0;width:100%;height:100%}
+.bino label{display:flex;justify-content:space-between;font-size:14px;font-weight:600;margin-top:10px}
+.bino output{font-variant-numeric:tabular-nums}
+.bino input[type=range]{width:100%;accent-color:#1f5f5b;height:30px}
+.bino .chk{display:flex;justify-content:flex-start;gap:8px;align-items:center;margin-top:10px;font-size:14px;font-weight:400}
+.bino .chk input{width:18px;height:18px;accent-color:#1f5f5b}
+.bino .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.bino .stats div{background:rgba(31,95,91,.07);padding:8px 10px}
+.bino .stats b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.bino .stats span{font-size:12.5px;opacity:.75}
+.bino .big{grid-column:1/-1}.bino .big b{font-size:32px;color:#1f5f5b}
+@media(max-width:760px){.bino{grid-template-columns:1fr}.bino .fig{min-height:270px}}
+</style>
+<div class="bino">
+<div class="fig"><svg id="bchart" role="img" aria-label="Fungsi massa peluang binomial dengan peluang kumulatif diarsir"></svg></div>
+<div>
+<label for="bn">Jumlah percobaan n <output id="bnO">10</output></label><input type="range" id="bn" min="1" max="100" step="1" value="10">
+<label for="bp">Peluang sukses p <output id="bpO">0.20</output></label><input type="range" id="bp" min="0.01" max="0.99" step="0.01" value="0.2">
+<label for="bk">Ambang k <output id="bkO">2</output></label><input type="range" id="bk" min="0" max="10" step="1" value="2">
+<label class="chk"><input type="checkbox" id="bnrm"> Tumpangkan pendekatan normal</label>
+<div class="stats">
+<div class="big"><span>P(X ≤ k), diarsir</span><b id="bcdf">0.678</b></div>
+<div><span>P(X = k)</span><b id="bpk">0.302</b></div>
+<div><span>P(X &gt; k)</span><b id="btail">0.322</b></div>
+<div><span>Rata-rata np</span><b id="bmu">2.00</b></div>
+<div><span>SD √(np(1−p))</span><b id="bsd">1.26</b></div>
+</div>
+</div>
+</div>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const s=$('bchart'),nI=$('bn'),pI=$('bp'),kI=$('bk'),nr=$('bnrm');
+const lf=[0];for(let i=1;i<=200;i++)lf[i]=lf[i-1]+Math.log(i);
+const pmf=(n,p)=>{const a=[];for(let k=0;k<=n;k++)a.push(Math.exp(lf[n]-lf[k]-lf[n-k]+k*Math.log(p)+(n-k)*Math.log(1-p)));return a;};
+function draw(){
+const n=+nI.value,p=+pI.value;kI.max=n;if(+kI.value>n)kI.value=n;const k=+kI.value;
+$('bnO').textContent=n;$('bpO').textContent=p.toFixed(2).replace('.',',');$('bkO').textContent=k;
+const d=pmf(n,p);let c=0;for(let j=0;j<=k;j++)c+=d[j];c=Math.min(c,1);
+const mu=n*p,sd=Math.sqrt(n*p*(1-p));
+$('bcdf').textContent=c.toFixed(3);$('bpk').textContent=d[k].toFixed(3);$('btail').textContent=Math.max(0,1-c).toFixed(3);$('bmu').textContent=mu.toFixed(2);$('bsd').textContent=sd.toFixed(2);
+const W=s.clientWidth,H=s.clientHeight,narrow=W<520;
+const L=narrow?34:46,R=10,T=14,B=narrow?30:40,w=W-L-R,h=H-T-B;
+let ymax=Math.max(...d);if(nr.checked)ymax=Math.max(ymax,1/(sd*Math.sqrt(2*Math.PI)));ymax*=1.08;
+const bw=w/(n+1),x=j=>L+bw*(j+.5),y=v=>T+h-(v/ymax)*h;
+const ink=getComputedStyle(s).color||'#222',mute='#888',line='rgba(128,128,128,.25)',bar='#c8cfcd';
+let g='';
+for(let i=0;i<=5;i++){const v=ymax*i/5;g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${line}"/>`;if(!narrow||i%2==0)g+=`<text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="${mute}">${v.toFixed(2)}</text>`;}
+const gap=bw>6?Math.min(2,bw*.15):0;
+d.forEach((v,j)=>{g+=`<rect x="${x(j)-bw/2+gap/2}" y="${y(v)}" width="${Math.max(bw-gap,1)}" height="${Math.max(T+h-y(v),0)}" fill="${j<=k?'#1f5f5b':bar}"/>`;});
+if(nr.checked){let pts=[];for(let i=0;i<=200;i++){const t=-.5+(n+1)*i/200;const v=Math.exp(-((t-mu)**2)/(2*sd*sd))/(sd*Math.sqrt(2*Math.PI));pts.push(`${L+bw*(t+.5)},${y(v)}`);}g+=`<polyline points="${pts.join(' ')}" fill="none" stroke="#c9a227" stroke-width="2.2" stroke-dasharray="6 4"/>`;}
+g+=`<line x1="${L}" x2="${W-R}" y1="${T+h}" y2="${T+h}" stroke="${ink}" stroke-width="1.5"/>`;
+const step=Math.ceil((n+1)/(narrow?8:14));for(let j=0;j<=n;j+=step)g+=`<text x="${x(j)}" y="${T+h+16}" text-anchor="middle" font-size="12" fill="${mute}">${j}</text>`;
+g+=`<text x="${L+w/2}" y="${H-4}" text-anchor="middle" font-size="12" fill="${mute}">k, jumlah keberhasilan</text>`;
+g+=`<line x1="${x(mu)}" x2="${x(mu)}" y1="${T}" y2="${T+h}" stroke="${ink}" opacity=".5"/><text x="${Math.min(x(mu)+5,W-60)}" y="${T+12}" font-size="12" fill="${ink}">rata-rata ${mu.toFixed(1)}</text>`;
+s.innerHTML=g;document.querySelectorAll('.bino .stats b').forEach(e=>e.textContent=e.textContent.replace('.',','));}
+[nI,pI,kI,nr].forEach(e=>e.addEventListener('input',draw));
+new ResizeObserver(draw).observe(s);draw();
+})();
+</script>
+```
+
+## 1. Kapan suatu hitungan bersifat binomial
+
+X ~ Bin(*n*, *p*) adalah jumlah keberhasilan dalam *n* percobaan. Empat syarat harus dipenuhi, sering diingat dengan singkatan bahasa Inggris **BINS**:
+
+| Syarat | Arti | Contoh pemantauan |
+|---|---|---|
+| **B**iner | Setiap percobaan punya tepat dua hasil | Sampel melampaui batas pH atau tidak |
+| **I**ndependen | Satu hasil tidak mengubah hasil lain | Sampel cukup berjauhan dalam waktu atau ruang |
+| **N** tetap | *n* ditetapkan sebelum pengamatan | 12 sampel bulanan per tahun |
+| ***p*** **S**ama | Peluangnya identik di setiap percobaan | Tidak ada pergeseran laju pelampauan antara musim hujan dan kemarau |
+
+Satu percobaan tunggal adalah variabel **Bernoulli**: I = 1 dengan peluang *p*, 0 jika tidak. Hitungan binomial adalah jumlah *n* variabel Bernoulli yang saling bebas, X = I₁ + I₂ + … + Iₙ. Hampir setiap sifat di bawah ini mengikuti dari satu kalimat itu.
+
+## 2. Fungsi massa peluang
+
+$$P(X = k) = \binom{n}{k}\, p^k (1-p)^{n-k}, \qquad k = 0, 1, \dots, n$$
+
+dengan $\binom{n}{k} = \dfrac{n!}{k!\,(n-k)!}$ adalah "kombinasi *k* dari *n*".
+
+**Mengapa bentuknya begini.** Ambil satu urutan tertentu dengan *k* keberhasilan, misalnya S S G G … G (S = sukses, G = gagal). Karena saling bebas, peluangnya adalah hasil kali p·p·(1−p)·… = pᵏ(1−p)ⁿ⁻ᵏ. Setiap susunan lain dari *k* keberhasilan di antara *n* posisi punya peluang yang sama, dan jumlahnya ada $\binom{n}{k}$. Kalikan.
+
+**Pemeriksaan kecil, n = 3, p = 0,2:**
+
+| k | Urutan | C(3,k) | Masing-masing | P(X = k) |
+|--:|---|--:|--:|--:|
+| 0 | GGG | 1 | 0,512 | 0,512 |
+| 1 | SGG, GSG, GGS | 3 | 0,128 | 0,384 |
+| 2 | SSG, SGS, GSS | 3 | 0,032 | 0,096 |
+| 3 | SSS | 1 | 0,008 | 0,008 |
+
+Jumlah kolomnya 1, sebagaimana mestinya: menurut teorema binomial, Σ C(n,k)pᵏ(1−p)ⁿ⁻ᵏ = (p + (1−p))ⁿ = 1.
+
+**Peluang kumulatif.** F(k) = P(X ≤ k) adalah jumlah suku dari 0 sampai *k*. "Paling sedikit satu" paling mudah lewat komplemen: P(X ≥ 1) = 1 − (1 − p)ⁿ.
+
+Dalam kode: `scipy.stats.binom.pmf(k, n, p)`, `binom.cdf(k, n, p)`, dan `binom.sf(k, n, p)` untuk P(X > k). Di Excel: `BINOM.DIST(k, n, p, FALSE/TRUE)`. Di R: `dbinom`, `pbinom`.
+
+## 3. Rata-rata dan variansi
+
+$$E[X] = np, \qquad \operatorname{Var}(X) = np(1-p), \qquad \text{SD} = \sqrt{np(1-p)}$$
+
+Untuk satu percobaan Bernoulli, E[I] = p, dan karena I² = I, Var(I) = p − p² = p(1 − p). Nilai harapan bersifat linear, sehingga E[X] = np tanpa asumsi saling bebas apa pun. Variansi dapat dijumlahkan hanya karena percobaannya saling bebas, sehingga Var(X) = n·p(1−p).
+
+- Variansi mencapai puncak pada p = 0,5 dan mengecil menuju 0 saat p mendekati 0 atau 1. Hasil yang hampir pasti punya sebaran kecil.
+- SD hitungan tumbuh sebanding √n, tetapi SD proporsi X/n adalah √(p(1−p)/n), yang mengecil sebanding 1/√n. **Melipatempatkan jumlah sampel memperkecil ketidakpastian laju menjadi separuhnya.**
+- Modus = ⌊(n+1)p⌋; kemencengan = (1−2p)/√(np(1−p)).
+
+## 4. Bentuk
+
+| Kasus | Bentuk | Coba di penjelajah |
+|---|---|---|
+| p < 0,5 | Menceng ke kanan: ekor panjang ke arah *k* besar | n = 10, p = 0,1 |
+| p = 0,5 | Simetris terhadap n/2 | n = 10, p = 0,5 |
+| p > 0,5 | Menceng ke kiri (bayangan cermin) | n = 10, p = 0,9 |
+| *n* besar | Mendekati lonceng normal | n = 100, p = 0,3, tumpangkan kurva normal |
+| *n* besar, *p* sangat kecil | Mendekati Poisson(np) | n = 100, p = 0,02 |
+
+Jika X ~ Bin(n, p) maka n − X ~ Bin(n, 1 − p): menghitung kegagalan adalah masalah yang sama dengan *p* dibalik.
+
+## 5. Contoh perhitungan
+
+**Pemanasan: sepuluh lemparan koin.** Dengan koin yang adil, setiap urutan 10 lemparan berpeluang 0,5¹⁰ = 1/1024, sehingga masalahnya tinggal menghitung urutan. Tepat 5 gambar: 252/1024 = 0,246, jadi hasil yang paling mungkin pun hanya terjadi kira-kira sekali dalam empat kali. Delapan gambar atau lebih: 56/1024 = 0,055. Antara 3 dan 7 gambar: 912/1024 = 0,891.
+
+**A. Pelampauan air buangan bulanan.** Secara historis 20% sampel bulanan melampaui batas TSS. Dalam 10 bulan yang saling bebas, P(tiga atau lebih) = 1 − [P(0) + P(1) + P(2)] = 1 − (0,1074 + 0,2684 + 0,3020) = **0,322**. Tiga pelampauan dalam setahun, dengan sendirinya, bukan bukti bahwa kondisi memburuk.
+
+**B. Ukuran sampel untuk deteksi.** Jika 5% sampel akan melampaui batas, berapa sampel yang memberi peluang 95% untuk melihat paling sedikit satu? 1 − 0,95ⁿ ≥ 0,95 menghasilkan n ≥ ln 0,05 / ln 0,95 = 58,4, jadi **59 sampel**. Sampling bulanan selama setahun hanya menangkapnya 1 − 0,95¹² = 46% dari waktu.
+
+**C. Nol kegagalan: aturan tiga.** Tiga puluh sampel batuan sisa, tidak ada yang PAF. Menyelesaikan (1 − p)³⁰ = 0,05 memberi p ≈ 0,095; jalan pintas 3/n memberi 0,10 [@hanley1983]. Ini batas 95% **satu sisi**; ujung atas selang 95% dua sisi lebih besar, 1 − 0,025^(1/30) = 0,116. Dengan kepercayaan 95% satu sisi, fraksi PAF di bawah sekitar 10%. **Tidak teramati bukan berarti tidak ada risiko.**
+
+**D. Sampel kecil menyembunyikan ketidakpastian.** Tiga penjual mendapat ulasan positif 100% dari 10 ulasan, 96% dari 50, dan 93% dari 200. Jika laju sebenarnya penjual pertama 95%, nilai sempurna 10/10 tetap terjadi 0,95¹⁰ = 60% dari waktu. Aturan suksesi Laplace (tambahkan satu sukses dan satu gagal) memberi 91,7%, 94,2% dan 92,6%, sehingga penjual tengah menempati peringkat teratas. Teka-teki ini berasal dari video *Binomial distributions* 3Blue1Brown [@3b1b].
+
+**E. Pendekatan normal.** Dengan laju 93% dari 200 percobaan, μ = 186 dan σ = 3,61. P(180 atau kurang) dengan koreksi kontinuitas: z = (180,5 − 186)/3,61 = −1,52, P ≈ 0,064. Binomial eksak memberi 0,069: dekat, tetapi pendekatan ini meremehkan ekor ketika *p* mendekati 1.
+
+**F. Pendekatan Poisson.** Sambungan *liner* gagal dengan peluang 0,004, dan ada 500 sambungan, jadi λ = np = 2. P(tidak ada kegagalan) adalah 0,1348 eksak dan 0,1353 dari Poisson; P(5 atau lebih) 0,0523 dan 0,0527. Ketika *n* besar dan *p* kecil, hanya np yang menentukan.
+
+## 6. Penerapan
+
+### Pertambangan
+
+**Karakterisasi batuan sisa.** Batulumpur karbonan menyusun sekitar 10% batuan penutup dan memikul sebagian besar risiko PAF. Dengan sampling acak, 1 − 0,9ⁿ ≥ 0,90 memerlukan **22 sampel** untuk peluang 90% mengenainya paling sedikit sekali. Inilah sebabnya rencana karakterisasi distratifikasi per litologi: satu sampel terarah dari setiap satuan menggantikan untung-untungan dengan desain. *Perhatikan:* litologi mengelompok secara spasial, sehingga sampel acak dari beberapa lubang bor tidak saling bebas dan peluang deteksi sebenarnya lebih rendah.
+
+**Ketersediaan *haul truck*.** Delapan truk dengan ketersediaan 85%; rencana memerlukan enam. P(X ≥ 6) = **0,895**, jadi kira-kira satu dari sepuluh *shift* kekurangan truk. *Perhatikan:* kerusakan punya penyebab bersama (jalan musim hujan, tumpukan pekerjaan perawatan yang sama), yang menebalkan ekor bawah.
+
+**"Tahun bersih" pemantauan.** Suatu titik penaatan melampaui batasnya pada 10% bulan. P(nol pelampauan dalam 12) = 0,9¹² = **0,28**, jadi lokasi yang taat 90% dari waktu tetap melaporkan paling sedikit satu pelampauan pada 72% tahun. Satu pelampauan tidak banyak menunjukkan tren; rentetan pelampauan menunjukkannya. *Perhatikan:* pelampauan mengelompok di musim hujan, jadi *p* tidak konstan.
+
+### Geokimia dan QA/QC laboratorium
+
+**Kegagalan bahan acuan bersertifikat (CRM).** Dengan penerimaan ±2 SD, laboratorium yang terkendali gagal pada sekitar 5% sisipan. Dengan 40 sisipan, dua kegagalan diharapkan dan P(5 atau lebih) = **0,048**, sehingga lima adalah pemicu investigasi yang dapat dipertanggungjawabkan. *Perhatikan:* kegagalan pada sampel yang berurutan menunjukkan *drift*, yang tidak dapat ditunjukkan oleh hitungan; plot secara berurutan.
+
+**Fraksi PAF dari uji statik.** Tujuh dari 40 sampel PAF: p̂ = 0,175, selang Wilson 95% **0,087 sampai 0,320**. Laporkan "sekitar 9–32%", bukan "17,5%"; untuk volume enkapsulasi, ujung atasnya yang menentukan risiko. *Perhatikan:* sampel di dekat ambang NAPP atau pH NAG sendiri tidak pasti.
+
+**Uji tanda, hulu versus hilir.** Sulfat lebih tinggi di hilir pada 10 dari 12 stasiun berpasangan. Tanpa pengaruh tambang, setiap pasangan seperti lemparan koin, dan P(X ≥ 10) = 79/4096 = **0,019**. Itu bukti kenaikan di hilir tanpa mengasumsikan normalitas, cocok untuk data kimia air yang miring dan tersensor. *Perhatikan:* uji ini hanya memakai arah setiap selisih, sehingga dayanya lebih kecil daripada uji t berpasangan bila datanya berperilaku baik.
+
+### Kasus sehari-hari
+
+- **Menebak dalam ujian:** 20 soal empat pilihan, murni menebak; P(10 benar atau lebih) = 0,014.
+- ***Overbooking*:** 180 kursi, 5% penumpang tidak datang. Menjual 185 tiket membuat ada penumpang yang tertolak pada 4,3% penerbangan; menjual 190, pada 52%.
+- **Perjalanan lapangan lima hari** dengan peluang hujan harian 70%: P(paling sedikit 3 hari kering) = 0,16. Jadwalkan sampling cuaca kering lebih dulu.
+- **Risiko mingguan 2%** selama setahun: 1 − 0,98⁵² = 0,65. Risiko kecil yang sering berulang menjadi mungkin terjadi.
+
+### Curah hujan ekstrem
+
+Aritmetika "paling sedikit satu dalam *n* percobaan" yang sama menentukan risiko *sump*, kolam pengendapan atau saluran pengalih meluap selama umur layannya: setiap tahun adalah satu percobaan dengan *p* = 1/*T*. Hujan rencana kala ulang 10 tahun berpeluang 65% terlampaui paling sedikit sekali selama umur 10 tahun. Rantai lengkapnya, dari curah hujan harian ke maksimum tahunan, pencocokan Gumbel, debit rencana dan risiko meluap, beserta lima cara rantai itu bisa keliru, ada di halaman tersendiri: [Curah hujan ekstrem dan risiko sump meluap](../2026-11-29-rainfall-extremes/index.qmd).
+
+## 7. Pendekatan
+
+| Pendekatan | Gunakan bila | Resep |
+|---|---|---|
+| Normal | np ≥ 10 dan n(1−p) ≥ 10 | N(np, np(1−p)) dengan koreksi kontinuitas ±0,5 |
+| Poisson | n ≳ 50, p ≲ 0,05 | Poisson(λ = np) |
+| Binomial untuk hipergeometrik | Sampling tanpa pengembalian, sampel < 5–10% populasi | Bin(n, K/N) |
+
+Dengan perangkat lunak, hitung binomial eksak. Pendekatan berguna untuk intuisi dan pemeriksaan tangan, dan gagal di ekor, padahal di situlah pertanyaan ketaatan baku mutu biasanya berada.
+
+## 8. Menaksir *p* dari data
+
+Sekarang arahnya berbalik: Anda melihat *k* keberhasilan dalam *n* percobaan dan bertanya nilai *p* mana yang masuk akal. Taksirannya p̂ = k/n dengan SE = √(p̂(1 − p̂)/n), yaitu taksiran *maximum likelihood*.
+
+**Tiga pelampauan dalam 24 sampel (p̂ = 0,125):**
+
+| Metode | Selang 95% | Komentar |
+|---|--:|---|
+| Wald (p̂ ± 1,96 SE) | −0,007 sampai 0,257 | Menjadi negatif; hindari untuk *n* kecil atau *p* ekstrem |
+| Skor Wilson [@wilson1927] | 0,043 sampai 0,310 | Pilihan bawaan yang baik |
+| Clopper–Pearson, eksak [@clopper1934] | 0,027 sampai 0,324 | Konservatif; cocok untuk pelaporan regulasi |
+
+Data ini konsisten dengan apa saja dari sekitar 3% sampai 32%: dua puluh empat sampel hanya menetapkan laju secara longgar. Cakupan selang Wald yang buruk bukan keanehan sampel kecil; masalah itu bertahan jauh melampaui ukuran sampel yang dianggap aman oleh kebanyakan buku teks [@brown2001; @agresti1998].
+
+**Sudut pandang Bayesian.** Dengan *prior* Beta(a, b), posterior setelah *k* dari *n* adalah Beta(a + k, b + n − k). *Prior* seragam Beta(1, 1) memberi rata-rata posterior (k + 1)/(n + 2), yaitu aturan Laplace dari Contoh D.
+
+## 9. Di mana model ini gagal
+
+- **Autokorelasi.** Sampel bulanan berurutan dari satu *sump* tidak saling bebas. Bulan basah mengelompok, sehingga pelampauan datang beruntun dan variansi sebenarnya melebihi np(1−p).
+- ***p* yang berubah.** Bila *p* berubah menurut musim, lokasi atau litologi, penggabungan menghasilkan *overdispersion*. Gunakan model beta-binomial, stratifikasi, atau regresi logistik dengan kovariat.
+- **Mendikotomikan variabel kontinu.** Mengubah konsentrasi menjadi lolos/gagal membuang informasi. Modelkan konsentrasinya sendiri, dan simpan binomial untuk pertanyaan ketaatan.
+- ***n* dipilih setelah melihat data.** Berhenti pada pelampauan pertama melanggar asumsi *n* tetap; hitungan itu berdistribusi binomial negatif.
+- **Populasi kecil.** Bila sampel merupakan bagian besar dari seluruh satuan (sebagian besar blok dalam satu timbunan), gunakan hipergeometrik.
+- **Uji berganda.** Dua puluh parameter yang masing-masing diuji pada 5% memberi peluang 1 − 0,95²⁰ = 64% untuk paling sedikit satu pelampauan palsu.
+
+## 10. Latihan
+
+Kerjakan setiap soal sebelum membuka jawabannya.
+
+::: {.callout-note collapse="true" appearance="simple"}
+## 1. Suatu lokasi punya laju pelampauan bulanan 10%. Berapa peluang paling sedikit satu pelampauan dalam setahun dengan 12 sampel bulanan?
+Lewat komplemen: 1 − P(0) = 1 − 0,9¹² = 1 − 0,2824 = **0,718**. Tahun yang bersih hanya terjadi 28% dari waktu, bahkan pada laju yang sedang, 10%.
+:::
+
+::: {.callout-note collapse="true" appearance="simple"}
+## 2. Lokasi yang sama: berapa P(dua pelampauan atau lebih) dalam setahun?
+Perluas soal 1 dengan juga mengurangkan tepat satu pelampauan. X ~ Bin(12; 0,1). P(0) = 0,2824; P(1) = 12 · 0,1 · 0,9¹¹ = 0,3766. P(X ≥ 2) = 1 − (0,2824 + 0,3766) = 1 − 0,6590 = **0,341**.
+:::
+
+::: {.callout-note collapse="true" appearance="simple"}
+## 3. 15% interval inti bor bersifat PAF. Dalam 20 interval acak, berapa P(lebih dari 5 PAF)?
+X ~ Bin(20; 0,15). Rata-rata 3, SD = √(20 · 0,15 · 0,85) = 1,60. Lewat komplemen, P(X > 5) = 1 − [P(0) + … + P(5)]:
+
+| Suku | Nilai |
+|---|--:|
+| P(0) = 0,85²⁰ | 0,0388 |
+| P(1) = 20 · 0,15 · 0,85¹⁹ | 0,1368 |
+| P(2) = 190 · 0,15² · 0,85¹⁸ | 0,2293 |
+| P(3) = 1140 · 0,15³ · 0,85¹⁷ | 0,2428 |
+| P(4) = 4845 · 0,15⁴ · 0,85¹⁶ | 0,1821 |
+| P(5) = 15504 · 0,15⁵ · 0,85¹⁵ | 0,1028 |
+| **Jumlah F(5)** | **0,9327** |
+
+P(X > 5) = 1 − 0,9327 = **0,067**. Enam suku dengan tangan melelahkan dan rawan salah, dan justru karena itu Anda memakai `binom.sf(5, 20, 0.15)`. Melihat 6 atau lebih tidak biasa, tetapi dengan sendirinya tidak mengkhawatirkan.
+:::
+
+::: {.callout-note collapse="true" appearance="simple"}
+## 4. Mengapa pendekatan normal buruk untuk Bin(20; 0,05)?
+np = 1, jauh di bawah 10, sehingga distribusinya menumpuk di dekat nol dan sangat menceng ke kanan. P(X = 0) eksak = 0,95²⁰ = **0,358**. Pendekatan normal N(1; 0,975²) dengan koreksi kontinuitas memberi P(−0,5 < X < 0,5) = **0,242**, sepertiga terlalu rendah, dan menaruh peluang tambahan 0,062 pada hitungan negatif, yang mustahil. Gunakan binomial eksak atau Poisson(1), yang memberi P(0) = 0,368.
+:::
+
+::: {.callout-note collapse="true" appearance="simple"}
+## 5. Nol pelampauan dalam 50 sampel. Berikan batas atas 95% untuk lajunya.
+Pastikan batas mana yang dimaksud. Batas atas 95% **satu sisi** (yakin 95% lajunya di bawahnya): aturan tiga 3/50 = **0,06**; eksak 1 − 0,05^(1/50) = 0,058. Ujung atas selang 95% eksak **dua sisi** (Clopper–Pearson) memakai 0,025 di setiap ekor: 1 − 0,025^(1/50) = **0,071**. Bagian 8 melaporkan selang dua sisi, jadi bandingkan yang sejenis.
+:::
+
+::: {.callout-note collapse="true" appearance="simple"}
+## 6. Pada p berapa Var(X) terbesar, dan mengapa?
+p(1−p) mencapai puncak pada **p = 0,5**, saat setiap percobaan paling tidak pasti; turunannya 1 − 2p bernilai nol di sana.
+:::
+
+*Semua angka di halaman ini diperiksa dengan scipy.stats dan statsmodels. Penjelajah menghitung peluang binomial eksak di peramban memakai log-faktorial, sehingga tetap stabil secara numerik hingga n = 100.*
+
+## Referensi
+
+::: {#refs}
+:::

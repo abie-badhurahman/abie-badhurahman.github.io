@@ -1,0 +1,80 @@
+---
+title: "Bootstrap atau Monte Carlo? Dari mana keacakan berasal"
+description: "Dua metode simulasi yang sering tertukar, pertanyaan yang dijawab masing-masing dalam pekerjaan air tambang, dan di mana masing-masing gagal."
+date: 2026-11-28
+lang: id
+categories: [ketidakpastian, statistik, air tambang]
+image: ../../../../thoughts/posts/2026-11-28-bootstrap-vs-monte-carlo/bootstrap-vs-monte-carlo.jpg
+---
+
+Dalam laporan air tambang, kata *bootstrap* dan *Monte Carlo* sering dipakai seolah sama artinya: jalankan perhitungan berkali-kali dengan sedikit keacakan, lalu laporkan rentangnya. Keduanya memang memakai mesin yang sama, dan dalam praktik yang satu bahkan kasus khusus dari yang lain. Tetapi keduanya menjawab pertanyaan berbeda, berdiri di atas asumsi berbeda, dan gagal dengan cara berbeda. Mencampuradukkan keduanya membuat pita ketidakpastian tampak ketat padahal mengukur hal yang salah.
+
+Cara paling sederhana membedakannya adalah dengan satu pertanyaan: **dari mana keacakan itu berasal?**
+
+## Dua sumber keacakan
+
+**Bootstrap** mengambil keacakannya dari data yang sudah Anda miliki. Anda mengambil ulang sampel (*resample*) dari observasi Anda, dengan pengembalian, berkali-kali, dan menghitung ulang statistik yang Anda perlukan setiap kali: rata-rata, persentil, kemiringan regresi. Sebaran nilai-nilai hasil hitung ulang itu menunjukkan seberapa tidak pasti estimasi Anda. Tidak ada asumsi tentang bentuk distribusi data. Pertanyaan yang dijawab kira-kira: *dengan 30 hasil pengukuran sulfat ini, seberapa yakin saya pada rata-ratanya, atau pada P90 yang akan saya bandingkan dengan baku mutu air limbah?*
+
+**Monte Carlo** mengambil keacakannya dari distribusi yang Anda pilih. Anda menentukan bagaimana setiap masukan yang tidak pasti bervariasi (debit masuk, laju oksidasi pirit, koefisien limpasan), menarik nilai acak dari distribusi itu, menjalankannya melalui model, dan melihat sebaran keluarannya. Pertanyaannya berbeda: *jika debit dan konsentrasi bervariasi seperti ini, berapa rentang beban sulfat, atau pH danau pascatambang, yang patut saya harapkan?*
+
+![Atas: bootstrap mengambil ulang 30 nilai sulfat terukur untuk memperoleh selang kepercayaan rata-rata. Bawah: Monte Carlo menarik debit dan konsentrasi dari distribusi yang diasumsikan, menjalankan model beban sederhana 5.000 kali, dan memberi rentang keluaran. Data sintetis.](../../../../thoughts/posts/2026-11-28-bootstrap-vs-monte-carlo/bootstrap-vs-monte-carlo.jpg){fig-alt="Gambar dua baris. Baris atas: data sulfat terukur, empat resample dengan pengembalian, histogram 5.000 rata-rata bootstrap dengan selang kepercayaan 95% 619 sampai 800 mg/L. Baris bawah: distribusi debit lognormal dan konsentrasi normal, sebaran titik tarikan acak, dan histogram 5.000 beban sulfat hasil model."}
+
+Gambar di atas menyandingkan keduanya. Baris atas adalah bootstrap: data terukur, hasil resample, dan distribusi rata-rata resample. Baris bawah adalah Monte Carlo: distribusi masukan yang diasumsikan, tarikan acak yang dimasukkan ke model (di sini cukup beban = debit × konsentrasi), dan distribusi keluarannya.
+
+Satu catatan saat membaca kedua panel kanan bersamaan. Panel (c) adalah ketidakpastian sebuah *estimasi*, yaitu rata-rata. Panel (f) adalah sebaran *besaran itu sendiri*, yaitu beban. Lebar keduanya mengukur hal berbeda dan tidak boleh dibandingkan.
+
+Kedua metode ini berkaitan. Kita tidak pernah bisa mendaftar semua kemungkinan resample bootstrap, jadi dalam praktik kita menariknya secara acak, dan penarikan acak itu sendiri adalah prosedur Monte Carlo. Bootstrap *parametrik*, yaitu ketika distribusi dicocokkan ke data lebih dulu lalu sampel ditarik dari distribusi itu, sangat mirip Monte Carlo biasa. Perbedaan sebenarnya terletak pada apa yang mengisi keacakan (data Anda atau asumsi Anda) dan apa yang ingin Anda ketahui (seberapa tidak pasti sebuah estimasi, atau bagaimana ketidakpastian merambat melalui model).
+
+## Apa sebenarnya sebuah resample
+
+Salah kaprah yang umum adalah menganggap bootstrap berarti mengambil subset data. Bukan. Satu resample bootstrap **berukuran sama dengan sampel asli** dan ditarik **dengan pengembalian**: setiap kali satu nilai ditarik, nilai itu dikembalikan ke kantong sebelum tarikan berikutnya.
+
+![Bootstrap dalam tiga langkah, memakai delapan sampel sulfat sintetis. Sampel yang terulang bergaris tepi tebal; sampel yang tidak tertarik diberi warna abu-abu. Selang kepercayaan 95% untuk rata-rata adalah 566–978 mg/L.](../../../../thoughts/posts/2026-11-28-bootstrap-vs-monte-carlo/bootstrap-method.jpg){fig-alt="Langkah 1: delapan sampel S1 sampai S8 dengan rata-rata 741 mg/L. Langkah 2: tiga resample masing-masing delapan tarikan, ada sampel yang terulang dan ada yang hilang; rata-ratanya 845, 614 dan 636. Langkah 3: histogram 5.000 rata-rata resample dengan selang 95% dari 566 sampai 978 mg/L."}
+
+Jadi di setiap resample ada nilai yang muncul dua kali atau lebih, ada yang tidak muncul sama sekali (rata-rata sekitar 37% tertinggal, karena (1 − 1/n)^n mendekati e^−1 ≈ 0,368), dan jumlahnya tetap tepat n. Menjaga n tetap itu penting, karena ketidakpastian suatu statistik bergantung pada ukuran sampel. Resample berisi delapan meniru pengambilan delapan sampel baru dari lokasi yang sama. Subset yang lebih kecil akan membuat sebarannya tampak lebih besar daripada sebenarnya.
+
+Metode yang *memang* memakai subset adalah alat lain dengan tujuan lain. *Jackknife* membuang satu nilai setiap kali dan terutama dipakai untuk menaksir bias dan galat baku. *Subsampling* menarik kurang dari n nilai tanpa pengembalian dan dipakai ketika bootstrap biasa gagal, misalnya untuk nilai maksimum. Validasi silang membagi data menjadi set latih dan uji untuk menilai kemampuan prediksi, bukan ketidakpastian statistik. Bagian metode yang menulis "subset data" akan dibaca penelaah sebagai salah satu dari ini, bukan sebagai bootstrap.
+
+Contoh ini juga menunjukkan sesuatu yang patut diketahui. Sebagian besar sebaran berasal dari satu sampel saja, S4 dengan 1.450 mg/L. Resample 1 menariknya dua kali dan rata-ratanya melonjak ke 845. Resample 2 tidak menariknya dan rata-ratanya turun ke 614. Histogramnya punya ekor kanan yang lebih panjang karena alasan yang sama. Dengan n kecil, satu nilai ekstrem mengendalikan selang kepercayaan.
+
+## Ini bukan "sekadar distribusi normal"
+
+Distribusi bootstrap untuk rata-rata sering tampak kira-kira berbentuk lonceng, sehingga terkesan bootstrap hanya mereproduksi distribusi normal atau t. Bentuk lonceng itu tidak berasal dari bootstrap. Bentuk itu berasal dari teorema limit pusat: rata-rata sampel cenderung normal saat n membesar, apa pun bentuk data mentahnya, dan bootstrap mereproduksi hal itu. Bootstrap statistik lain, maka bentuknya berubah.
+
+Contoh delapan sampel di atas justru tidak simetris. Selangnya menjangkau 175 mg/L di bawah rata-rata dan 237 mg/L di atasnya. Selang t simetris menurut konstruksinya dan akan menyembunyikan asimetri itu. Asimetri itu informasi yang nyata, dan menangkapnya adalah alasan utama melakukan bootstrap pada data yang sedikit atau miring. Untuk median, persentil tinggi, rasio seperti SO₄/Cl atau Fe/Mn, dan data berekor tebal, distribusi bootstrap bisa bergerigi, miring atau berlubang; untuk nilai maksimum, bootstrap biasa gagal sama sekali.
+
+Hubungan praktisnya dengan selang t sederhana. Selang t adalah jawaban parametrik, yang mengasumsikan rata-rata sampel berdistribusi normal. Bootstrap adalah pemeriksaan nonparametrik atas asumsi itu. Bila keduanya sepakat, salah satunya boleh dilaporkan. Bila tidak sepakat, data tidak cukup mendekati normal, dan selang bootstrap, sebaiknya yang dikoreksi bias dan dipercepat (BCa), adalah pilihan yang lebih dapat dipertanggungjawabkan. Untuk data kualitas air yang miring, keduanya sering tidak sepakat.
+
+## Mengapa perlu bootstrap
+
+Biasanya kita hanya punya satu set data, padahal setiap estimasi darinya memerlukan ketidakpastian. Secara klasik ketidakpastian itu berasal dari rumus, yang hanya berlaku jika rumus untuk statistik tersebut ada dan asumsinya terpenuhi. Dalam pekerjaan air tambang kedua syarat itu sering tidak terpenuhi.
+
+Tidak ada rumus sederhana untuk ketidakpastian banyak angka yang sebenarnya kita laporkan: P90 atau P95 suatu parameter yang dibandingkan dengan baku mutu, median, rasio, laju oksidasi yang dicocokkan dari data uji kinetik kolom, beban yang dibangun dari debit × konsentrasi, atau kemiringan regresi dengan residual yang miring. Untuk semuanya, bootstrap adalah prosedur yang sama: ambil ulang, hitung ulang, baca sebarannya. Dan asumsi di balik selang berbasis rumus jarang terpenuhi untuk konsentrasi yang miring, dibatasi nol, penuh pencilan, dan diukur delapan sampai tiga puluh kali.
+
+Alasan yang lebih mendasar adalah kita tidak bisa kembali ke lapangan. Jawaban idealnya adalah mengambil sampel di lokasi yang sama seribu kali lagi. Bootstrap memperlakukan sampel yang kita punya sebagai wakil terbaik populasi dan menyimulasikan pengambilan ulang itu.
+
+## Di mana masing-masing metode gagal
+
+Tidak ada metode yang bisa memperbaiki data yang buruk, dan masing-masing punya titik buta.
+
+**Bootstrap** tidak bisa menciptakan nilai yang belum pernah dilihatnya. Dengan n sangat kecil, di bawah sekitar sepuluh, selangnya tidak andal dan biasanya terlalu sempit, dan ia tidak bisa menghasilkan kejadian ekor yang tidak ada dalam data. Bootstrap mengasumsikan observasi saling bebas, sehingga deret waktu pemantauan dan sampel yang mengelompok secara spasial memerlukan *block bootstrap*; tanpa itu selangnya terlalu sempit. Nilai di bawah batas deteksi perlu perlakuan tersendiri, seperti Kaplan–Meier atau *regression on order statistics*, sebelum di-bootstrap. Dan bootstrap tidak bisa memperbaiki sampel yang tidak mewakili populasi: jika semua sampel diambil pada musim kemarau, bootstrap memberi jawaban yang presisi tentang musim kemarau saja.
+
+**Monte Carlo** hanya sebaik distribusi masukannya. Rentang seragam atau segitiga hasil tebakan menghasilkan pita keluaran yang tampak ketat tetapi sebagian besar mencerminkan asumsi. Dan jika masukan yang bergerak bersama ditarik secara bebas, sebaran keluarannya salah. Di DAS sebenarnya, konsentrasi sering turun saat debit naik karena pengenceran; ilustrasi di atas mengabaikannya demi kesederhanaan, tetapi kajian sungguhan tidak boleh.
+
+## Memakai keduanya bersama
+
+Alur kerja terkuat dalam analisis ketidakpastian air tambang menggabungkan keduanya. Gunakan bootstrap pada data lapangan atau laboratorium untuk membangun distribusi masukan yang dapat dipertanggungjawabkan, lalu gunakan Monte Carlo untuk membawa distribusi itu melalui model hidrologi atau geokimia, entah neraca air atau simulasi PHREEQC. Itu lebih baik daripada mengasumsikan distribusi masukan secara langsung, asalkan setiap set data cukup besar untuk di-bootstrap.
+
+Aturan praktisnya singkat. Lakukan bootstrap bila Anda memerlukan ketidakpastian sebuah *estimasi* yang tidak punya rumus andal untuk data Anda. Gunakan Monte Carlo bila Anda perlu melihat bagaimana *masukan* yang tidak pasti merambat melalui model. Tidak satu pun dapat menggantikan desain pengambilan sampel yang buruk.
+
+*Gambar memakai data sintetis hanya untuk ilustrasi; labelnya dalam bahasa Inggris.*
+
+## Referensi
+
+- Davison, A. C., & Hinkley, D. V. (1997). *Bootstrap Methods and their Application*. Cambridge University Press.
+- Efron, B. (1979). Bootstrap methods: Another look at the jackknife. *The Annals of Statistics*, 7(1), 1–26. [doi:10.1214/aos/1176344552](https://doi.org/10.1214/aos/1176344552)
+- Efron, B. (1987). Better bootstrap confidence intervals. *Journal of the American Statistical Association*, 82(397), 171–185. [doi:10.1080/01621459.1987.10478410](https://doi.org/10.1080/01621459.1987.10478410)
+- Efron, B., & Tibshirani, R. J. (1993). *An Introduction to the Bootstrap*. Chapman & Hall.
+- Helsel, D. R., Hirsch, R. M., Ryberg, K. R., Archfield, S. A., & Gilroy, E. J. (2020). *Statistical Methods in Water Resources*. U.S. Geological Survey Techniques and Methods, book 4, chap. A3. [doi:10.3133/tm4a3](https://doi.org/10.3133/tm4a3)
+- Künsch, H. R. (1989). The jackknife and the bootstrap for general stationary observations. *The Annals of Statistics*, 17(3), 1217–1241. [doi:10.1214/aos/1176347265](https://doi.org/10.1214/aos/1176347265)
+- Metropolis, N., & Ulam, S. (1949). The Monte Carlo method. *Journal of the American Statistical Association*, 44(247), 335–341. [doi:10.1080/01621459.1949.10483310](https://doi.org/10.1080/01621459.1949.10483310)

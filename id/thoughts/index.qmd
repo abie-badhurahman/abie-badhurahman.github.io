@@ -1,0 +1,16 @@
+---
+title: "Pemikiran tentang Lingkungan Pertambangan"
+subtitle: "Catatan dan opini tentang pertambangan, air, lahan dan penutupan tambang di Indonesia"
+toc: false
+lang: id
+listing:
+  contents: posts
+  template: thoughts-listing.ejs
+  sort: "date desc"
+  categories: true
+  feed: false
+  fields: [image, date, title, description, categories, reading-time]
+  date-format: "D MMMM YYYY"
+---
+
+Pandangan pribadi, bukan pandangan CoRE MEMC, ITB atau klien mana pun.

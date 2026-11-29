@@ -1,0 +1,14 @@
+---
+title: "Mining with Moojaboo"
+subtitle: "Informasi Pertambangan Pekan Ini"
+toc: false
+lang: id
+---
+
+```{=html}
+<video src="../../moojaboo/media/mining-with-moojaboo-opening.mp4" poster="../../moojaboo/media/opening-poster.jpg" autoplay muted loop playsinline controls
+  style="display:block;width:100%;max-width:360px;margin:0 auto 1.5rem;border-radius:14px"
+  aria-label="Pembuka Mining with Moojaboo: Moojaboo si kucing berhelm proyek di atas tambang terbuka, dari siang hingga malam"></video>
+```
+
+Penjelasan singkat mingguan tentang pertambangan dan lingkungan, bersama Moojaboo. Unggahan baru muncul lebih dulu di Instagram: [@abie_badhurahman](https://www.instagram.com/abie_badhurahman/).
