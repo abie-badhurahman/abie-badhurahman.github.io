@@ -1,0 +1,163 @@
+---
+title: "Which distribution for extreme rainfall? A field guide to the candidates"
+description: "Normal, Gamma, Log-Normal, Gumbel, Pearson III, Log-Pearson III, GEV, GLO, GPD and TCEV: where each comes from, what its tail implies, and why 30 years of data cannot choose between them on their own."
+date: 2026-11-29
+categories: [rainfall extremes, hydrology, statistics, reference]
+image: nine-fits.jpg
+toc: true
+toc-depth: 2
+bibliography: refs.bib
+link-citations: true
+---
+
+Every design rainfall in a mine water report starts with a choice that often goes unremarked: which probability distribution to fit to the annual maxima. Software such as Hydrognomon or HEC-SSP will fit twenty or more candidates in a second, and in my own frequency analyses the 1000-year values from different candidates have differed by more than 50% on the same record. This post collects what I have worked through on that choice: where each distribution comes from, what it assumes about the tail, how to fit and compare them, and what the data can and cannot decide.
+
+It is the third in a set. The [binomial distribution](../2026-11-29-binomial-distribution/index.qmd) page covers the arithmetic of risk; [rainfall extremes and the risk a sump will overflow](../2026-11-29-rainfall-extremes/index.qmd) follows one design calculation end to end. Here the question is one step earlier: which curve do you put through the annual maxima in the first place?
+
+::: {.callout-note appearance="simple"}
+**About the example.** To keep project data private, every number below comes from the same synthetic record used on the rainfall-extremes page: 30 annual maximum daily rainfalls with mean 130.5 mm, standard deviation 33.5 mm and skewness 1.44. The lessons carry over to real records; the values do not.
+:::
+
+## The one idea that matters: tails
+
+Inside the range of the data, almost any sensible distribution fits. They differ in what they say beyond it, and that is where design values for 50, 100 or 1000 years sit. So the useful way to sort distributions is by **tail class**:
+
+- **Bounded tail.** There is a maximum the variable cannot exceed. On a Gumbel plot the curve bends down and flattens.
+- **Exponential-type (light) tail.** Return levels grow linearly with the logarithm of the return period. On a Gumbel plot the curve is a straight line.
+- **Power-law (heavy) tail.** Return levels grow faster and faster. On a Gumbel plot the curve bends upward.
+
+The three cases are exactly the three limit types of extreme value theory, distinguished by one number, the shape parameter ξ.
+
+![Three generalised extreme value curves with the same location and scale. Only the shape ξ differs, and the gap opens up beyond about the 10-year level.](tail-classes.jpg){fig-alt="Three return-level curves on a Gumbel plot. The ξ less than zero curve bends down and flattens; the ξ equals zero curve is a straight line; the ξ greater than zero curve bends upward. They overlap below the 10-year level and diverge strongly by the 1000-year level."}
+
+## Where the theory comes from
+
+### The extreme value theorem
+
+Take the largest of *n* independent values from almost any distribution. As *n* grows, the normalised maximum can converge to only one of three limiting forms [@fisher1928]. Jenkinson combined the three into a single formula, the **generalised extreme value (GEV)** distribution, and applied it to annual maxima of meteorological elements [@jenkinson1955]:
+
+$$G(x) = \exp\!\left\{-\left[1 + \xi\,\frac{x-\mu}{\sigma}\right]^{-1/\xi}\right\}, \qquad 1 + \xi\,\frac{x-\mu}{\sigma} > 0$$
+
+| Shape | Type | Upper tail | Parent tails that lead here |
+|---|---|---|---|
+| ξ < 0 | Weibull (EV3) | Bounded at μ − σ/ξ | Bounded parents (uniform, beta) |
+| ξ = 0 | Gumbel (EV1) | Exponential | Exponential, Gamma, Normal, Log-Normal |
+| ξ > 0 | Fréchet (EV2) | Power law | Pareto, Student t, log-Gamma |
+
+Watch the sign convention: much hydrological software and Hosking's L-moment formulas use *k* = −ξ, so a "negative *k*" in those outputs is a **heavy** tail.
+
+This is why the GEV is the default model for annual maxima: it is the asymptotic answer whatever the daily rainfall distribution looks like. A one-year block is the "sample" and its largest day is the maximum.
+
+### Why the theorem is only a guide for tropical rainfall
+
+Three conditions behind it are weak for daily rainfall in Indonesia:
+
+- **Convergence is slow.** A year has 365 days, but two to five storm systems dominate it. The block is effectively small, and sub-asymptotic records often *look* lighter-tailed than they truly are.
+- **Identical distribution fails** when storms come from different mechanisms (monsoon, organised convection, a rare cyclone). The maximum of a mixture is not a single GEV.
+- **Independence fails** within multi-day events, so 1-, 2- and 3-day maxima need separate analyses rather than scaling one into another.
+
+### Peaks over threshold
+
+A second theorem says that the excesses over a high threshold converge to the **generalised Pareto distribution (GPD)**, with the same ξ as the GEV of the annual maxima. With Poisson-distributed exceedance counts, the threshold model implies a GEV for annual maxima [@coles2001]. Its advantage is that it uses every large storm, not just one per year, typically three to five times more tail data from the same record. Its cost is that it needs the daily series, not just the annual maxima.
+
+## The candidates, one by one
+
+Distributions reached hydrology by one of three routes. **Asymptotic theory** says what maxima must look like (GEV, Gumbel, GPD). A **generating mechanism** describes the variable itself: sums give the Normal, products give the Log-Normal, sums of exponential waiting times give the Gamma. **Empirical convenience** gave flexible shapes that agencies adopted (Pearson III, Log-Pearson III, GLO). Only the first route says anything about annual maxima specifically.
+
+| Distribution | Parameters | Route | Tail | Role |
+|---|---|---|---|---|
+| Normal | 2 | Sum of many effects | Light, symmetric | Reference only |
+| Gamma | 2 | Sum of exponential increments | Light | Reference only |
+| Log-Normal | 2 | Product of many effects | Sub-exponential | SNI candidate |
+| Gumbel (EV1) | 2 | Extreme value theory, ξ = 0 | Exponential | SNI candidate; light-tail baseline |
+| Pearson III | 3 | Empirical, skew-driven | Exponential-type | Candidate |
+| Log-Pearson III | 3 | Empirical; US standard | Set by the log-space skew | SNI candidate |
+| GNO (3-parameter Log-Normal) | 3 | Product mechanism with a lower bound | Sub-exponential | Candidate |
+| GEV | 3 | Extreme value theory | Set by ξ | Main candidate |
+| GLO | 3 | Empirical; UK floods | Power law when *k* < 0 | Heavy-tail bound |
+| GPD (with POT) | 3 + rate | Threshold theorem | Set by ξ | Needs daily data |
+| Kappa, Wakeby | 4–5 | Flexible families | Very flexible | Regional analysis only |
+| TCEV | 4 | Two storm populations | Two-component | Mixed climates; regional |
+
+**Normal.** The central limit theorem makes sums Normal, which fits annual rainfall totals, not maxima. A maximum is dominated by one value rather than averaged over many. Its symmetry contradicts the positive skew of every real maximum series. It survives in SNI 2415:2016 as a screening candidate [@bsn2016].
+
+**Gamma.** The sum of independent exponential increments, which makes it the standard model for rainfall depth on wet days. Its skew is tied to its coefficient of variation, so it usually cannot reproduce the skew of annual maxima, and its tail is light.
+
+**Log-Normal.** If a quantity is a product of many independent positive factors (moisture supply, uplift, duration), its logarithm is a sum and becomes Normal. This "law of proportionate effect" gives the Log-Normal the clearest generating mechanism of the SNI candidates. Its tail is heavier than exponential but still in the Gumbel domain, and its skew is fixed by the coefficient of variation: Cs = 3Cv + Cv³. That identity is what the SNI moment screen tests.
+
+**Gumbel (EV1).** The extreme value limit for any parent with an exponential-type tail, and the distribution on which Gumbel built the practice of annual maxima, probability paper and the reduced variate [@gumbel1958]. The case against it for rainfall is strong. Koutsoyiannis showed that convergence to Type I is so slow that realistic records behave like Type II, and that the Gumbel distribution seriously underestimates the largest rainfall amounts [@koutsoyiannis2004]. Across 15,137 records worldwide, Papalexiou and Koutsoyiannis found that the Fréchet law prevails over the Gumbel [@papalexiou2013]. With a record of a few decades, failing to reject Gumbel is the expected outcome even when the true tail is heavier.
+
+**Pearson III.** Karl Pearson's family of curves includes, as Type III, a Gamma with a shifted origin. It entered flood hydrology because it lets the sample skewness choose the shape. The basis is flexibility, not extreme value theory, and its tail is exponential-type, much like Gumbel's.
+
+**Log-Pearson III.** Pearson III applied to log₁₀ of the data. The US adopted it as a uniform national method in 1967 for consistency between agencies, not on theoretical grounds; Bulletin 17C is the current version [@england2018], and SNI 2415 inherits the method through its frequency-factor tables. The **skew of the logs** controls the tail. Positive: heavier than Log-Normal. Zero: Log-Normal. Negative: there is an upper bound, and a short record with one low outlier can produce negative skew, cap the tail, and make a later extreme look impossible. Station skew from a few decades has a standard error near 0.4, which is why Bulletin 17C weights it against a regional value.
+
+**GEV.** The strongest theoretical case of any candidate, for the reasons above. Global evidence puts ξ for daily rainfall maxima in the mildly heavy range, around +0.1 to +0.15 [@koutsoyiannis2004; @papalexiou2013]. Its weakness is estimation: with short records, plain maximum likelihood gives erratic shape values.
+
+**GLO (generalised logistic).** A reparameterised log-logistic distribution, adopted for UK annual maximum floods because pooled UK data plotted closer to its curve than to the GEV's on the L-moment diagram. The basis is regional and empirical. For the same L-skewness it has a heavier tail than the GEV, which makes it a useful upper sensitivity bound.
+
+**GPD with peaks over threshold.** As strong theoretically as the GEV and more data-efficient, but it needs a daily series, a defensible threshold (from mean-residual-life and parameter-stability plots), and declustering so that one storm is not counted twice.
+
+**Kappa and Wakeby.** Four- and five-parameter families that contain the GEV, GPD and GLO as special cases. They belong to regional analysis, where pooled data can support that many parameters [@hosking1997]. At a single site they fit noise.
+
+**TCEV (two-component extreme value).** Rossi, Fiorentino and Versace assumed two independent storm types, ordinary and rare, each a Poisson process with exponential magnitudes [@rossi1984]. The annual-maximum distribution is the product of the two components, which shows on a Gumbel plot as a "dog-leg": a straight line that bends upward where the rare population takes over. It is the only candidate with an explicit physical explanation for outliers. Its rare component cannot be estimated from one site's handful of outliers, so it was built for regional use.
+
+## One record, nine answers
+
+Fitting nine of these candidates to the same 30 synthetic annual maxima shows the problem directly.
+
+![Nine fitted distributions on a Gumbel plot. Grey dashed lines are light-tailed, gold are sub-exponential, red are heavy-tailed, and teal is Gumbel. Black points are the data with Gringorten plotting positions.](nine-fits.jpg){fig-alt="Nine fitted curves pass through the 30 data points closely up to about the 10-year level, then fan out. By the 1000-year level they range from 228 mm for the Normal to 473 mm for the GLO, with the GEV at 412 mm and Gumbel at 293 mm."}
+
+![The 100-year and 1000-year design values from each fit.](design-values.jpg){fig-alt="Bar chart of R100 and R1000 for nine distributions. R100 ranges from 204 mm for the Normal to 273 mm for the GLO. R1000 ranges from 228 mm for the Normal to 473 mm for the GLO."}
+
+Inside the record they agree to within a few millimetres. Beyond it, the 100-year value ranges from 204 to 273 mm and the 1000-year value from 228 to 473 mm, a factor of two from identical data. The ranking follows tail class almost exactly: the light-tailed Normal and Gamma lowest, Gumbel in the middle, and the heavy-tailed GEV and GLO highest.
+
+The fitted GEV here has ξ ≈ +0.19 by L-moments and +0.28 by maximum likelihood, both in the heavy-tailed range. That is consistent with the global evidence, and partly a product of one large value (238 mm) in a short record.
+
+## Fitting: three estimators
+
+- **Method of moments** matches the mean, variance and skewness. It is the route in SNI 2415 and Bulletin 17C (on logarithms for Log-Pearson III). The sample skewness uses cubed deviations, so one large value dominates it. With 30 values its standard error is often larger than the differences between candidate distributions.
+- **L-moments** are linear combinations of the ordered data [@hosking1990]. Their ratios, L-skewness τ₃ and L-kurtosis τ₄, play the roles of skewness and kurtosis, but because the data enter linearly rather than cubed they are nearly unbiased and much less sensitive to a single outlier. For records shorter than about 50 years they usually give lower-error quantiles than maximum likelihood [@hosking1997].
+- **Maximum likelihood** is efficient for large samples and gives likelihood-ratio tests and profile intervals. For the GEV with short records, the shape estimate is erratic and the likelihood can have several local optima, so always use several starting points. **Generalised maximum likelihood** adds a prior on the shape that restricts it to a physically reasonable range, which Martins and Stedinger showed eliminates the absurd small-sample values [@martins2000]. If you use it, disclose it: the prior pulls the tail slightly upward.
+
+## Choosing: what the tests can and cannot do
+
+**The SNI 2415 moment screen** checks each candidate's implied skewness and kurtosis against the sample. For this record (Cv 0.257, Cs 1.44, Ck 5.35): the Normal fails (it needs Cs ≈ 0); the Log-Normal fails (it needs Cs = 3Cv + Cv³ = 0.79); the Gumbel fails its skewness limit (Cs ≤ 1.14) while passing kurtosis; Log-Pearson III has no restriction and is selected. That is a screen, not a test. It ignores the large sampling error of Cs and Ck.
+
+**Goodness-of-fit tests** reject distributions that misfit the bulk, but have little power in the tail:
+
+- **Kolmogorov–Smirnov** is dominated by the middle of the distribution. Here all nine candidates pass easily (largest D = 0.22 against a 5% critical value of 0.25).
+- **Chi-square** with five or six classes of five or six values each has almost no power.
+- **Anderson–Darling** weights the tails and is the most relevant for extremes. Here it ranks GNO, GEV and Log-Pearson III best and the Normal worst, but even so the differences among the plausible candidates are small.
+
+**The L-moment ratio diagram** shows each three-parameter family as a curve in the (τ₃, τ₄) plane and the sample as a point. Bootstrapping the sample shows how far that point could move.
+
+![L-moment ratio diagram. Each line is one family; the large point is the sample and the cloud is 1,000 bootstrap resamples.](lmoment-diagram.jpg){fig-alt="L-moment ratio diagram with curves for GEV, GLO, GNO, Pearson III and generalised Pareto, and points for Normal, Gumbel and Exponential. The sample point lies near the Pearson III and GNO curves, but the bootstrap cloud is wide enough to reach every curve."}
+
+The sample sits near the Pearson III and GNO curves, but the bootstrap cloud covers all of them. Thirty values cannot pick a family on shape alone.
+
+**The profile likelihood for the GEV shape** makes the same point for the tail directly.
+
+![Profile likelihood for the GEV shape ξ. The shaded band is the 95% interval; the red band marks the range of shape values found in large global studies of daily rainfall.](shape-profile.jpg){fig-alt="Deviance curve for the GEV shape parameter with a minimum near 0.28. The 95% interval runs from about minus 0.04 to 0.69 and includes both zero, the Gumbel case, and the 0.10 to 0.15 range from global studies."}
+
+The 95% interval for ξ runs from about −0.04 to +0.69. It includes zero, so a likelihood-ratio test cannot reject the Gumbel (deviance 2.77 against 3.84). It also includes the global-evidence range and some much heavier tails. **No test on 30 values can choose the tail.** That choice has to come from theory, from regional or global evidence on ξ, and from the consequence of being wrong.
+
+## A practical order of work
+
+1. **Plot first.** Put the annual maxima on Gumbel paper with Gringorten plotting positions. Look for curvature, a dog-leg or a lone outlier before fitting anything.
+2. **Analyse each duration separately.** 1-day, 2-day and 3-day maxima can behave very differently, and a storm that is unremarkable at one day can be exceptional over three.
+3. **Fit by L-moments**, or by generalised maximum likelihood for the GEV, not by plain maximum likelihood on a short record.
+4. **Satisfy SNI 2415, then go beyond it.** Run the moment screen and the required tests on the four SNI candidates, then add the GEV and an L-moment diagram, and justify any departure explicitly.
+5. **Report a range, not one curve.** Give the design value from the selected distribution with a bootstrap confidence interval, and show the spread across plausible tail classes beside it.
+6. **Test the assumptions.** Check for trend (stationarity), for outliers (the Multiple Grubbs–Beck test in Bulletin 17C), and for mixed storm populations.
+7. **Lengthen the record where you can.** Regional frequency analysis, pooling nearby stations, is the only real cure for a short single-site record [@hosking1997]. Peaks over threshold on the daily series is the next best.
+
+## The point to take away
+
+With a few decades of data, choosing a distribution is mostly choosing a tail, and the data alone cannot make that choice. The defensible position is to use the theory (the GEV), the global evidence (a mildly heavy tail for daily rainfall), the regulatory frame (SNI 2415) and a sensitivity bound (a heavy-tailed alternative such as the GLO), and to say plainly which one carried the decision. A single curve presented without its alternatives hides the largest uncertainty in the design.
+
+*All values on this page come from the synthetic 30-year record and were computed in Python (NumPy, SciPy) using Hosking's L-moment estimators; the bootstrap used 1,000 resamples. The Anderson–Darling values were compared descriptively, without bootstrapped p-values.*
+
+## References
+
+::: {#refs}
+:::
