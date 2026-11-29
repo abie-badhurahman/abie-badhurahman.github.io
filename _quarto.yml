@@ -35,6 +35,7 @@ website:
         href: thoughts/index.xml
   page-footer:
     left: "© 2026 Abie Badhurahman · CoRE MEMC, FTTM ITB"
+    center: '<a href="https://hits.sh/abie-badhurahman.github.io/" title="Visitor counter (hits.sh)"><img alt="Site visits" style="height:20px;vertical-align:middle" src="https://hits.sh/abie-badhurahman.github.io.svg?view=today-total&style=flat-square&label=visits%20today%20%2F%20total&color=%231f5f5b&labelColor=%23555555"></a>'
     right: "Built with [Quarto](https://quarto.org)"
 
 format:
