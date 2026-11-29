@@ -1,0 +1,258 @@
+---
+title: "The binomial distribution: a field engineer's reference"
+description: "Counting exceedances, PAF samples and lab failures: the binomial model with an interactive explorer, worked examples from mine-water monitoring, confidence intervals, and where the model breaks."
+date: 2026-11-29
+categories: [statistics, monitoring, mine water, reference]
+image: binomial-pmf.jpg
+toc: true
+toc-depth: 2
+bibliography: refs.bib
+link-citations: true
+---
+
+Much of environmental monitoring is counting: how many monthly samples exceeded the limit, how many overburden samples came out PAF, how many reference standards failed in a lab batch. The binomial distribution is the model for those counts. It is simple, and most of the trouble comes from its assumptions rather than its formula. This page is a working reference: the theory, worked examples, applications from mining and laboratory practice, and the places where the model breaks down.
+
+## Explorer
+
+Move the sliders to see Bin(*n*, *p*). The bars from 0 to *k* are shaded, and the panel gives P(X ≤ *k*). Tick the box to overlay the normal approximation.
+
+```{=html}
+<style>
+.bino{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:22px;margin:10px 0 24px}
+.bino .fig{position:relative;min-height:340px;border-bottom:2px solid currentColor}
+.bino .fig svg{position:absolute;inset:0;width:100%;height:100%}
+.bino label{display:flex;justify-content:space-between;font-size:14px;font-weight:600;margin-top:10px}
+.bino output{font-variant-numeric:tabular-nums}
+.bino input[type=range]{width:100%;accent-color:#1f5f5b;height:30px}
+.bino .chk{display:flex;justify-content:flex-start;gap:8px;align-items:center;margin-top:10px;font-size:14px;font-weight:400}
+.bino .chk input{width:18px;height:18px;accent-color:#1f5f5b}
+.bino .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.bino .stats div{background:rgba(31,95,91,.07);padding:8px 10px}
+.bino .stats b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.bino .stats span{font-size:12.5px;opacity:.75}
+.bino .big{grid-column:1/-1}.bino .big b{font-size:32px;color:#1f5f5b}
+@media(max-width:760px){.bino{grid-template-columns:1fr}.bino .fig{min-height:270px}}
+</style>
+<div class="bino">
+<div class="fig"><svg id="bchart" role="img" aria-label="Binomial probability mass function with the cumulative probability shaded"></svg></div>
+<div>
+<label for="bn">Trials n <output id="bnO">10</output></label><input type="range" id="bn" min="1" max="100" step="1" value="10">
+<label for="bp">Success probability p <output id="bpO">0.20</output></label><input type="range" id="bp" min="0.01" max="0.99" step="0.01" value="0.2">
+<label for="bk">Threshold k <output id="bkO">2</output></label><input type="range" id="bk" min="0" max="10" step="1" value="2">
+<label class="chk"><input type="checkbox" id="bnrm"> Overlay normal approximation</label>
+<div class="stats">
+<div class="big"><span>P(X ≤ k), shaded</span><b id="bcdf">0.678</b></div>
+<div><span>P(X = k)</span><b id="bpk">0.302</b></div>
+<div><span>P(X &gt; k)</span><b id="btail">0.322</b></div>
+<div><span>Mean np</span><b id="bmu">2.00</b></div>
+<div><span>SD √(np(1−p))</span><b id="bsd">1.26</b></div>
+</div>
+</div>
+</div>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const s=$('bchart'),nI=$('bn'),pI=$('bp'),kI=$('bk'),nr=$('bnrm');
+const lf=[0];for(let i=1;i<=200;i++)lf[i]=lf[i-1]+Math.log(i);
+const pmf=(n,p)=>{const a=[];for(let k=0;k<=n;k++)a.push(Math.exp(lf[n]-lf[k]-lf[n-k]+k*Math.log(p)+(n-k)*Math.log(1-p)));return a;};
+function draw(){
+const n=+nI.value,p=+pI.value;kI.max=n;if(+kI.value>n)kI.value=n;const k=+kI.value;
+$('bnO').textContent=n;$('bpO').textContent=p.toFixed(2);$('bkO').textContent=k;
+const d=pmf(n,p);let c=0;for(let j=0;j<=k;j++)c+=d[j];c=Math.min(c,1);
+const mu=n*p,sd=Math.sqrt(n*p*(1-p));
+$('bcdf').textContent=c.toFixed(3);$('bpk').textContent=d[k].toFixed(3);$('btail').textContent=Math.max(0,1-c).toFixed(3);$('bmu').textContent=mu.toFixed(2);$('bsd').textContent=sd.toFixed(2);
+const W=s.clientWidth,H=s.clientHeight,narrow=W<520;
+const L=narrow?34:46,R=10,T=14,B=narrow?30:40,w=W-L-R,h=H-T-B;
+let ymax=Math.max(...d);if(nr.checked)ymax=Math.max(ymax,1/(sd*Math.sqrt(2*Math.PI)));ymax*=1.08;
+const bw=w/(n+1),x=j=>L+bw*(j+.5),y=v=>T+h-(v/ymax)*h;
+const ink=getComputedStyle(s).color||'#222',mute='#888',line='rgba(128,128,128,.25)',bar='#c8cfcd';
+let g='';
+for(let i=0;i<=5;i++){const v=ymax*i/5;g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${line}"/>`;if(!narrow||i%2==0)g+=`<text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="${mute}">${v.toFixed(2)}</text>`;}
+const gap=bw>6?Math.min(2,bw*.15):0;
+d.forEach((v,j)=>{g+=`<rect x="${x(j)-bw/2+gap/2}" y="${y(v)}" width="${Math.max(bw-gap,1)}" height="${Math.max(T+h-y(v),0)}" fill="${j<=k?'#1f5f5b':bar}"/>`;});
+if(nr.checked){let pts=[];for(let i=0;i<=200;i++){const t=-.5+(n+1)*i/200;const v=Math.exp(-((t-mu)**2)/(2*sd*sd))/(sd*Math.sqrt(2*Math.PI));pts.push(`${L+bw*(t+.5)},${y(v)}`);}g+=`<polyline points="${pts.join(' ')}" fill="none" stroke="#c9a227" stroke-width="2.2" stroke-dasharray="6 4"/>`;}
+g+=`<line x1="${L}" x2="${W-R}" y1="${T+h}" y2="${T+h}" stroke="${ink}" stroke-width="1.5"/>`;
+const step=Math.ceil((n+1)/(narrow?8:14));for(let j=0;j<=n;j+=step)g+=`<text x="${x(j)}" y="${T+h+16}" text-anchor="middle" font-size="12" fill="${mute}">${j}</text>`;
+g+=`<text x="${L+w/2}" y="${H-4}" text-anchor="middle" font-size="12" fill="${mute}">k, number of successes</text>`;
+g+=`<line x1="${x(mu)}" x2="${x(mu)}" y1="${T}" y2="${T+h}" stroke="${ink}" opacity=".5"/><text x="${Math.min(x(mu)+5,W-60)}" y="${T+12}" font-size="12" fill="${ink}">mean ${mu.toFixed(1)}</text>`;
+s.innerHTML=g;}
+[nI,pI,kI,nr].forEach(e=>e.addEventListener('input',draw));
+new ResizeObserver(draw).observe(s);draw();
+})();
+</script>
+```
+
+## 1. When a count is binomial
+
+X ~ Bin(*n*, *p*) is the number of successes in *n* trials. Four conditions must hold, often remembered as **BINS**:
+
+| Condition | Meaning | Monitoring example |
+|---|---|---|
+| **B**inary | Each trial has exactly two outcomes | A sample exceeds the pH limit or does not |
+| **I**ndependent | One outcome does not change another | Samples far enough apart in time or space |
+| **N**umber fixed | *n* is set before observing | 12 monthly samples per year |
+| **S**ame *p* | The probability is identical in every trial | No wet/dry season shift in the exceedance rate |
+
+A single trial is a **Bernoulli** variable: I = 1 with probability *p*, 0 otherwise. A binomial count is the sum of *n* independent Bernoullis, X = I₁ + I₂ + … + Iₙ. Nearly every property below follows from that one sentence.
+
+## 2. The probability mass function
+
+$$P(X = k) = \binom{n}{k}\, p^k (1-p)^{n-k}, \qquad k = 0, 1, \dots, n$$
+
+where $\binom{n}{k} = \dfrac{n!}{k!\,(n-k)!}$ is "*n* choose *k*".
+
+**Why it has this form.** Pick one specific sequence with *k* successes, say S S F F … F. By independence its probability is the product p·p·(1−p)·… = pᵏ(1−p)ⁿ⁻ᵏ. Every other arrangement of *k* successes among *n* positions has the same probability, and there are $\binom{n}{k}$ of them. Multiply.
+
+**Small check, n = 3, p = 0.2:**
+
+| k | Sequences | C(3,k) | Each | P(X = k) |
+|--:|---|--:|--:|--:|
+| 0 | FFF | 1 | 0.512 | 0.512 |
+| 1 | SFF, FSF, FFS | 3 | 0.128 | 0.384 |
+| 2 | SSF, SFS, FSS | 3 | 0.032 | 0.096 |
+| 3 | SSS | 1 | 0.008 | 0.008 |
+
+The column sums to 1, as it must: by the binomial theorem, Σ C(n,k)pᵏ(1−p)ⁿ⁻ᵏ = (p + (1−p))ⁿ = 1.
+
+**Cumulative probability.** F(k) = P(X ≤ k) is the sum of the terms from 0 to *k*. "At least one" is easiest by complement: P(X ≥ 1) = 1 − (1 − p)ⁿ.
+
+In code: `scipy.stats.binom.pmf(k, n, p)`, `binom.cdf(k, n, p)`, and `binom.sf(k, n, p)` for P(X > k). In Excel: `BINOM.DIST(k, n, p, FALSE/TRUE)`. In R: `dbinom`, `pbinom`.
+
+## 3. Mean and variance
+
+$$E[X] = np, \qquad \operatorname{Var}(X) = np(1-p), \qquad \text{SD} = \sqrt{np(1-p)}$$
+
+For one Bernoulli trial, E[I] = p, and since I² = I, Var(I) = p − p² = p(1 − p). Expectation is linear, so E[X] = np without any assumption of independence. Variances add only because the trials are independent, so Var(X) = n·p(1−p).
+
+- Variance peaks at p = 0.5 and shrinks toward 0 as p approaches 0 or 1. A near-certain outcome has little spread.
+- The SD of the count grows like √n, but the SD of the proportion X/n is √(p(1−p)/n), which shrinks like 1/√n. **Quadrupling the number of samples halves the uncertainty in the rate.**
+- Mode = ⌊(n+1)p⌋; skewness = (1−2p)/√(np(1−p)).
+
+## 4. Shape
+
+| Case | Shape | Try in the explorer |
+|---|---|---|
+| p < 0.5 | Right-skewed: long tail toward large *k* | n = 10, p = 0.1 |
+| p = 0.5 | Symmetric about n/2 | n = 10, p = 0.5 |
+| p > 0.5 | Left-skewed (mirror image) | n = 10, p = 0.9 |
+| Large *n* | Approaches a normal bell | n = 100, p = 0.3, overlay on |
+| Large *n*, tiny *p* | Approaches Poisson(np) | n = 100, p = 0.02 |
+
+If X ~ Bin(n, p) then n − X ~ Bin(n, 1 − p): counting failures is the same problem with *p* flipped.
+
+## 5. Worked examples
+
+**Warm-up: ten coin flips.** With a fair coin every sequence of 10 flips has probability 0.5¹⁰ = 1/1024, so the problem reduces to counting sequences. Exactly 5 heads: 252/1024 = 0.246, so the single most likely outcome happens only about one time in four. Eight or more heads: 56/1024 = 0.055. Between 3 and 7 heads: 912/1024 = 0.891.
+
+**A. Monthly discharge exceedances.** Historically 20% of monthly samples exceed the TSS limit. Over 10 independent months, P(three or more) = 1 − [P(0) + P(1) + P(2)] = 1 − (0.1074 + 0.2684 + 0.3020) = **0.322**. Three exceedances in a year is, on its own, not evidence that conditions worsened.
+
+**B. Sample size for detection.** If 5% of samples would exceed a limit, how many samples give a 95% chance of seeing at least one? 1 − 0.95ⁿ ≥ 0.95 gives n ≥ ln 0.05 / ln 0.95 = 58.4, so **59 samples**. Monthly sampling for a year catches it only 1 − 0.95¹² = 46% of the time.
+
+**C. Zero failures: the rule of three.** Thirty waste-rock samples, none PAF. Solving (1 − p)³⁰ = 0.05 gives p ≈ 0.095; the shortcut 3/n gives 0.10 [@hanley1983]. With 95% confidence the PAF fraction is below about 10%. **Zero observed does not mean zero risk.**
+
+**D. Small samples hide uncertainty.** Three sellers have 100% positive of 10 reviews, 96% of 50 and 93% of 200. If the first seller's true rate were 95%, a perfect 10/10 would still occur 0.95¹⁰ = 60% of the time. Laplace's rule of succession (add one success and one failure) gives 91.7%, 94.2% and 92.6%, so the middle seller ranks highest. This puzzle is from 3Blue1Brown's *Binomial distributions* video [@3b1b].
+
+**E. Normal approximation.** With a 93% rate over 200 trials, μ = 186 and σ = 3.61. P(180 or fewer) with continuity correction: z = (180.5 − 186)/3.61 = −1.52, P ≈ 0.064. The exact binomial gives 0.069: close, but the approximation understates the tail when *p* is near 1.
+
+**F. Poisson approximation.** A liner seam fails with probability 0.004, and there are 500 seams, so λ = np = 2. P(no failures) is 0.1348 exact and 0.1353 from Poisson; P(5 or more) is 0.0523 and 0.0527. When *n* is large and *p* small, only np matters.
+
+## 6. Applications
+
+### Mining
+
+**Waste-rock characterisation.** A carbonaceous mudstone makes up about 10% of overburden and carries most of the PAF risk. With random sampling, 1 − 0.9ⁿ ≥ 0.90 needs **22 samples** for a 90% chance of hitting it at least once. This is why characterisation plans stratify by lithology: a targeted sample of each unit replaces luck with design. *Watch out:* lithologies are spatially clustered, so random samples from a few drill holes are not independent and the real detection probability is lower.
+
+**Haul truck availability.** Eight trucks at 85% availability; the plan needs six. P(X ≥ 6) = **0.895**, so about one shift in ten runs short. *Watch out:* breakdowns share causes (wet-season roads, the same maintenance backlog), which fattens the lower tail.
+
+**A "clean year" of monitoring.** A discharge point exceeds its limit in 10% of months. P(zero exceedances in 12) = 0.9¹² = **0.28**, so a site compliant 90% of the time still reports at least one exceedance in 72% of years. One exceedance says little about a trend; a run of them does. *Watch out:* exceedances cluster in the wet season, so *p* is not constant.
+
+### Geochemistry and laboratory QA/QC
+
+**Certified reference material failures.** At ±2 SD acceptance an in-control lab fails about 5% of insertions. With 40 insertions, two failures are expected and P(5 or more) = **0.048**, which makes five a defensible trigger for investigation. *Watch out:* failures in consecutive samples point to drift, which a count cannot show; plot them in sequence.
+
+**PAF fraction from static tests.** Seven of 40 samples are PAF: p̂ = 0.175, Wilson 95% interval **0.087 to 0.320**. Report "about 9–32%", not "17.5%"; for encapsulation volume, the upper end drives the risk. *Watch out:* samples near a NAPP or NAG pH threshold are themselves uncertain.
+
+**Sign test, upstream versus downstream.** Sulfate is higher downstream at 10 of 12 paired stations. With no mine effect each pair is a coin flip, and P(X ≥ 10) = 79/4096 = **0.019**. That is evidence of a downstream increase without assuming normality, which suits skewed, censored water-chemistry data. *Watch out:* it uses only the direction of each difference, so it has less power than a paired t-test when the data are well behaved.
+
+### Everyday cases
+
+- **Guessing on a test:** 20 four-option questions, pure guessing; P(10 or more correct) = 0.014.
+- **Overbooking:** 180 seats, 5% no-shows. Selling 185 tickets bumps someone on 4.3% of flights; selling 190, on 52%.
+- **A five-day field trip** with a 70% daily chance of rain: P(at least 3 dry days) = 0.16. Schedule the dry-weather sampling first.
+- **A 2% weekly risk** over a year: 1 − 0.98⁵² = 0.65. Small risks repeated often become likely.
+
+## 7. Approximations
+
+| Approximation | Use when | Recipe |
+|---|---|---|
+| Normal | np ≥ 10 and n(1−p) ≥ 10 | N(np, np(1−p)) with ±0.5 continuity correction |
+| Poisson | n ≳ 50, p ≲ 0.05 | Poisson(λ = np) |
+| Binomial for hypergeometric | Sampling without replacement, sample < 5–10% of population | Bin(n, K/N) |
+
+With software, compute the exact binomial. Approximations are for intuition and hand checks, and they fail in the tails, which is where compliance questions usually sit.
+
+## 8. Estimating *p* from data
+
+Now the direction reverses: you saw *k* successes in *n* trials and ask which values of *p* are plausible. The estimate is p̂ = k/n with SE = √(p̂(1 − p̂)/n), the maximum-likelihood estimate.
+
+**Three exceedances in 24 samples (p̂ = 0.125):**
+
+| Method | 95% interval | Comment |
+|---|--:|---|
+| Wald (p̂ ± 1.96 SE) | −0.007 to 0.257 | Goes negative; avoid for small *n* or extreme *p* |
+| Wilson score [@wilson1927] | 0.043 to 0.310 | Good default |
+| Clopper–Pearson, exact [@clopper1934] | 0.027 to 0.324 | Conservative; suits regulatory reporting |
+
+The data are consistent with anything from about 3% to 32%: twenty-four samples pin down a rate only loosely. The Wald interval's poor coverage is not a small-sample curiosity; it persists well beyond the sample sizes most textbooks consider safe [@brown2001; @agresti1998].
+
+**Bayesian view.** With a Beta(a, b) prior, the posterior after *k* of *n* is Beta(a + k, b + n − k). A uniform prior Beta(1, 1) gives posterior mean (k + 1)/(n + 2), which is Laplace's rule from Example D.
+
+## 9. Where the model breaks
+
+- **Autocorrelation.** Consecutive monthly samples from one sump are not independent. Wet months cluster, so exceedances come in runs and the real variance exceeds np(1−p).
+- **Varying *p*.** When *p* changes by season, location or lithology, pooling gives overdispersion. Use a beta-binomial model, stratify, or fit a logistic regression with covariates.
+- **Dichotomising a continuous variable.** Turning concentrations into pass/fail discards information. Model the concentration itself, and keep the binomial for the compliance question.
+- ***n* chosen after seeing the data.** Stopping at the first exceedance breaks the fixed-*n* assumption; that count is negative binomial.
+- **Small populations.** When the sample is a large fraction of all units (most blocks in a dump), use the hypergeometric.
+- **Multiple testing.** Twenty parameters each tested at 5% gives 1 − 0.95²⁰ = 64% chance of at least one false exceedance.
+
+## 10. Practice
+
+Work each one out before opening the answer.
+
+::: {.callout-note collapse="true" appearance="simple"}
+## 1. A site has a 10% monthly exceedance rate. Over 12 months, what is P(two or more exceedances)?
+X ~ Bin(12, 0.1). P(0) = 0.2824, P(1) = 0.3766, so P(X ≥ 2) = 1 − 0.6590 = **0.341**.
+:::
+
+::: {.callout-note collapse="true" appearance="simple"}
+## 2. Same site: what is the chance of at least one exceedance in a year?
+1 − 0.9¹² = **0.718**. A clean year happens only 28% of the time, even at a modest 10% rate.
+:::
+
+::: {.callout-note collapse="true" appearance="simple"}
+## 3. 15% of drill-core intervals are PAF. In 20 random intervals, what is P(more than 5 PAF)?
+Mean 3, SD 1.60. Exact P(X > 5) = **0.067**: unusual, but not alarming on its own.
+:::
+
+::: {.callout-note collapse="true" appearance="simple"}
+## 4. Why is the normal approximation poor for Bin(20, 0.05)?
+np = 1, far below 10. The distribution is piled against zero and strongly right-skewed. Use the exact binomial or Poisson(1).
+:::
+
+::: {.callout-note collapse="true" appearance="simple"}
+## 5. Zero exceedances in 50 samples. Give a 95% upper bound on the rate.
+Rule of three: 3/50 = **0.06**. Exact: 1 − 0.05^(1/50) = 0.058.
+:::
+
+::: {.callout-note collapse="true" appearance="simple"}
+## 6. At which p is Var(X) largest, and why?
+p(1−p) peaks at **p = 0.5**, where each trial is most uncertain; its derivative 1 − 2p is zero there.
+:::
+
+*All numbers on this page were checked with scipy.stats and statsmodels. The explorer computes exact binomial probabilities in the browser using log-factorials, so it stays numerically stable up to n = 100.*
+
+## References
+
+::: {#refs}
+:::
