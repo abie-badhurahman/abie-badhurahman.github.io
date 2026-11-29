@@ -1,0 +1,239 @@
+---
+title: "Rainfall extremes and the risk a sump will overflow"
+description: "From daily rainfall to annual maxima, a Gumbel fit, a design flow and the binomial chance of overtopping over a structure's life, with five ways the calculation goes wrong in practice."
+date: 2026-11-29
+categories: [rainfall extremes, hydrology, mine water, statistics]
+image: gumbel-plot.jpg
+toc: true
+toc-depth: 2
+bibliography: refs.bib
+link-citations: true
+---
+
+Every mine sump, sediment pond and diversion channel is sized for a design storm: "the 10-year storm", "the 25-year storm". The phrase sounds like a promise that the storm comes once a decade. It is not. This page follows the full chain from a rainfall record to that design number, and then asks the question the mine owner actually cares about: **what is the chance this structure is overtopped while it is in service?** The answer is a binomial probability, and it is usually much larger than people expect.
+
+It builds on the [binomial distribution reference](../2026-11-29-binomial-distribution/index.qmd). The focus here is the tail of the rainfall record: the extremes, not the averages.
+
+::: {.callout-note appearance="simple"}
+**The data are synthetic.** They are 30 years of daily rainfall, generated for teaching, with a wet season peaking in January, a mean annual total of 2,394 mm and a mean of 6.6 mm/day. Every number on this page is computed from that series. A real site record will give different values but the same lessons.
+:::
+
+## Step 1. Raw daily data
+
+Most days in a tropical year are dry or light, and a handful of storms dominate. The synthetic year 1995 totals 2,565 mm, but the design question uses one number from it: the largest day, 149.2 mm on 13 February.
+
+![Daily rainfall for one synthetic year. The highlighted bar is the annual maximum.](daily-rainfall.jpg){fig-alt="Bar chart of daily rainfall over one year, mostly below 40 mm, with a wet season from December to April. One highlighted bar of 149.2 mm in mid-February is the annual maximum."}
+
+## Step 2. Keep only the annual maxima
+
+Repeat for all 30 years and keep each year's largest daily rainfall. This **block-maxima** series has 30 values: mean 130.5 mm, standard deviation 33.5 mm, range 90.5 to 238.3 mm. The other 10,920 days of the record are set aside.
+
+Each year now becomes one trial: its maximum either exceeds a given depth or it does not. That framing is what lets the binomial in at Step 6.
+
+## Step 3. The average does not predict the extreme
+
+A common intuition is that wetter years have bigger storms. The record says otherwise.
+
+![Each dot is one year: annual total against the largest daily rainfall. Gold marks the wettest year and the year of the largest storm.](total-vs-maximum.jpg){fig-alt="Scatter of 30 years. Annual totals range from about 1,700 to 3,040 mm and annual maxima from 90 to 238 mm with no clear trend; r equals 0.13. The wettest year has a maximum of only 115 mm, and the largest storm of 238 mm fell in a year with an average total."}
+
+The correlation is weak (r = 0.13; Spearman 0.16). The wettest year, 3,040 mm, had an unremarkable maximum of 115 mm. The year of the largest storm, 238 mm, had a near-average total of 2,471 mm. The total is set by how many wet days a year has; the maximum is set by the tail of a single day.
+
+There is also a scale gap. Mean daily rainfall is 6.6 mm; the mean annual maximum is 130 mm, about 20 times larger. Design lives in that tail, which neither a mean nor an annual total can show. The link between the two is statistical, not year by year. A design depth is written as the mean of the annual maxima plus a multiple of their spread [@chow1988]:
+
+$$x_T = \bar{x} + K_T \, s$$
+
+where $\bar{x}$ and $s$ are the mean and standard deviation of the **annual maxima** (not of daily rainfall), and $K_T$ is the frequency factor for return period $T$.
+
+## Step 4. Fit an extreme-value distribution
+
+Annual maxima follow an extreme-value distribution, not a normal one. The classic choice is the Gumbel (EV1) distribution [@gumbel1958]:
+
+$$F(x) = \exp\!\left[-\exp\!\left(-\frac{x-u}{\alpha}\right)\right], \qquad \alpha = \frac{\sqrt{6}\,s}{\pi} = 26.13 \text{ mm}, \quad u = \bar{x} - 0.5772\,\alpha = 115.39 \text{ mm}$$
+
+fitted here by the method of moments. The design depth for return period $T$ is $x_T = u - \alpha \ln[-\ln(1 - 1/T)]$.
+
+To check the fit, plot the ranked maxima against the reduced variate $y = -\ln(-\ln F)$, with $F = m/(n+1)$ (the Weibull plotting position). Gumbel data fall on a straight line.
+
+![Gumbel probability plot of the 30 annual maxima, with the fitted line and return-period markers.](gumbel-plot.jpg){fig-alt="Ranked annual maxima plotted against the Gumbel reduced variate, lying close to a straight fitted line. The largest point, 238 mm, sits well above the line at the far right. Vertical markers show T equals 2, 10, 50 and 100 years."}
+
+The fit is acceptable (Kolmogorov–Smirnov D = 0.156, p = 0.41). The 238 mm storm sits at the far right, well above the line: one event like that has a large influence on the upper tail.
+
+| Return period *T* (yr) | Annual exceedance *p* = 1/*T* | *K*~*T*~ | Design depth *x*~*T*~ (mm/day) | Years exceeded in the record |
+|--:|--:|--:|--:|--:|
+| 2 | 0.50 | −0.16 | 125.0 | 12 |
+| 5 | 0.20 | 0.72 | 154.6 | 7 |
+| 10 | 0.10 | 1.30 | 174.2 | 2 |
+| 25 | 0.04 | 2.04 | 199.0 | 1 |
+| 50 | 0.02 | 2.59 | 217.3 | 1 |
+| 100 | 0.01 | 3.14 | 235.6 | 1 |
+
+Indonesian practice under SNI 2415:2016 fits several candidate distributions (normal, log-normal, log-Pearson III, Gumbel) and selects by goodness of fit [@bsn2016]. Whatever the distribution, with 30 years of data any 100-year value is an extrapolation and carries wide uncertainty (Assumption 3 below).
+
+## Step 5. From design storm to design flow
+
+For a small sump catchment (area A = 0.5 km², runoff coefficient C = 0.9, time of concentration t~c~ = 1 h), convert the daily depth to an intensity with the Mononobe formula, then to a peak flow with the rational method:
+
+$$I = \frac{R_{24}}{24}\left(\frac{24}{t_c}\right)^{2/3}, \qquad Q = 0.278 \, C \, I \, A$$
+
+| *T* (yr) | *R*~24~ (mm) | *I* (mm/h) | *Q* (m³/s) |
+|--:|--:|--:|--:|
+| 10 | 174.2 | 60.4 | 7.56 |
+| 25 | 199.0 | 69.0 | 8.63 |
+| 50 | 217.3 | 75.3 | 9.42 |
+
+Moving from a 10-year to a 50-year design raises the design flow by 25%. Step 6 shows what that extra capacity buys.
+
+## Step 6. Hydraulic risk is binomial
+
+Treat each year of the structure's life as one trial. A "success" is a year whose maximum exceeds the design value, with probability *p* = 1/*T*. Over a design life of *n* years, the number of exceedance years is X ~ Bin(*n*, 1/*T*), so
+
+$$\text{Risk} = P(X \ge 1) = 1 - \left(1 - \frac{1}{T}\right)^{n}, \qquad T_{\text{required}} = \frac{1}{1 - (1 - R)^{1/n}}$$
+
+| Design life *n* (yr) | *T* = 5 | *T* = 10 | *T* = 25 | *T* = 50 | *T* = 100 |
+|--:|--:|--:|--:|--:|--:|
+| 1 | 0.20 | 0.10 | 0.04 | 0.02 | 0.01 |
+| 5 | 0.67 | 0.41 | 0.18 | 0.10 | 0.05 |
+| 10 | 0.89 | 0.65 | 0.34 | 0.18 | 0.10 |
+| 20 | 0.99 | 0.88 | 0.56 | 0.33 | 0.18 |
+| 25 | 1.00 | 0.93 | 0.64 | 0.40 | 0.22 |
+
+**The 10-year storm is not a storm that comes once in ten years.** Over a 10-year life it has a 65% chance of being exceeded at least once; P(exactly one exceedance year) = 0.39 and P(two or more) = 0.26. Holding the risk to 10% over a 10-year life needs T ≈ 95 years; over 20 years, T ≈ 190 years.
+
+Use the explorer to set your own return period, design life and acceptable risk.
+
+```{=html}
+<style>
+.rx{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:22px;margin:10px 0 24px}
+.rx .fig{position:relative;min-height:300px;border-bottom:2px solid currentColor}
+.rx .fig svg{position:absolute;inset:0;width:100%;height:100%}
+.rx label{display:flex;justify-content:space-between;font-size:14px;font-weight:600;margin-top:10px}
+.rx output{font-variant-numeric:tabular-nums}
+.rx input[type=range]{width:100%;accent-color:#1f5f5b;height:30px}
+.rx .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.rx .stats div{background:rgba(31,95,91,.07);padding:8px 10px}
+.rx .stats b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+.rx .stats span{font-size:12.5px;opacity:.75}
+.rx .big{grid-column:1/-1}.rx .big b{font-size:30px;color:#1f5f5b}
+@media(max-width:760px){.rx{grid-template-columns:1fr}.rx .fig{min-height:250px}}
+</style>
+<div class="rx">
+<div class="fig"><svg id="rxChart" role="img" aria-label="Probability of each number of exceedance years over the design life"></svg></div>
+<div>
+<label for="rxT">Return period T (yr) <output id="rxTO">10</output></label><input type="range" id="rxT" min="2" max="200" step="1" value="10">
+<label for="rxN">Design life n (yr) <output id="rxNO">10</output></label><input type="range" id="rxN" min="1" max="50" step="1" value="10">
+<label for="rxR">Acceptable risk <output id="rxRO">10%</output></label><input type="range" id="rxR" min="1" max="50" step="1" value="10">
+<div class="stats">
+<div class="big"><span>Risk of at least one exceedance</span><b id="rxRisk">0.651</b></div>
+<div><span>Design depth x<sub>T</sub></span><b id="rxX">174 mm</b></div>
+<div><span>Expected exceedances n/T</span><b id="rxE">1.00</b></div>
+<div class="big"><span>T needed for that risk over n years</span><b id="rxReq" style="font-size:22px">95 yr</b></div>
+</div>
+</div>
+</div>
+<script>
+(function(){
+const $=id=>document.getElementById(id),A=26.1296,U=115.388,s=$('rxChart');
+const lf=[0];for(let i=1;i<=60;i++)lf[i]=lf[i-1]+Math.log(i);
+function draw(){
+const T=+$('rxT').value,n=+$('rxN').value,R=+$('rxR').value/100,p=1/T;
+$('rxTO').textContent=T;$('rxNO').textContent=n;$('rxRO').textContent=Math.round(R*100)+'%';
+$('rxRisk').textContent=(1-(1-p)**n).toFixed(3);
+$('rxX').textContent=Math.round(U-A*Math.log(-Math.log(1-p)))+' mm';
+$('rxE').textContent=(n*p).toFixed(2);
+const req=1/(1-(1-R)**(1/n));$('rxReq').textContent=Math.round(req).toLocaleString()+' yr';
+const K=Math.min(n,5),d=[];let c=0;
+for(let k=0;k<K;k++){const v=Math.exp(lf[n]-lf[k]-lf[n-k]+k*Math.log(p)+(n-k)*Math.log(1-p));d.push(v);c+=v}
+if(n>K)d.push(Math.max(0,1-c));else d.push(p**n);
+const lab=d.map((_,k)=>k<K?String(k):(n>K?K+'+':String(K)));
+const W=s.clientWidth,H=s.clientHeight,L=44,Rr=10,Tp=14,B=40,w=W-L-Rr,h=H-Tp-B;
+const X=k=>L+(k+.5)*w/d.length,Y=v=>Tp+h-v*h,ink=getComputedStyle(s).color||'#222',mute='#888';
+let g='';[0,.25,.5,.75,1].forEach(v=>{g+=`<line x1="${L}" x2="${W-Rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(128,128,128,.25)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="${mute}">${v}</text>`});
+const bw=Math.min(w/d.length*.65,56);
+d.forEach((v,k)=>{g+=`<rect x="${X(k)-bw/2}" y="${Y(v)}" width="${bw}" height="${Y(0)-Y(v)}" fill="${k===0?'#c8cfcd':'#1f5f5b'}"/><text x="${X(k)}" y="${Y(v)-6}" text-anchor="middle" font-size="12" fill="${ink}">${v.toFixed(2)}</text><text x="${X(k)}" y="${Tp+h+16}" text-anchor="middle" font-size="12" fill="${mute}">${lab[k]}</text>`});
+g+=`<line x1="${L}" x2="${W-Rr}" y1="${Tp+h}" y2="${Tp+h}" stroke="${ink}" stroke-width="1.5"/><text x="${L+w/2}" y="${H-4}" text-anchor="middle" font-size="12" fill="${mute}">Number of exceedance years in the design life</text>`;
+s.innerHTML=g}
+['rxT','rxN','rxR'].forEach(id=>$(id).addEventListener('input',draw));
+new ResizeObserver(draw).observe(s);draw();
+})();
+</script>
+```
+
+## What breaks this chain
+
+The binomial formula is rarely the weak point. What fails is the probability fed into it. Each assumption below is quantified on the same synthetic record, using the 10-year design depth of 174 mm/day as the reference.
+
+### 1. Stationarity: climate change shifting *p*
+
+**Assumed:** the same *p* = 1/*T* in every year of the design life.
+
+**Why it fails:** warmer air holds about 7% more moisture per °C, following the Clausius–Clapeyron relation, and heavy rainfall depends on that available moisture [@trenberth2003]. Short-duration bursts can scale faster still. Clearing and compaction in the catchment also change runoff even when the rainfall does not change.
+
+**How much:** if the annual exceedance probability of the 100-year design drifts from 0.01 to 0.02 over a 25-year life, the risk is 1 − ∏(1 − *p*~*i*~) = **0.31**, not 0.22. Scaling the whole Gumbel fit up by just 10% turns the old 100-year depth (236 mm) into a **44-year** event, and the 25-year risk becomes 0.43.
+
+**What to do:** test the annual maxima for trend before fitting, with the Mann–Kendall test and Sen's slope [@mann1945; @sen1968]. For long-lived structures, add a climate-change factor or fit a non-stationary GEV with a time-varying location parameter. With 30 years of data, failing to detect a trend is not evidence that there is none.
+
+### 2. Independence between years: wet years cluster
+
+**Assumed:** one year's exceedance tells you nothing about the next.
+
+**Why it fails:** ENSO and the Indian Ocean Dipole create multi-year wet and dry phases. La Niña years in Indonesia tend to bring heavier extremes, so exceedances come in runs.
+
+**How much:** consider a regime model in which a 10-year design life falls entirely in a wet phase 30% of the time (*p* = 0.20) and otherwise in a dry phase (*p* = 0.057). The long-run average is still *p* = 0.10.
+
+![Probability of at least k exceedance years in a 10-year life: the binomial with independent years against the wet/dry regime model with the same average p.](clustering.jpg){fig-alt="Paired bars for at least 1, 2, 3 and 4 exceedance years. At least 1: binomial 0.651, regime 0.579. At least 2: both 0.26. At least 3: binomial 0.070, regime 0.108. At least 4: binomial 0.013, regime 0.037."}
+
+Clustering lowers the chance of at least one exceedance, because some design lives fall entirely in a dry phase. But it raises the chance of three or more by about 1.5 times, and of four or more by nearly 3 times. Repeated overtopping is what scours spillways, flushes sediment downstream and attracts regulators.
+
+**What to do:** check the annual maxima for autocorrelation. Where an ENSO signal exists, fit separately by phase or use an ENSO index as a covariate. Treat binomial estimates of multiple exceedances as lower bounds.
+
+### 3. *p* is known exactly: uncertainty in the fit
+
+**Assumed:** *p* = 1/*T* is a fixed constant. In reality it comes from a distribution fitted to only 30 numbers.
+
+**How much:** resampling the 30 annual maxima with replacement and refitting the Gumbel 5,000 times gives the spread below.
+
+![Bootstrap distributions of the 10-year depth, the 100-year depth and the 10-year-life risk, with 90% intervals shaded.](bootstrap.jpg){fig-alt="Three histograms. The 10-year depth ranges 152 to 194 mm (90%), the 100-year depth 195 to 269 mm, and the risk over a 10-year life 0.27 to 0.85, with point estimates of 174 mm, 236 mm and 0.65."}
+
+The true annual exceedance probability of a 174 mm design is anywhere from 0.031 to 0.175, not exactly 0.10. Over a 10-year life, the quoted "65% risk" is really somewhere between 27% and 85%. The single 238 mm storm drives much of this: drop it and every upper-tail quantile falls noticeably.
+
+**What to do:** report design depths with confidence bands, and design critical structures to the upper limit or propagate the full uncertainty with a Bayesian fit. Lengthen the effective record with regional frequency analysis, which pools nearby stations [@hosking1997].
+
+### 4. The timescale is right: daily versus sub-daily rainfall
+
+**Assumed:** a daily total converts reliably to the short-duration intensity that sets peak flow.
+
+**Why it fails:** there are two separate problems.
+
+- **Fixed reading times.** Gauges read from 07:00 to 07:00 split storms across two "days", so the recorded daily maximum underestimates the true maximum over any 24 hours. The standard correction, from Hershfield and Wilson's work and used in the US rainfall frequency atlas, multiplies by about 1.13 [@hershfield1961].
+- **Fixed storm shape.** Mononobe puts the 1-hour depth at a fixed 34.7% of the daily depth. Tropical convective storms often deliver much more in their first hour. At 50%, the 1-hour intensity, and so the peak flow, is about 44% higher.
+
+A 0.5 km² sump catchment responds within 15 to 60 minutes, so its design flow depends almost entirely on short-duration intensity, which a daily record does not measure.
+
+**What to do:** install an automatic rain gauge on site; even a few years of sub-daily data calibrates the daily-to-hourly ratio or a local IDF curve. Apply the 1.13 factor to fixed-time daily data. Treat Mononobe as a sensitivity case, not the answer.
+
+### 5. Rainfall return period equals failure return period
+
+**Assumed:** a 50-year rainfall produces a 50-year flow, and a 50-year flow overtops a structure designed for it.
+
+**Why it fails:**
+
+- **Antecedent moisture.** After a week of rain, runoff coefficients approach 1; after a dry spell, the same storm makes far less runoff.
+- **Storage.** A half-full sump overflows on a smaller storm, so multi-day totals matter as much as single-day peaks.
+- **Operations.** A failed pump, a power cut or a blocked inlet lowers the real capacity below the design capacity.
+
+**How much:** suppose overflow needs a 10-year storm and the sump more than half full, which happens 30% of the time. If the two were independent, the overflow return period would be 1/(0.1 × 0.3) ≈ 33 years. But they are correlated: the sump is full precisely in wet periods, when big storms are more likely, so the true overflow return period can be close to 10 years.
+
+**What to do:** for structures with storage, run a continuous daily water balance over the full record, including pumping. Count the overflow years directly and apply the binomial to that probability.
+
+## Direction of error
+
+Non-stationarity, parameter uncertainty and the daily-to-hourly gap usually make the real risk **higher** than the nominal figure. Clustering mainly raises the chance of **repeated** exceedances. The gap between rainfall and flood return periods can push the risk either way, and only a water-balance simulation tells you which.
+
+The practical message for mine water management: quote design storms as a risk over the structure's life, not as a return period; show the confidence band; and check the rainfall record for trend and clustering before trusting either.
+
+*All rainfall data on this page are synthetic. All numbers were recomputed in Python (NumPy, SciPy) from the series shown; the bootstrap used 5,000 resamples.*
+
+## References
+
+::: {#refs}
+:::

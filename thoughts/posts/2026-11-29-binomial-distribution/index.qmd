@@ -148,7 +148,7 @@ If X ~ Bin(n, p) then n − X ~ Bin(n, 1 − p): counting failures is the same p
 
 **B. Sample size for detection.** If 5% of samples would exceed a limit, how many samples give a 95% chance of seeing at least one? 1 − 0.95ⁿ ≥ 0.95 gives n ≥ ln 0.05 / ln 0.95 = 58.4, so **59 samples**. Monthly sampling for a year catches it only 1 − 0.95¹² = 46% of the time.
 
-**C. Zero failures: the rule of three.** Thirty waste-rock samples, none PAF. Solving (1 − p)³⁰ = 0.05 gives p ≈ 0.095; the shortcut 3/n gives 0.10 [@hanley1983]. With 95% confidence the PAF fraction is below about 10%. **Zero observed does not mean zero risk.**
+**C. Zero failures: the rule of three.** Thirty waste-rock samples, none PAF. Solving (1 − p)³⁰ = 0.05 gives p ≈ 0.095; the shortcut 3/n gives 0.10 [@hanley1983]. This is a **one-sided** 95% bound; the upper end of a two-sided 95% interval is larger, 1 − 0.025^(1/30) = 0.116. With 95% one-sided confidence the PAF fraction is below about 10%. **Zero observed does not mean zero risk.**
 
 **D. Small samples hide uncertainty.** Three sellers have 100% positive of 10 reviews, 96% of 50 and 93% of 200. If the first seller's true rate were 95%, a perfect 10/10 would still occur 0.95¹⁰ = 60% of the time. Laplace's rule of succession (add one success and one failure) gives 91.7%, 94.2% and 92.6%, so the middle seller ranks highest. This puzzle is from 3Blue1Brown's *Binomial distributions* video [@3b1b].
 
@@ -180,6 +180,10 @@ If X ~ Bin(n, p) then n − X ~ Bin(n, 1 − p): counting failures is the same p
 - **Overbooking:** 180 seats, 5% no-shows. Selling 185 tickets bumps someone on 4.3% of flights; selling 190, on 52%.
 - **A five-day field trip** with a 70% daily chance of rain: P(at least 3 dry days) = 0.16. Schedule the dry-weather sampling first.
 - **A 2% weekly risk** over a year: 1 − 0.98⁵² = 0.65. Small risks repeated often become likely.
+
+### Rainfall extremes
+
+The same "at least one in *n* trials" arithmetic sets the risk that a sump, sediment pond or diversion channel is overtopped during its life: each year is a trial with *p* = 1/*T*. A 10-year design storm has a 65% chance of being exceeded at least once over a 10-year life. The full chain, from daily rainfall to annual maxima, a Gumbel fit, a design flow and the overtopping risk, with five ways it goes wrong, is on its own page: [Rainfall extremes and the risk a sump will overflow](../2026-11-29-rainfall-extremes/index.qmd).
 
 ## 7. Approximations
 
@@ -221,28 +225,40 @@ The data are consistent with anything from about 3% to 32%: twenty-four samples 
 Work each one out before opening the answer.
 
 ::: {.callout-note collapse="true" appearance="simple"}
-## 1. A site has a 10% monthly exceedance rate. Over 12 months, what is P(two or more exceedances)?
-X ~ Bin(12, 0.1). P(0) = 0.2824, P(1) = 0.3766, so P(X ≥ 2) = 1 − 0.6590 = **0.341**.
+## 1. A site has a 10% monthly exceedance rate. What is the chance of at least one exceedance in a year of 12 monthly samples?
+By complement: 1 − P(0) = 1 − 0.9¹² = 1 − 0.2824 = **0.718**. A clean year happens only 28% of the time, even at a modest 10% rate.
 :::
 
 ::: {.callout-note collapse="true" appearance="simple"}
-## 2. Same site: what is the chance of at least one exceedance in a year?
-1 − 0.9¹² = **0.718**. A clean year happens only 28% of the time, even at a modest 10% rate.
+## 2. Same site: what is P(two or more exceedances) in the year?
+Extend question 1 by also removing exactly one exceedance. X ~ Bin(12, 0.1). P(0) = 0.2824; P(1) = 12 · 0.1 · 0.9¹¹ = 0.3766. P(X ≥ 2) = 1 − (0.2824 + 0.3766) = 1 − 0.6590 = **0.341**.
 :::
 
 ::: {.callout-note collapse="true" appearance="simple"}
 ## 3. 15% of drill-core intervals are PAF. In 20 random intervals, what is P(more than 5 PAF)?
-Mean 3, SD 1.60. Exact P(X > 5) = **0.067**: unusual, but not alarming on its own.
+X ~ Bin(20, 0.15). Mean 3, SD = √(20 · 0.15 · 0.85) = 1.60. By complement, P(X > 5) = 1 − [P(0) + … + P(5)]:
+
+| Term | Value |
+|---|--:|
+| P(0) = 0.85²⁰ | 0.0388 |
+| P(1) = 20 · 0.15 · 0.85¹⁹ | 0.1368 |
+| P(2) = 190 · 0.15² · 0.85¹⁸ | 0.2293 |
+| P(3) = 1140 · 0.15³ · 0.85¹⁷ | 0.2428 |
+| P(4) = 4845 · 0.15⁴ · 0.85¹⁶ | 0.1821 |
+| P(5) = 15504 · 0.15⁵ · 0.85¹⁵ | 0.1028 |
+| **Sum F(5)** | **0.9327** |
+
+P(X > 5) = 1 − 0.9327 = **0.067**. Six terms by hand is tedious and error-prone, which is exactly why you use `binom.sf(5, 20, 0.15)`. Seeing 6 or more is unusual but not alarming on its own.
 :::
 
 ::: {.callout-note collapse="true" appearance="simple"}
 ## 4. Why is the normal approximation poor for Bin(20, 0.05)?
-np = 1, far below 10. The distribution is piled against zero and strongly right-skewed. Use the exact binomial or Poisson(1).
+np = 1, far below 10, so the distribution is piled against zero and strongly right-skewed. The exact P(X = 0) = 0.95²⁰ = **0.358**. The normal approximation N(1, 0.975²) with continuity correction gives P(−0.5 < X < 0.5) = **0.242**, a third too low, and it puts a further 0.062 of probability on negative counts, which are impossible. Use the exact binomial or Poisson(1), which gives P(0) = 0.368.
 :::
 
 ::: {.callout-note collapse="true" appearance="simple"}
 ## 5. Zero exceedances in 50 samples. Give a 95% upper bound on the rate.
-Rule of three: 3/50 = **0.06**. Exact: 1 − 0.05^(1/50) = 0.058.
+Be clear which bound you mean. A **one-sided** 95% upper bound (95% confident the rate is below it): rule of three 3/50 = **0.06**; exact 1 − 0.05^(1/50) = 0.058. The upper end of a **two-sided** 95% exact (Clopper–Pearson) interval uses 0.025 in each tail: 1 − 0.025^(1/50) = **0.071**. Section 8 reports two-sided intervals, so compare like with like.
 :::
 
 ::: {.callout-note collapse="true" appearance="simple"}
