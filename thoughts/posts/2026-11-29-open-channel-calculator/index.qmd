@@ -1,0 +1,356 @@
+---
+title: "Open channel calculator: Manning's equation, normal depth and an optimised section"
+description: "An interactive calculator for mine drains and diversion channels: analyse a section, find normal and critical depth, and optimise width, depth and side slope for cost under velocity, Froude and freeboard limits, with reference tables for Manning's n."
+date: 2026-11-29
+categories: [hydraulics, mine water, tool, reference]
+image: open-channel.jpg
+toc: true
+toc-depth: 2
+bibliography: refs.bib
+link-citations: true
+---
+
+Most mine drains, pit-perimeter channels and diversion ditches are sized with one equation, Manning's, and a handful of checks. The calculation is simple; the judgement is in the inputs (above all the roughness *n*) and in the limits you hold the design to. This page does both: the calculator below runs in your browser, and the sections after it explain the equations, the optimisation and where the reference values come from.
+
+It continues the rainfall pages: [rainfall extremes and the risk a sump will overflow](../2026-11-29-rainfall-extremes/index.qmd) ends with a design flow, and this is where that flow gets a channel.
+
+## Calculator
+
+All units are SI: metres, seconds, m³/s. Choose a lining to fill in a typical *n* and maximum velocity, or type your own values.
+
+```{=html}
+<style>
+.oc{--t:#1f5f5b;--g:#c9a227;--r:#b5523b;margin:8px 0 28px}
+.oc .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.oc .tabs button{border:1px solid var(--t);background:none;color:var(--t);padding:6px 12px;border-radius:4px;font-size:14px;cursor:pointer}
+.oc .tabs button.on{background:var(--t);color:#fff}
+.oc .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 14px}
+.oc label{display:flex;flex-direction:column;font-size:13px;font-weight:600;gap:3px}
+.oc label span{font-weight:400;opacity:.7;font-size:12px}
+.oc input,.oc select{font:inherit;font-size:14px;padding:5px 7px;border:1px solid rgba(0,0,0,.25);border-radius:4px;background:transparent;color:inherit}
+.oc fieldset{border:1px solid rgba(31,95,91,.25);border-radius:6px;padding:10px 12px 12px;margin:0 0 12px}
+.oc legend{font-weight:700;font-size:14px;color:var(--t);padding:0 4px}
+.oc .out{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}
+.oc table{width:100%;border-collapse:collapse;font-size:14px}
+.oc td{padding:4px 6px;border-bottom:1px solid rgba(0,0,0,.08)}
+.oc td.v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.oc .ok{color:#2e7d4f}.oc .bad{color:var(--r);font-weight:700}
+.oc .msg{font-size:13.5px;padding:8px 10px;background:rgba(31,95,91,.07);border-left:3px solid var(--t);margin:8px 0}
+.oc .msg.warn{background:rgba(181,82,59,.08);border-color:var(--r)}
+.oc svg{width:100%;height:auto;display:block}
+.oc .hide{display:none}
+@media(max-width:760px){.oc .out{grid-template-columns:1fr}}
+</style>
+<div class="oc" id="oc">
+<div class="tabs" role="tablist">
+<button class="on" data-m="an">1 · Analyse a section</button>
+<button data-m="nd">2 · Normal depth for a flow</button>
+<button data-m="op">3 · Optimise the section</button>
+</div>
+
+<fieldset><legend>Channel</legend>
+<div class="grid">
+<label>Shape<select id="ocShape"><option value="trap">Trapezoidal</option><option value="rect">Rectangular</option><option value="tri">Triangular (V-drain)</option><option value="circ">Circular (culvert, partly full)</option></select></label>
+<label>Lining (sets n and V<sub>max</sub>)<select id="ocMat"></select></label>
+<label>Manning's n <span>s/m<sup>1/3</sup></span><input id="ocN" type="number" step="0.001" value="0.025"></label>
+<label>Bed slope S <span>m/m (0.002 = 0.2%)</span><input id="ocS" type="number" step="0.0001" value="0.0005"></label>
+<label class="g-b">Bottom width b <span>m</span><input id="ocB" type="number" step="0.05" value="1.5"></label>
+<label class="g-z">Side slope z <span>horizontal : 1 vertical</span><input id="ocZ" type="number" step="0.25" value="1.5"></label>
+<label class="g-d hide">Diameter D <span>m</span><input id="ocD" type="number" step="0.05" value="1.2"></label>
+<label class="m-an">Flow depth y <span>m</span><input id="ocY" type="number" step="0.05" value="0.8"></label>
+<label class="m-nd m-op hide">Design flow Q <span>m³/s</span><input id="ocQ" type="number" step="0.1" value="3"></label>
+</div></fieldset>
+
+<fieldset class="m-op hide"><legend>Optimisation: limits and costs</legend>
+<div class="grid">
+<label>Side slope to search <span>z from … to … (step 0.25)</span><span style="display:flex;gap:6px;opacity:1"><input id="ocZ0" type="number" step="0.25" value="1" style="width:50%"><input id="ocZ1" type="number" step="0.25" value="2" style="width:50%"></span></label>
+<label>Bottom width range <span>b min … max, m</span><span style="display:flex;gap:6px;opacity:1"><input id="ocB0" type="number" step="0.1" value="0.6" style="width:50%"><input id="ocB1" type="number" step="0.5" value="8" style="width:50%"></span></label>
+<label>Minimum velocity <span>m/s, to limit sediment deposition</span><input id="ocVmin" type="number" step="0.05" value="0.6"></label>
+<label>Maximum velocity <span>m/s, against erosion</span><input id="ocVmax" type="number" step="0.05" value="1.14"></label>
+<label>Maximum Froude number <span>keep well below 1</span><input id="ocFr" type="number" step="0.05" value="0.8"></label>
+<label>Maximum total depth <span>m, incl. freeboard</span><input id="ocHmax" type="number" step="0.1" value="2.5"></label>
+<label>Maximum top width <span>m, corridor available</span><input id="ocBmax" type="number" step="0.5" value="12"></label>
+<label>Freeboard<select id="ocFb"><option value="usbr">USBR: F = √(C·y)</option><option value="pct">25% of flow depth</option><option value="fix">Fixed (below)</option></select></label>
+<label>Fixed freeboard <span>m</span><input id="ocFbv" type="number" step="0.05" value="0.3"></label>
+<label>Excavation cost <span>per m³ (any currency)</span><input id="ocCe" type="number" step="1000" value="60000"></label>
+<label>Lining cost <span>per m² of lined perimeter</span><input id="ocCl" type="number" step="1000" value="0"></label>
+</div></fieldset>
+
+<div class="msg" id="ocMsg"></div>
+<div class="out">
+<div><table id="ocTab"></table></div>
+<div><svg id="ocSec" viewBox="0 0 420 240" role="img" aria-label="Cross-section of the channel with water level and freeboard"></svg>
+<svg id="ocPlot" class="m-op hide" viewBox="0 0 420 280" role="img" aria-label="Cost per metre against bottom width"></svg></div>
+</div>
+</div>
+<script>
+(function(){
+const g=9.81,gw=9810,$=id=>document.getElementById(id);
+const MAT=[
+ ["Concrete, trowel finish",0.013,4.6],["Concrete, unfinished",0.017,4.6],["Shotcrete (gunite), good section",0.019,4.6],
+ ["Cement rubble masonry (no V limit set)",0.025,null],["Earth, straight, uniform, clean (recent)",0.018,0.76],["Earth, clean, after weathering",0.022,0.76],
+ ["Earth with short grass, few weeds",0.027,0.76],["Earth, gravel, uniform section, clean",0.025,0.76],["Dragline-excavated, no vegetation",0.028,0.76],
+ ["Rock cut, smooth and uniform",0.035,3.0],["Rock cut, jagged and irregular",0.040,3.0],
+ ["Unmaintained, dense weeds as high as flow",0.080,0.76],["Custom (type n and V max)",null,null]];
+const ms=$('ocMat');MAT.forEach((m,i)=>{const o=document.createElement('option');o.value=i;o.textContent=m[0]+(m[1]?` (n ${m[1].toFixed(3)})`:'');ms.appendChild(o)});ms.value=5;
+let mode='an';
+function geom(sh,y,b,z,D){
+ if(sh==='circ'){y=Math.min(y,D);const th=2*Math.acos(1-2*y/D);const A=D*D/8*(th-Math.sin(th));const P=D*th/2;const T=D*Math.sin(th/2);return{A,P,T:Math.max(T,1e-9)}}
+ if(sh==='rect')z=0; if(sh==='tri')b=0;
+ return{A:(b+z*y)*y,P:b+2*y*Math.sqrt(1+z*z),T:b+2*z*y}}
+function flow(sh,y,b,z,D,n,S){const G=geom(sh,y,b,z,D);const R=G.A/G.P;const V=Math.pow(R,2/3)*Math.sqrt(S)/n;return{...G,R,V,Q:V*G.A,Fr:V/Math.sqrt(g*G.A/G.T),Dh:G.A/G.T,tau:gw*R*S,E:y+V*V/(2*g)}}
+function bis(f,lo,hi){let flo=f(lo);for(let i=0;i<200;i++){const m=(lo+hi)/2,fm=f(m);if((fm>0)===(flo>0)){lo=m;flo=fm}else hi=m;if(hi-lo<1e-7)break}return(lo+hi)/2}
+function normal(sh,Q,b,z,D,n,S){
+ let hi=sh==='circ'?0.938*D:1;
+ if(sh==='circ'){if(flow(sh,hi,b,z,D,n,S).Q<Q)return null}
+ else{let k=0;while(flow(sh,hi,b,z,D,n,S).Q<Q&&k<60){hi*=2;k++}}
+ return bis(y=>flow(sh,y,b,z,D,n,S).Q-Q,1e-6,hi)}
+function critical(sh,Q,b,z,D){const hi=sh==='circ'?0.999*D:50;const f=y=>{const G=geom(sh,y,b,z,D);return Q*Q*G.T/(g*G.A**3)-1};if(f(hi)>0)return null;return bis(f,1e-6,hi)}
+function freeboard(y,Q){const t=$('ocFb').value;if(t==='fix')return +$('ocFbv').value;if(t==='pct')return 0.25*y;
+ const lq=Math.log(Math.max(Q,1e-6)),a=Math.log(0.57),c=Math.log(85);let C=1.5+(lq-a)/(c-a);C=Math.min(2.5,Math.max(1.5,C));
+ const yft=y/0.3048;return Math.sqrt(C*yft)*0.3048}
+const f=(v,d=3)=>isFinite(v)?(+v).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d}):'–';
+function regime(Fr){return Fr<0.8?'<span class="ok">subcritical</span>':Fr<1?'<span class="bad">near-critical (unstable surface)</span>':'<span class="bad">supercritical</span>'}
+function rows(r,extra){let h='';for(const [k,v,u] of r)h+=`<tr><td>${k}</td><td class="v">${v}</td><td>${u||''}</td></tr>`;$('ocTab').innerHTML=h+(extra||'')}
+function drawSec(sh,y,b,z,D,F){
+ const s=$('ocSec');const H=y+(F||0);let W,Hh;
+ if(sh==='circ'){W=D;Hh=D}else{const zz=sh==='rect'?0:z,bb=sh==='tri'?0:b;W=bb+2*zz*H;Hh=H}
+ const sc=Math.min(360/Math.max(W,0.01),180/Math.max(Hh,0.01));const ox=210,oy=210;
+ let svg=`<line x1="10" y1="${oy}" x2="410" y2="${oy}" stroke="#ccc"/>`;
+ if(sh==='circ'){const R=D/2*sc,cy=oy-R;const th=2*Math.acos(1-2*Math.min(y,D)/D),half=Math.sin(th/2)*R,yw=oy-Math.min(y,D)*sc;
+  svg+=`<circle cx="${ox}" cy="${cy}" r="${R}" fill="none" stroke="#555" stroke-width="2"/>`;
+  svg+=`<path d="M ${ox-half} ${yw} A ${R} ${R} 0 ${y>D/2?1:0} 0 ${ox+half} ${yw} Z" fill="#1f5f5b" opacity=".45"/>`;
+  svg+=`<text x="${ox+R+6}" y="${cy}" font-size="12" fill="#555">D ${f(D,2)} m</text><text x="${ox}" y="${yw-6}" font-size="12" text-anchor="middle" fill="#1f5f5b">y ${f(y,2)} m</text>`}
+ else{const zz=sh==='rect'?0:z,bb=sh==='tri'?0:b;const xb=bb/2*sc,xt=(bb/2+zz*H)*sc,xw=(bb/2+zz*y)*sc,yt=oy-H*sc,yw=oy-y*sc;
+  svg+=`<polygon points="${ox-xw},${yw} ${ox+xw},${yw} ${ox+xb},${oy} ${ox-xb},${oy}" fill="#1f5f5b" opacity=".45"/>`;
+  svg+=`<polyline points="${ox-xt-20},${yt} ${ox-xt},${yt} ${ox-xb},${oy} ${ox+xb},${oy} ${ox+xt},${yt} ${ox+xt+20},${yt}" fill="none" stroke="#555" stroke-width="2"/>`;
+  if(F)svg+=`<line x1="${ox-xt}" y1="${yt}" x2="${ox+xt}" y2="${yt}" stroke="#c9a227" stroke-dasharray="5 4"/><text x="${ox}" y="${yt-6}" font-size="12" text-anchor="middle" fill="#9a7b12">freeboard ${f(F,2)} m · top width ${f(bb+2*zz*H,2)} m</text>`;
+  svg+=`<text x="${ox}" y="${oy+16}" font-size="12" text-anchor="middle" fill="#555">${bb>0?'b '+f(bb,2)+' m':''}${zz>0?(bb>0?' · ':'')+'z '+f(zz,2)+':1':''}</text><text x="${ox+xw+6}" y="${(yw+oy)/2}" font-size="12" fill="#1f5f5b">y ${f(y,2)} m</text>`}
+ s.innerHTML=svg}
+function vlim(){const m=MAT[+ms.value];return m[1]===null?(+$('ocVmax').value||null):m[2]}
+function analyse(sh,b,z,D,n,S){
+ const y=+$('ocY').value;if(!(y>0)){msg('Enter a flow depth above zero.',1);return}
+ const r=flow(sh,y,b,z,D,n,S);const yc=critical(sh,r.Q,b,z,D);const vm=vlim();
+ msg(`At y = ${f(y,2)} m the channel carries <b>${f(r.Q,3)} m³/s</b> at ${f(r.V,2)} m/s; flow is ${regime(r.Fr)}.`+(vm&&r.V>vm?` <span class="bad">Velocity exceeds the ${f(vm,2)} m/s limit for this lining.</span>`:''),vm&&r.V>vm||r.Fr>0.8);
+ rows([["Discharge Q",f(r.Q,3),"m³/s"],["Velocity V",f(r.V,2),"m/s"],["Flow area A",f(r.A,3),"m²"],["Wetted perimeter P",f(r.P,3),"m"],["Hydraulic radius R",f(r.R,3),"m"],["Top width T",f(r.T,2),"m"],["Froude number",f(r.Fr,2),""],["Critical depth y<sub>c</sub>",yc?f(yc,3):'–',"m"],["Bed shear stress τ = γRS",f(r.tau,1),"N/m²"],["Specific energy E",f(r.E,3),"m"]]);
+ drawSec(sh,y,b,z,D,0)}
+function normalMode(sh,b,z,D,n,S){
+ const Q=+$('ocQ').value;if(!(Q>0)){msg('Enter a design flow above zero.',1);return}
+ const y=normal(sh,Q,b,z,D,n,S);if(y===null){msg(`<span class="bad">The pipe cannot carry ${f(Q,2)} m³/s partly full at this slope (maximum ${f(flow(sh,0.938*D,b,z,D,n,S).Q,2)} m³/s). Use a larger diameter or steeper slope.</span>`,1);$('ocTab').innerHTML='';return}
+ const r=flow(sh,y,b,z,D,n,S);const yc=critical(sh,Q,b,z,D);const F=sh==='circ'?0:freeboard(y,Q);const vm=vlim();
+ const slope=yc&&y<yc?'steep (normal depth below critical)':'mild (normal depth above critical)';
+ msg(`Normal depth <b>${f(y,3)} m</b>, velocity ${f(r.V,2)} m/s, ${regime(r.Fr)}. The slope is hydraulically ${slope}.`+(vm&&r.V>vm?` <span class="bad">Velocity exceeds the ${f(vm,2)} m/s limit for this lining.</span>`:''),vm&&r.V>vm||r.Fr>0.8);
+ const rr=[["Normal depth y<sub>n</sub>",f(y,3),"m"],["Critical depth y<sub>c</sub>",yc?f(yc,3):'–',"m"],["Velocity V",f(r.V,2),"m/s"],["Froude number",f(r.Fr,2),""],["Flow area A",f(r.A,3),"m²"],["Hydraulic radius R",f(r.R,3),"m"],["Top width T",f(r.T,2),"m"],["Bed shear stress τ",f(r.tau,1),"N/m²"]];
+ if(sh!=='circ')rr.push(["Freeboard (selected rule)",f(F,2),"m"],["Total channel depth",f(y+F,2),"m"]);else rr.push(["Relative depth y/D",f(y/D,2),""]);
+ rows(rr);drawSec(sh,y,b,z,D,F)}
+function optimise(sh,n,S){
+ const Q=+$('ocQ').value;if(!(Q>0)){msg('Enter a design flow above zero.',1);return}
+ if(sh==='circ'){msg('Optimisation is for open sections. Choose trapezoidal, rectangular or triangular.',1);$('ocTab').innerHTML='';$('ocPlot').innerHTML='';return}
+ const vmin=+$('ocVmin').value,vmax=+$('ocVmax').value,frm=+$('ocFr').value,Hm=+$('ocHmax').value,Tm=+$('ocBmax').value,ce=+$('ocCe').value,cl=+$('ocCl').value;
+ let zs=[];if(sh==='rect')zs=[0];else{const z0=Math.max(0,+$('ocZ0').value),z1=Math.max(z0,+$('ocZ1').value);for(let z=z0;z<=z1+1e-9;z+=0.25)zs.push(+z.toFixed(2))}
+ let bs=[];if(sh==='tri')bs=[0];else{const b0=Math.max(0.05,+$('ocB0').value),b1=Math.max(b0+0.05,+$('ocB1').value);for(let i=0;i<=240;i++)bs.push(b0+(b1-b0)*i/240)}
+ let best=null,bestAny=null;const curves=[];
+ for(const z of zs){const cv=[];for(const b of bs){const y=normal(sh,Q,b,z,0,n,S);const r=flow(sh,y,b,z,0,n,S);const F=freeboard(y,Q);const H=y+F;const zz=sh==='rect'?0:z;
+   const Ae=(b+zz*H)*H,Pl=b+2*H*Math.sqrt(1+zz*zz),T=b+2*zz*H,cost=ce*Ae+cl*Pl;
+   const why=[];if(r.V<vmin)why.push('V < min');if(r.V>vmax)why.push('V > max');if(r.Fr>frm)why.push('Froude');if(H>Hm)why.push('depth');if(T>Tm)why.push('top width');
+   const c={z,b,y,F,H,T,V:r.V,Fr:r.Fr,Ae,Pl,cost,tau:r.tau,ok:!why.length,why};cv.push(c);
+   if(!bestAny||cost<bestAny.cost)bestAny=c;if(c.ok&&(!best||cost<best.cost))best=c}curves.push({z,cv})}
+ // best hydraulic section for comparison (closed form)
+ const zb=sh==='rect'?0:(sh==='tri'?1:1/Math.sqrt(3));const k=sh==='tri'?0:2*(Math.sqrt(1+zb*zb)-zb);
+ const yh=Math.pow(Q*n*Math.pow(2,2/3)/((k+zb)*Math.sqrt(S)),3/8),bh=k*yh,rh=flow(sh,yh,bh,zb,0,n,S);
+ const fmt=c=>c?[`${f(c.b,2)} m`,`${f(c.z,2)}:1`,`${f(c.y,3)} m`,`${f(c.H,2)} m`,`${f(c.T,2)} m`,`${f(c.V,2)} m/s`,f(c.Fr,2),`${f(c.Ae,2)} m²`,f(c.cost,0)]:Array(9).fill('–');
+ const lab=["Bottom width b","Side slope z","Flow depth y","Total depth with freeboard","Top width","Velocity","Froude number","Excavation area per metre","Cost per metre"];
+ const A=fmt(best),B=fmt(bestAny);let h='<tr><td></td><td class="v">Constrained optimum</td><td class="v" style="opacity:.6">Cheapest ignoring limits</td></tr>';
+ lab.forEach((l,i)=>h+=`<tr><td>${l}</td><td class="v">${A[i]}</td><td class="v" style="opacity:.6">${B[i]}${i===5&&bestAny&&!bestAny.ok?' ✗':''}</td></tr>`);
+ h+=`<tr><td colspan="3" style="font-size:12.5px;opacity:.8">Best hydraulic section for comparison${sh==='trap'?' (z = 0.58, half-hexagon)':sh==='rect'?' (b = 2y)':' (z = 1)'}: b ${f(bh,2)} m, y ${f(yh,3)} m, V ${f(rh.V,2)} m/s, Fr ${f(rh.Fr,2)}.</td></tr>`;
+ $('ocTab').innerHTML=h;
+ if(best){msg(`Cheapest section meeting every limit: <b>b ${f(best.b,2)} m, z ${f(best.z,2)}:1, y ${f(best.y,2)} m</b> (total depth ${f(best.H,2)} m), velocity ${f(best.V,2)} m/s.`+(bestAny&&!bestAny.ok?` The unconstrained minimum breaks: ${bestAny.why.join(', ')}.`:''),0);drawSec(sh,best.y,best.b,best.z,0,best.F)}
+ else{const tally={};curves.forEach(c=>c.cv.forEach(p=>p.why.forEach(w=>tally[w]=(tally[w]||0)+1)));const top=Object.entries(tally).sort((a,b)=>b[1]-a[1]).map(e=>e[0]);
+  msg(`<span class="bad">No section in the search range meets every limit.</span> Most often violated: ${top.slice(0,3).join(', ')}. Widen the ranges, relax a limit, or change the lining (a lined channel tolerates higher velocity). Drawing shows the cheapest section ignoring limits.`,1);drawSec(sh,bestAny.y,bestAny.b,bestAny.z,0,bestAny.F)}
+ plotCost(curves,best,sh)}
+function plotCost(curves,best,sh){
+ const s=$('ocPlot');if(sh==='tri'){s.innerHTML='';return}
+ const all=curves.flatMap(c=>c.cv);const bmin=Math.min(...all.map(p=>p.b)),bmax=Math.max(...all.map(p=>p.b));
+ const cmin=Math.min(...all.map(p=>p.cost)),cmax=Math.max(...all.map(p=>p.cost));
+ const L=58,R=10,T=14,B=58,W=420,H=280,w=W-L-R,h=H-T-B;const X=v=>L+(v-bmin)/(bmax-bmin||1)*w,Y=v=>T+h-(v-cmin)/(cmax-cmin||1)*h;
+ let g=`<line x1="${L}" y1="${T+h}" x2="${W-R}" y2="${T+h}" stroke="#777"/><line x1="${L}" y1="${T}" x2="${L}" y2="${T+h}" stroke="#777"/>`;
+ for(let i=0;i<=4;i++){const v=cmin+(cmax-cmin)*i/4;g+=`<text x="${L-5}" y="${Y(v)+4}" font-size="10.5" text-anchor="end" fill="#777">${v>=1e6?(v/1e6).toFixed(2)+'M':v>=1e3?(v/1e3).toFixed(0)+'k':v.toFixed(0)}</text>`}
+ for(let i=0;i<=4;i++){const v=bmin+(bmax-bmin)*i/4;g+=`<text x="${X(v)}" y="${T+h+14}" font-size="10.5" text-anchor="middle" fill="#777">${v.toFixed(1)}</text>`}
+ g+=`<text x="${L+w/2}" y="${T+h+30}" font-size="11.5" text-anchor="middle" fill="#555">bottom width b (m) · solid = meets all limits</text>`;
+ const pal=['#1f5f5b','#c9a227','#b5523b','#6c8f8a','#8c6bb1','#555'];
+ curves.forEach((c,i)=>{const col=pal[i%pal.length];let seg='',d='';c.cv.forEach((p,j)=>{d+=(j?'L':'M')+X(p.b)+' '+Y(p.cost)});g+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="1.2" stroke-dasharray="3 3" opacity=".7"/>`;
+  let run=[];const flush=()=>{if(run.length>1)g+=`<path d="${run.map((p,j)=>(j?'L':'M')+X(p.b)+' '+Y(p.cost)).join('')}" fill="none" stroke="${col}" stroke-width="2.6"/>`;run=[]};
+  c.cv.forEach(p=>{if(p.ok)run.push(p);else flush()});flush();
+  if(sh!=='rect'){const lx=L+i*Math.min(64,w/curves.length);g+=`<line x1="${lx}" x2="${lx+14}" y1="${H-8}" y2="${H-8}" stroke="${col}" stroke-width="2.6"/><text x="${lx+18}" y="${H-4}" font-size="10.5" fill="${col}">z ${c.z}</text>`}});
+ if(best)g+=`<circle cx="${X(best.b)}" cy="${Y(best.cost)}" r="5" fill="#fff" stroke="#000" stroke-width="2"/>`;
+ g+=`<text x="${L+4}" y="${T+10}" font-size="11" fill="#555">cost per metre of channel</text>`;s.innerHTML=g}
+function msg(t,w){const m=$('ocMsg');m.innerHTML=t;m.className='msg'+(w?' warn':'')}
+function run(){
+ const sh=$('ocShape').value,n=+$('ocN').value,S=+$('ocS').value,b=+$('ocB').value,z=+$('ocZ').value,D=+$('ocD').value;
+ document.querySelectorAll('#oc .g-b').forEach(e=>e.classList.toggle('hide',sh==='tri'||sh==='circ'||mode==='op'));
+ document.querySelectorAll('#oc .g-z').forEach(e=>e.classList.toggle('hide',sh==='rect'||sh==='circ'||mode==='op'));
+ document.querySelectorAll('#oc .g-d').forEach(e=>e.classList.toggle('hide',sh!=='circ'));
+ document.querySelectorAll('#oc .m-an').forEach(e=>e.classList.toggle('hide',mode!=='an'));
+ document.querySelectorAll('#oc .m-nd,#oc .m-op').forEach(e=>e.classList.add('hide'));
+ document.querySelectorAll('#oc .m-'+mode).forEach(e=>e.classList.remove('hide'));
+ if(!(n>0&&S>0)){msg('n and slope must be above zero.',1);return}
+ if(mode==='an')analyse(sh,b,z,D,n,S);else if(mode==='nd')normalMode(sh,b,z,D,n,S);else optimise(sh,n,S)}
+ms.addEventListener('change',()=>{const m=MAT[+ms.value];if(m[1]){$('ocN').value=m[1];if(m[2])$('ocVmax').value=m[2]}run()});
+document.querySelectorAll('#oc input,#oc select').forEach(e=>{if(e!==ms)e.addEventListener('input',run)});
+document.querySelectorAll('#oc .tabs button').forEach(bt=>bt.addEventListener('click',()=>{document.querySelectorAll('#oc .tabs button').forEach(x=>x.classList.remove('on'));bt.classList.add('on');mode=bt.dataset.m;run()}));
+$('ocN').value=MAT[5][1];$('ocVmax').value=MAT[5][2];run();
+})();
+</script>
+```
+
+The maximum velocity filled in by each lining comes from the tables below: Fortier and Scobey's clear-water values for earth, Etcheverry's for rock and concrete. Treat them as starting points, not guarantees.
+
+## The equations
+
+### Manning's equation
+
+For steady, uniform flow, Manning's equation in SI units is [@manning1891; @chow1959]
+
+$$V = \frac{1}{n}\,R^{2/3}\,S^{1/2}, \qquad Q = V A, \qquad R = \frac{A}{P}$$
+
+where *V* is mean velocity (m/s), *n* the roughness coefficient, *R* the hydraulic radius (flow area *A* over wetted perimeter *P*), and *S* the bed slope, which equals the energy slope in uniform flow. The equation is empirical and assumes fully turbulent flow, a channel long and uniform enough for the flow to reach normal depth, and a single *n* for the whole wetted perimeter.
+
+### Section geometry
+
+| Shape | Area *A* | Wetted perimeter *P* | Top width *T* |
+|---|---|---|---|
+| Rectangular | *by* | *b* + 2*y* | *b* |
+| Trapezoidal | (*b* + *zy*)*y* | *b* + 2*y*√(1 + *z*²) | *b* + 2*zy* |
+| Triangular | *zy*² | 2*y*√(1 + *z*²) | 2*zy* |
+| Circular, partly full | (*D*²/8)(θ − sin θ) | *D*θ/2 | *D* sin(θ/2) |
+
+For the circular section, θ = 2 arccos(1 − 2*y*/*D*) is the angle subtended by the water surface. A circular conduit carries its maximum discharge at about *y* = 0.94*D*, not when full, because the last few centimetres add more perimeter than area; the calculator caps partly full flow there.
+
+### Normal depth, critical depth and the Froude number
+
+**Normal depth** *y*~n~ is the depth at which Manning's equation gives the design flow. It has no closed form for most sections, so the calculator solves it by bisection.
+
+**Critical depth** *y*~c~ is the depth of minimum specific energy, where
+
+$$\frac{Q^2 T}{g A^3} = 1$$
+
+The **Froude number** Fr = *V*/√(*g*·*A*/*T*) compares flow speed with the speed of a surface wave. If Fr < 1 the flow is subcritical; if Fr > 1, supercritical. Near Fr = 1 the water surface is wavy and unstable, so designs keep Fr well away from 1; the calculator flags anything above 0.8. When *y*~n~ < *y*~c~ the slope is hydraulically steep, and a hydraulic jump will form wherever the flow is forced back to subcritical, typically at a sump inlet or a flatter reach.
+
+### Bed shear stress
+
+The mean boundary shear stress in uniform flow is τ = γ*RS* (γ = 9,810 N/m³). It is the basis of the tractive-force method, which is more physically grounded than a velocity limit for erodible and flexible linings. HEC-15 gives permissible shear stresses for vegetation, rolled erosion-control products, riprap and gabions [@kilgore2005]. The calculator reports τ so you can check it against those values.
+
+## How the optimisation works
+
+Given a design flow, the calculator searches over bottom width *b* (241 values across your range) and, for trapezoidal channels, side slope *z* (steps of 0.25). For each pair it:
+
+1. solves the normal depth *y* for the design flow;
+2. adds freeboard *F* to get the total depth *H* = *y* + *F*;
+3. computes the cost per metre of channel, *c*~e~·*A*~e~ + *c*~l~·*P*~l~, where *A*~e~ = (*b* + *zH*)*H* is the excavated area and *P*~l~ = *b* + 2*H*√(1 + *z*²) the lined perimeter;
+4. checks the limits: minimum and maximum velocity, maximum Froude number, maximum total depth and maximum top width.
+
+It reports the cheapest pair that meets every limit, next to the cheapest pair overall, so you can see which limit is binding. The plot shows cost against bottom width for each side slope; solid segments are feasible.
+
+### The best hydraulic section
+
+For a given area, the section with the smallest wetted perimeter carries the most flow, so it also needs the least excavation and lining for a given discharge. Setting d*P*/d*y* = 0 at constant *A* gives *R* = *y*/2 for every shape, and [@chow1959]:
+
+- **rectangular:** *b* = 2*y* (half a square);
+- **trapezoidal, given *z*:** *b* = 2*y*[√(1 + *z*²) − *z*];
+- **trapezoidal, *z* free:** *z* = 1/√3 ≈ 0.58, the half of a regular hexagon;
+- **triangular:** *z* = 1 (a right-angled V);
+- **circular:** a semicircle.
+
+The calculator shows the best hydraulic section for comparison, but it is rarely the design. A half-hexagon side slope of 0.58:1 is too steep for most unlined soil, the deep narrow section can exceed the permissible velocity, and excavation cost depends on the **total** depth including freeboard, not the wetted area alone. In practice velocity limits and bank stability usually bind first, which is why the optimum here is constrained rather than closed-form.
+
+### Freeboard
+
+Freeboard allows for waves, surges, sediment deposition, and the uncertainty in *n* and the design flow. Three rules are offered:
+
+- **USBR:** *F* = √(*C*·*y*) with *F* and *y* in feet, where *C* rises from 1.5 for a capacity of about 0.57 m³/s to 2.5 for 85 m³/s or more [@chow1959]. The calculator interpolates *C* on the logarithm of *Q* and converts to metres.
+- **A fixed fraction:** 25% of flow depth, a common rule of thumb for small drains.
+- **A fixed value** from your own standard or permit condition.
+
+## Reference values
+
+### Manning's n
+
+Selected values from Chow's table [@chow1959], minimum, normal and maximum. The calculator's lining menu uses the normal value.
+
+| Channel type and description | Min | Normal | Max |
+|---|--:|--:|--:|
+| **Lined or built-up** | | | |
+| Concrete, trowel finish | 0.011 | 0.013 | 0.015 |
+| Concrete, float finish | 0.013 | 0.015 | 0.016 |
+| Concrete, unfinished | 0.014 | 0.017 | 0.020 |
+| Gunite (shotcrete), good section | 0.016 | 0.019 | 0.023 |
+| Gunite, wavy section | 0.018 | 0.022 | 0.025 |
+| Concrete on good excavated rock | 0.017 | 0.020 | – |
+| Concrete on irregular excavated rock | 0.022 | 0.027 | – |
+| Cement rubble masonry, plastered | 0.016 | 0.020 | 0.024 |
+| **Excavated or dredged** | | | |
+| Earth, straight and uniform, clean, recently completed | 0.016 | 0.018 | 0.020 |
+| Earth, clean, after weathering | 0.018 | 0.022 | 0.025 |
+| Earth, gravel, uniform section, clean | 0.022 | 0.025 | 0.030 |
+| Earth with short grass, few weeds | 0.022 | 0.027 | 0.033 |
+| Earth, winding and sluggish, no vegetation | 0.023 | 0.025 | 0.030 |
+| Dragline-excavated or dredged, no vegetation | 0.025 | 0.028 | 0.033 |
+| Rock cut, smooth and uniform | 0.025 | 0.035 | 0.040 |
+| Rock cut, jagged and irregular | 0.035 | 0.040 | 0.050 |
+| Unmaintained, dense weeds as high as flow depth | 0.050 | 0.080 | 0.120 |
+| **Natural streams (minor, top width < 30 m)** | | | |
+| Clean, straight, full stage, no rifts or deep pools | 0.025 | 0.030 | 0.033 |
+| Same, but more stones and weeds | 0.030 | 0.035 | 0.040 |
+| Mountain streams: gravels, cobbles, few boulders | 0.030 | 0.040 | 0.050 |
+| Mountain streams: cobbles with large boulders | 0.040 | 0.050 | 0.070 |
+
+For natural channels and floodplains, build *n* up from its components (base material, irregularity, obstructions, vegetation, meandering) following the USGS guide, which also includes photographs of reaches with verified *n* values [@arcement1989].
+
+**Choosing n for a mine drain.** Design for the condition the channel will be in, not the day it is finished. An earth drain that is cleaned once a year after the wet season will spend most of its life closer to the "after weathering" or "short grass" rows than to "recently completed". Sediment deposits from pit dewatering and haul-road runoff raise *n* and reduce area at the same time. A useful check is to size the channel with the normal *n* and confirm that it still carries the flow, with some freeboard left, at the maximum *n*.
+
+### Permissible velocities
+
+Maximum mean velocities for straight canals after ageing, at flow depths up to about 0.9 m, from Fortier and Scobey [@fortier1926]:
+
+| Material | Clear water (m/s) | Water with colloidal silt (m/s) |
+|---|--:|--:|
+| Fine sand (noncolloidal) | 0.46 | 0.76 |
+| Sandy loam (noncolloidal) | 0.53 | 0.76 |
+| Silt loam (noncolloidal) | 0.61 | 0.91 |
+| Alluvial silt (noncolloidal) | 0.61 | 1.07 |
+| Ordinary firm loam | 0.76 | 1.07 |
+| Volcanic ash | 0.76 | 1.07 |
+| Fine gravel | 0.76 | 1.52 |
+| Stiff clay | 1.14 | 1.52 |
+| Graded, loam to cobbles (noncolloidal) | 1.14 | 1.52 |
+| Alluvial silt (colloidal) | 1.14 | 1.52 |
+| Graded, silt to cobbles (colloidal) | 1.22 | 1.68 |
+
+For harder materials, Etcheverry's earlier limits give roughly 1.8–2.4 m/s for conglomerate, cemented gravel, soft slate and soft sedimentary rock, 3.0–4.6 m/s for hard rock, and 4.6–6.1 m/s for concrete [@etcheverry1915]. The calculator uses the lower bound of each range.
+
+Two cautions. These limits come from irrigation canals in the western United States; tropical residual soils and weathered mine spoil can be weaker. And mine water can contain enough fine sediment to change the picture in either direction: colloidal material tends to protect the bed, while abrasive sand and gravel carried at high velocity scour linings.
+
+**Minimum velocity.** To stop suspended sediment settling in the drain, designs commonly keep velocity above about 0.6 to 0.9 m/s at the design flow. This is a rule of thumb rather than a standard, and it matters most for drains carrying turbid runoff from disturbed ground to a sediment pond. If the minimum cannot be met at low flows, plan for cleaning.
+
+### Side slopes
+
+The stable side slope depends on the material and the depth, and in a mine it should come from the geotechnical assessment. As a first guide, Chow's suggested slopes range from near-vertical in sound rock, through about 0.5:1 to 1:1 for stiff clay or concrete-lined earth, 1.5:1 for firm clay in small ditches, 2:1 for loose sandy earth, to 3:1 for sandy loam or porous clay [@chow1959].
+
+## Using it for a mine drain
+
+A typical sequence:
+
+1. Take the design flow from the hydrology, for example the rational-method peak flow for the chosen return period on the rainfall-extremes page.
+2. Pick the lining and its *n* for the condition the drain will be in between maintenance visits.
+3. Run **Optimise** with the site's limits: velocity range, maximum depth (often set by the bench or road geometry), corridor width and the freeboard rule.
+4. Check the result in **Normal depth** at the maximum *n* and, separately, at a low flow to see whether sediment will drop out.
+5. Check the bed shear stress against the permissible value for the lining, and look at critical depth wherever the slope changes: a steep reach feeding a flat one will form a hydraulic jump, which needs protection.
+
+**Limits of the tool.** It assumes uniform flow in a prismatic channel. It does not compute backwater or drawdown profiles, bends (where superelevation and extra scour need allowance), transitions, culvert inlet or outlet control, or composite roughness. For those, use a gradually varied flow model such as HEC-RAS.
+
+*The calculator runs entirely in your browser; nothing is sent anywhere. Normal and critical depths are found by bisection to 10⁻⁷ m. Reference values are reproduced from the cited sources; check them against the originals before using them in a design report.*
+
+## References
+
+::: {#refs}
+:::
