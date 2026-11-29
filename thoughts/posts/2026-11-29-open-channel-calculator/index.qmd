@@ -39,6 +39,8 @@ All units are SI: metres, seconds, m³/s. Choose a lining to fill in a typical *
 .oc .msg.warn{background:rgba(181,82,59,.08);border-color:var(--r)}
 .oc svg{width:100%;height:auto;display:block}
 .oc .hide{display:none}
+.oc .out>div{min-width:0;overflow-x:auto}
+.oc.wide .out{grid-template-columns:1fr}.oc.wide #ocSec{max-width:520px;margin:0 auto}
 @media(max-width:760px){.oc .out{grid-template-columns:1fr}}
 </style>
 <div class="oc" id="oc">
@@ -46,6 +48,7 @@ All units are SI: metres, seconds, m³/s. Choose a lining to fill in a typical *
 <button class="on" data-m="an">1 · Analyse a section</button>
 <button data-m="nd">2 · Normal depth for a flow</button>
 <button data-m="op">3 · Optimise the section</button>
+<button data-m="df">4 · Find practical dimensions</button>
 </div>
 
 <fieldset><legend>Channel</legend>
@@ -58,10 +61,22 @@ All units are SI: metres, seconds, m³/s. Choose a lining to fill in a typical *
 <label class="g-z">Side slope z <span>horizontal : 1 vertical</span><input id="ocZ" type="number" step="0.25" value="1.5"></label>
 <label class="g-d hide">Diameter D <span>m</span><input id="ocD" type="number" step="0.05" value="1.2"></label>
 <label class="m-an">Flow depth y <span>m</span><input id="ocY" type="number" step="0.05" value="0.8"></label>
-<label class="m-nd m-op hide">Design flow Q <span>m³/s</span><input id="ocQ" type="number" step="0.1" value="3"></label>
+<label class="m-nd m-op m-df hide">Design flow Q <span>m³/s</span><input id="ocQ" type="number" step="0.1" value="3"></label>
 </div></fieldset>
 
-<fieldset class="m-op hide"><legend>Optimisation: limits and costs</legend>
+<fieldset class="m-df hide"><legend>Design flow and construction increment</legend>
+<div class="grid">
+<label>Flow source<select id="ocQsrc"><option value="q">Enter Q directly (above)</option><option value="rat">Rational method: Q = 0.278·C·I·A</option><option value="mono">Design daily rainfall + Mononobe</option></select></label>
+<label class="q-rat q-mono hide">Runoff coefficient C <span>0.9 for compacted mine ground</span><input id="ocC" type="number" step="0.05" value="0.9"></label>
+<label class="q-rat q-mono hide">Catchment area A <span>km²</span><input id="ocA" type="number" step="0.05" value="0.5"></label>
+<label class="q-rat hide">Rainfall intensity I <span>mm/h for duration = t<sub>c</sub></span><input id="ocI" type="number" step="1" value="60"></label>
+<label class="q-mono hide">Design daily rainfall R<sub>24</sub> <span>mm, for the chosen return period</span><input id="ocR24" type="number" step="1" value="174"></label>
+<label class="q-mono hide">Time of concentration t<sub>c</sub> <span>h</span><input id="ocTc" type="number" step="0.1" value="1"></label>
+<label>Build increment <span>dimensions rounded up to</span><select id="ocInc"><option value="0.05">0.05 m</option><option value="0.1" selected>0.10 m</option><option value="0.25">0.25 m</option></select></label>
+<label>Options to list<select id="ocTop"><option>5</option><option selected>10</option><option>20</option></select></label>
+</div></fieldset>
+
+<fieldset class="m-op m-df hide"><legend>Optimisation: limits and costs</legend>
 <div class="grid">
 <label>Side slope to search <span>z from … to … (step 0.25)</span><span style="display:flex;gap:6px;opacity:1"><input id="ocZ0" type="number" step="0.25" value="1" style="width:50%"><input id="ocZ1" type="number" step="0.25" value="2" style="width:50%"></span></label>
 <label>Bottom width range <span>b min … max, m</span><span style="display:flex;gap:6px;opacity:1"><input id="ocB0" type="number" step="0.1" value="0.6" style="width:50%"><input id="ocB1" type="number" step="0.5" value="8" style="width:50%"></span></label>
@@ -184,17 +199,48 @@ function plotCost(curves,best,sh){
   if(sh!=='rect'){const lx=L+i*Math.min(64,w/curves.length);g+=`<line x1="${lx}" x2="${lx+14}" y1="${H-8}" y2="${H-8}" stroke="${col}" stroke-width="2.6"/><text x="${lx+18}" y="${H-4}" font-size="10.5" fill="${col}">z ${c.z}</text>`}});
  if(best)g+=`<circle cx="${X(best.b)}" cy="${Y(best.cost)}" r="5" fill="#fff" stroke="#000" stroke-width="2"/>`;
  g+=`<text x="${L+4}" y="${T+10}" font-size="11" fill="#555">cost per metre of channel</text>`;s.innerHTML=g}
+function designQ(){const src=$('ocQsrc').value,C=+$('ocC').value,A=+$('ocA').value;
+ if(src==='rat'){const I=+$('ocI').value;return{Q:0.278*C*I*A,txt:`Q = 0.278 × ${C} × ${I} mm/h × ${A} km² = `}}
+ if(src==='mono'){const R=+$('ocR24').value,tc=+$('ocTc').value;const I=R/24*Math.pow(24/tc,2/3);return{Q:0.278*C*I*A,txt:`I = (${R}/24)(24/${tc})<sup>2/3</sup> = ${f(I,1)} mm/h; Q = 0.278 × ${C} × ${f(I,1)} × ${A} = `}}
+ return{Q:+$('ocQ').value,txt:''}}
+let dfRows=[];
+function finder(sh,n,S){
+ $('ocPlot').innerHTML='';
+ if(sh==='circ'){msg('The dimension finder is for open sections. Choose trapezoidal, rectangular or triangular.',1);$('ocTab').innerHTML='';return}
+ const dq=designQ(),Q=dq.Q;if(!(Q>0)){msg('The design flow must be above zero.',1);return}
+ const inc=+$('ocInc').value,top=+$('ocTop').value,up=v=>Math.ceil(v/inc-1e-9)*inc;
+ const vmin=+$('ocVmin').value,vmax=+$('ocVmax').value,frm=+$('ocFr').value,Hm=+$('ocHmax').value,Tm=+$('ocBmax').value,ce=+$('ocCe').value,cl=+$('ocCl').value;
+ let zs=[];if(sh==='rect')zs=[0];else{const z0=Math.max(0,+$('ocZ0').value),z1=Math.max(z0,+$('ocZ1').value);for(let z=z0;z<=z1+1e-9;z+=0.25)zs.push(+z.toFixed(2))}
+ let bs=[];if(sh==='tri')bs=[0];else{const b0=up(Math.max(inc,+$('ocB0').value)),b1=Math.max(b0,+$('ocB1').value);for(let b=b0;b<=b1+1e-9;b+=inc)bs.push(+b.toFixed(3))}
+ const out=[];const why={};
+ for(const z of zs)for(const b of bs){const y=normal(sh,Q,b,z,0,n,S);const r=flow(sh,y,b,z,0,n,S);const F=freeboard(y,Q);const H=+up(y+F).toFixed(3);const zz=sh==='rect'?0:z;
+  const T=b+2*zz*H,Ae=(b+zz*H)*H,Pl=b+2*H*Math.sqrt(1+zz*zz),cost=ce*Ae+cl*Pl;
+  const yCap=H-F,cap=flow(sh,yCap,b,z,0,n,S).Q;
+  const w=[];if(r.V<vmin)w.push('V < min');if(r.V>vmax)w.push('V > max');if(r.Fr>frm)w.push('Froude');if(H>Hm)w.push('depth');if(T>Tm)w.push('top width');
+  w.forEach(x=>why[x]=(why[x]||0)+1);if(!w.length)out.push({b,z,y,F,H,T,V:r.V,Fr:r.Fr,Ae,cost,cap,tau:r.tau})}
+ out.sort((a,c)=>a.cost-c.cost||a.T-c.T);dfRows=out.slice(0,top);
+ const qtxt=dq.txt?`${dq.txt}<b>${f(Q,2)} m³/s</b>. `:`Design flow <b>${f(Q,2)} m³/s</b>. `;
+ if(!dfRows.length){const t=Object.entries(why).sort((a,c)=>c[1]-a[1]).map(e=>e[0]);msg(qtxt+`<span class="bad">No dimension in the search range meets every limit.</span> Most often violated: ${t.slice(0,3).join(', ')}. Widen the ranges, relax a limit or change the lining.`,1);$('ocTab').innerHTML='';$('ocSec').innerHTML='';return}
+ msg(qtxt+`${out.length} constructible sections meet every limit; the ${dfRows.length} cheapest are listed. Dimensions are rounded up to ${inc} m; flow depth y is the normal depth at the design flow, and capacity is the flow at the full depth minus freeboard. Click a row to draw it.`,0);
+ let h='<tr style="font-size:12px"><td>#</td><td class="v">b (m)</td><td class="v">z</td><td class="v">H (m)</td><td class="v">y (m)</td><td class="v">V (m/s)</td><td class="v">Fr</td><td class="v">Top (m)</td><td class="v">Cap. (m³/s)</td><td class="v">Cost/m</td></tr>';
+ dfRows.forEach((c,i)=>h+=`<tr data-i="${i}" style="cursor:pointer${i===0?';background:rgba(31,95,91,.08)':''}"><td>${i+1}</td><td class="v">${f(c.b,2)}</td><td class="v">${f(c.z,2)}</td><td class="v">${f(c.H,2)}</td><td class="v">${f(c.y,2)}</td><td class="v">${f(c.V,2)}</td><td class="v">${f(c.Fr,2)}</td><td class="v">${f(c.T,2)}</td><td class="v">${f(c.cap,2)}</td><td class="v">${f(c.cost,0)}</td></tr>`);
+ $('ocTab').innerHTML=h;
+ $('ocTab').querySelectorAll('tr[data-i]').forEach(tr=>tr.addEventListener('click',()=>{$('ocTab').querySelectorAll('tr[data-i]').forEach(x=>x.style.background='');tr.style.background='rgba(31,95,91,.08)';const c=dfRows[+tr.dataset.i];drawSec(sh,c.y,c.b,c.z,0,c.H-c.y)}));
+ const c=dfRows[0];drawSec(sh,c.y,c.b,c.z,0,c.H-c.y)}
 function msg(t,w){const m=$('ocMsg');m.innerHTML=t;m.className='msg'+(w?' warn':'')}
 function run(){
+ $('oc').classList.toggle('wide',mode==='df');
  const sh=$('ocShape').value,n=+$('ocN').value,S=+$('ocS').value,b=+$('ocB').value,z=+$('ocZ').value,D=+$('ocD').value;
  document.querySelectorAll('#oc .g-b').forEach(e=>e.classList.toggle('hide',sh==='tri'||sh==='circ'||mode==='op'));
  document.querySelectorAll('#oc .g-z').forEach(e=>e.classList.toggle('hide',sh==='rect'||sh==='circ'||mode==='op'));
  document.querySelectorAll('#oc .g-d').forEach(e=>e.classList.toggle('hide',sh!=='circ'));
  document.querySelectorAll('#oc .m-an').forEach(e=>e.classList.toggle('hide',mode!=='an'));
- document.querySelectorAll('#oc .m-nd,#oc .m-op').forEach(e=>e.classList.add('hide'));
+ document.querySelectorAll('#oc .m-nd,#oc .m-op,#oc .m-df').forEach(e=>e.classList.add('hide'));
+ const qs=$('ocQsrc').value;document.querySelectorAll('#oc .q-rat,#oc .q-mono').forEach(e=>e.classList.add('hide'));if(mode==='df'&&qs!=='q')document.querySelectorAll('#oc .q-'+qs).forEach(e=>e.classList.remove('hide'));
  document.querySelectorAll('#oc .m-'+mode).forEach(e=>e.classList.remove('hide'));
  if(!(n>0&&S>0)){msg('n and slope must be above zero.',1);return}
- if(mode==='an')analyse(sh,b,z,D,n,S);else if(mode==='nd')normalMode(sh,b,z,D,n,S);else optimise(sh,n,S)}
+ if(mode==='an')analyse(sh,b,z,D,n,S);else if(mode==='nd')normalMode(sh,b,z,D,n,S);else if(mode==='op')optimise(sh,n,S);else finder(sh,n,S)}
+$('ocQsrc').addEventListener('change',run);
 ms.addEventListener('change',()=>{const m=MAT[+ms.value];if(m[1]){$('ocN').value=m[1];if(m[2])$('ocVmax').value=m[2]}run()});
 document.querySelectorAll('#oc input,#oc select').forEach(e=>{if(e!==ms)e.addEventListener('input',run)});
 document.querySelectorAll('#oc .tabs button').forEach(bt=>bt.addEventListener('click',()=>{document.querySelectorAll('#oc .tabs button').forEach(x=>x.classList.remove('on'));bt.classList.add('on');mode=bt.dataset.m;run()}));
@@ -250,6 +296,16 @@ Given a design flow, the calculator searches over bottom width *b* (241 values a
 4. checks the limits: minimum and maximum velocity, maximum Froude number, maximum total depth and maximum top width.
 
 It reports the cheapest pair that meets every limit, next to the cheapest pair overall, so you can see which limit is binding. The plot shows cost against bottom width for each side slope; solid segments are feasible.
+
+### Finding practical dimensions
+
+The optimiser above treats width as a continuous variable, so it can return a bottom width of 3.65 m and a depth of 1.57 m. A contractor will build 3.7 m by 1.6 m, and a drawing should state dimensions that can be set out with a tape. **Mode 4** works in those terms:
+
+1. **Choose the design flow.** Type it in, compute it with the rational method (*Q* = 0.278·*C*·*I*·*A*, with *I* in mm/h and *A* in km²), or start from a design daily rainfall *R*~24~ for the chosen return period and convert it to the intensity for the time of concentration with the Mononobe formula, as on the [rainfall extremes](../2026-11-29-rainfall-extremes/index.qmd) page.
+2. **Search constructible sizes.** Bottom widths step through the range in the build increment (0.05, 0.10 or 0.25 m), side slopes in steps of 0.25. For each pair it solves the normal depth at the design flow, adds the freeboard and rounds the total depth **up** to the increment.
+3. **Filter and rank.** Every section that meets all the limits is ranked by cost per metre, with top width breaking ties. The table lists the cheapest five, ten or twenty, with the capacity each one actually provides at its rounded depth (the flow at total depth minus freeboard). Rounding up means that capacity is always a little above the design flow.
+
+Seeing a ranked list rather than a single answer is useful in practice: the second or third option is often only marginally more expensive but fits the bench width, uses a side slope the excavator operator prefers, or matches an existing drain.
 
 ### The best hydraulic section
 
@@ -342,7 +398,7 @@ A typical sequence:
 
 1. Take the design flow from the hydrology, for example the rational-method peak flow for the chosen return period on the rainfall-extremes page.
 2. Pick the lining and its *n* for the condition the drain will be in between maintenance visits.
-3. Run **Optimise** with the site's limits: velocity range, maximum depth (often set by the bench or road geometry), corridor width and the freeboard rule.
+3. Run **Optimise** with the site's limits: velocity range, maximum depth (often set by the bench or road geometry), corridor width and the freeboard rule. Then use **Find practical dimensions** to turn the answer into buildable sizes and compare the nearest alternatives.
 4. Check the result in **Normal depth** at the maximum *n* and, separately, at a low flow to see whether sediment will drop out.
 5. Check the bed shear stress against the permissible value for the lining, and look at critical depth wherever the slope changes: a steep reach feeding a flat one will form a hydraulic jump, which needs protection.
 
