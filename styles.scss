@@ -7,3 +7,68 @@ $font-size-root: 17px;
 .navbar { border-bottom: 3px solid #c9a227; } // ochre accent (iron hydroxide)
 .listing-title { font-weight: 600; }
 .callout { border-radius: 6px; }
+
+/* Thoughts listing: image left, date under image */
+.thoughts-list .thought-item {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 1.4rem;
+  padding: 1.3rem 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+.thoughts-list .thought-thumb img,
+.thoughts-list .thought-noimg {
+  width: 100%;
+  aspect-ratio: 1.6;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  background: #fff;
+  display: block;
+}
+.thoughts-list .thought-noimg {
+  background: rgba(31, 95, 91, 0.08);
+}
+.thoughts-list .thought-stamp {
+  margin-top: 0.45rem;
+  font-size: 0.85rem;
+  color: #6c757d;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.7rem;
+}
+.thoughts-list .thought-body .listing-title {
+  margin-top: 0;
+  font-size: 1.3rem;
+}
+.thoughts-list .thought-body .listing-title a {
+  text-decoration: none;
+}
+.thoughts-list .listing-description {
+  margin-bottom: 0.5rem;
+}
+.thoughts-list .listing-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.thoughts-list .listing-category {
+  font-size: 0.75rem;
+  border: 1px solid rgba(31, 95, 91, 0.4);
+  color: #1f5f5b;
+  border-radius: 3px;
+  padding: 0 0.4rem;
+  cursor: pointer;
+}
+@media (max-width: 640px) {
+  .thoughts-list .thought-item {
+    grid-template-columns: 110px minmax(0, 1fr);
+    gap: 0.9rem;
+  }
+  .thoughts-list .thought-body .listing-title {
+    font-size: 1.08rem;
+  }
+  .thoughts-list .listing-description {
+    font-size: 0.9rem;
+  }
+}
