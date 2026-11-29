@@ -1,0 +1,159 @@
+---
+title: "Diagram Eh–pH besi: plot sampel air Anda sendiri"
+description: "Diagram Eh–pH (Pourbaix) interaktif untuk sistem Fe–S–C–O–H. Masukkan pH, ORP beserta jenis probe, Fe, sulfat dan alkalinitas; lihat di mana setiap sampel terplot, persentase setiap spesies besi terlarut, dan kejenuhan terhadap ferihidrit, siderit dan pirit."
+date: 2026-11-29
+lang: id
+categories: [geokimia, air tambang, air asam tambang, alat]
+image: ../../../../thoughts/posts/2026-11-29-eh-ph-iron/ehph-thumb.jpg
+toc: true
+toc-depth: 2
+bibliography: ../../../../thoughts/posts/2026-11-29-eh-ph-iron/refs.bib
+link-citations: true
+html-table-processing: none
+---
+
+Besi adalah unsur yang paling banyak bercerita tentang kondisi redoks air tambang. Besi terlarut sebagai Fe²⁺ di air tanah tereduksi dan di air asam tambang yang masih segar, teroksidasi menjadi Fe³⁺, lalu mengendap sebagai oksihidroksida feri berwarna jingga begitu pH memungkinkan. Diagram Eh–pH memetakan bidang-bidang itu. Halaman ini menggambarnya untuk sampel Anda sendiri: masukkan hasil pengukuran lapangan dan laboratorium, maka ORP dikonversi menjadi Eh sesuai probe Anda, setiap sampel ditempatkan pada diagram, dan pembagian besi terlarut ke dalam spesies-spesiesnya dihitung.
+
+## Alat
+
+Tiga sampel ilustratif dimuat sebagai awal: air asam tambang, air sungai tawar, dan air tanah tercemar yang kaya besi. Ubah sel mana pun, tambahkan baris Anda sendiri, dan pilih sampel mana yang dipakai untuk menghitung diagram dan spesiasinya.
+
+```{=html}
+<style>
+.ep{--t:#1f5f5b;--r:#b5523b;margin:6px 0 26px;font-size:14px}
+.ep .wrap{overflow-x:auto}
+.ep table{border-collapse:collapse;width:100%}
+.ep th,.ep td{padding:4px 5px;border-bottom:1px solid rgba(0,0,0,.09);text-align:left;vertical-align:middle;white-space:nowrap}
+.ep th{font-size:12px;font-weight:700}
+.ep input,.ep select{font:inherit;font-size:13px;padding:3px 5px;border:1px solid rgba(0,0,0,.25);border-radius:4px;background:transparent;color:inherit}
+.ep input.n{width:68px}.ep input.nm{width:130px}
+.ep button{font:inherit;font-size:13px;border:1px solid var(--t);background:none;color:var(--t);border-radius:4px;padding:4px 10px;cursor:pointer}
+.ep button.solid{background:var(--t);color:#fff}
+.ep .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.ep .bar label{display:flex;gap:6px;align-items:center}
+.ep .two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start;margin-top:8px}
+.ep canvas{width:100%;height:auto;display:block;border:1px solid rgba(0,0,0,.12);border-radius:4px}
+.ep .note{font-size:12.5px;opacity:.8}
+.ep .eh{font-variant-numeric:tabular-nums;font-weight:600}
+.ep .pct td:not(:first-child),.ep .pct th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+.ep .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.ep h4{margin:14px 0 6px;font-size:15px}
+.ep .pos{color:#2e7d4f;font-weight:600}.ep .neg{opacity:.7}
+@media(max-width:860px){.ep .two{grid-template-columns:1fr}}
+</style>
+<div class="ep" id="ep">
+<div class="wrap"><table id="epT"><thead><tr>
+<th>Tampil</th><th>Sampel</th><th>pH</th><th>Pembacaan redoks</th><th>Jenis bacaan</th><th>Elektrode acuan</th><th>Offset (mV)</th><th>Fe total (mg/L)</th><th>SO₄ (mg/L)</th><th>Alkalinitas</th><th>Satuan</th><th>Eh (mV)</th><th>pe</th><th></th></tr></thead><tbody></tbody></table></div>
+<div class="bar">
+<button class="solid" id="epAdd">+ Tambah sampel</button>
+<button id="epReset">Kembalikan contoh</button>
+<label>Padatan Fe(III) <select id="epFe3"><option value="Ferrihydrite">Ferihidrit</option><option value="Goethite">Goetit</option><option value="none">Tidak ada (hanya terlarut)</option></select></label>
+<label><input type="checkbox" id="epFe2s" checked> Padatan Fe(II) (siderit, pirit, FeS, Fe(OH)₂)</label>
+<label><input type="checkbox" id="epS" checked> Batas belerang</label>
+</div>
+<div class="note" id="epBasis"></div>
+<div class="two">
+<div><canvas id="epC" width="760" height="600" aria-label="Diagram Eh-pH besi dengan titik sampel"></canvas>
+<div class="note" style="margin-top:4px">Bidang menunjukkan spesies terlarut yang dominan, atau padatan yang stabil, untuk Fe, sulfat dan karbonat total sampel terpilih pada 25 °C. Garis putus-putus: batas kestabilan air (atas: O₂ pada 1 atm; bawah: H₂ pada 1 atm). Garis titik-titik: batas sulfat–sulfida pada aktivitas yang sama.</div></div>
+<div><h4 id="epSpTitle">Spesiasi besi</h4><div id="epSp"></div></div>
+</div>
+<h4 id="epPHTitle">Spesies besi terlarut sepanjang pH</h4>
+<canvas id="epA" width="900" height="330" aria-label="Persentase setiap spesies besi terlarut terhadap pH"></canvas>
+<div class="note" id="epANote" style="margin-top:4px"></div>
+<h4>Persentase Fe terlarut menurut spesies dan pH</h4>
+<div class="wrap"><table class="pct" id="epPct"></table></div>
+</div>
+<script src="../../../../thoughts/posts/2026-11-29-eh-ph-iron/ehph.js"></script>
+<script src="../../../../thoughts/posts/2026-11-29-eh-ph-iron/ehph-ui.js"></script>
+```
+
+Bidang dan persentase memakai kesetimbangan terkoreksi aktivitas pada 25 °C. Baca bagian metode sebelum memercayai satu angka pun.
+
+## Cara diagram dibangun
+
+### Kimianya
+
+Diagram mencakup sistem Fe–S–C–O–H pada 25 °C. Konstanta kesetimbangan mengikuti basis data `phreeqc.dat` yang didistribusikan bersama PHREEQC [@parkhurst2013], dan konstanta hidrolisis besi sesuai dengan kompilasi baku Baes dan Mesmer [@baes1976]:
+
+| Reaksi | log *K* |
+|---|--:|
+| Fe²⁺ = Fe³⁺ + e⁻ | −13,02 |
+| Fe²⁺ + H₂O = FeOH⁺ + H⁺ | −9,5 |
+| Fe²⁺ + 2H₂O = Fe(OH)₂⁰ + 2H⁺ | −20,57 |
+| Fe²⁺ + 3H₂O = Fe(OH)₃⁻ + 3H⁺ | −31,0 |
+| Fe²⁺ + SO₄²⁻ = FeSO₄⁰ | 2,25 |
+| Fe²⁺ + HSO₄⁻ = FeHSO₄⁺ | 1,08 |
+| Fe²⁺ + HCO₃⁻ = FeHCO₃⁺ | 2,0 |
+| Fe²⁺ + CO₃²⁻ = FeCO₃⁰ | 4,38 |
+| Fe³⁺ + H₂O = FeOH²⁺ + H⁺ | −2,19 |
+| Fe³⁺ + 2H₂O = Fe(OH)₂⁺ + 2H⁺ | −5,67 |
+| Fe³⁺ + 3H₂O = Fe(OH)₃⁰ + 3H⁺ | −12,56 |
+| Fe³⁺ + 4H₂O = Fe(OH)₄⁻ + 4H⁺ | −21,6 |
+| Fe³⁺ + SO₄²⁻ = FeSO₄⁺ | 3,92 |
+| Fe³⁺ + 2SO₄²⁻ = Fe(SO₄)₂⁻ | 5,38 |
+| Fe³⁺ + HSO₄⁻ = FeHSO₄²⁺ | 2,48 |
+| Ferihidrit: Fe(OH)₃ + 3H⁺ = Fe³⁺ + 3H₂O | 4,891 |
+| Goetit: FeOOH + 3H⁺ = Fe³⁺ + 2H₂O | −1,0 |
+| Fe(OH)₂(s) + 2H⁺ = Fe²⁺ + 2H₂O | 12,85 |
+| Siderit: FeCO₃ = Fe²⁺ + CO₃²⁻ | −10,89 |
+| Pirit: FeS₂ + 2H⁺ + 2e⁻ = Fe²⁺ + 2HS⁻ | −18,479 |
+| FeS (endapan): FeS + H⁺ = Fe²⁺ + HS⁻ | −3,915 |
+| SO₄²⁻ + 9H⁺ + 8e⁻ = HS⁻ + 4H₂O | 33,65 |
+| HS⁻ + H⁺ = H₂S⁰ | 6,994 |
+| SO₄²⁻ + H⁺ = HSO₄⁻ | 1,988 |
+| CO₃²⁻ + H⁺ = HCO₃⁻ | 10,329 |
+| CO₃²⁻ + 2H⁺ = CO₂ + H₂O | 16,681 |
+
+### Dari sampel ke total
+
+- **Besi dan sulfat** dikonversi dari mg/L ke mol/L. Semua belerang diperlakukan sebagai belerang total, dan kondisi redoks di setiap titik diagram menentukan berapa bagiannya berupa sulfat, bisulfat atau sulfida.
+- **Karbonat.** Alkalinitas (mg/L sebagai CaCO₃) atau bikarbonat (mg/L HCO₃⁻) dikonversi menjadi karbon anorganik terlarut pada pH sampel memakai kesetimbangan karbonat. Air asam dengan alkalinitas nol diberi nilai minimum 10⁻⁵ mol/L, kira-kira setimbang dengan udara.
+- **Kekuatan ion** diperkirakan dari masukan, sebagai sulfat yang diimbangi campuran kation bermuatan satu dan dua ditambah bikarbonat. Koefisien aktivitas memakai persamaan Davies. Ini perkiraan kasar. Jika Anda punya analisis ion utama lengkap, jalankan PHREEQC untuk kekuatan ion yang tepat.
+
+### Predominansi, padatan dan persentase
+
+Di setiap titik grid 190 × 150, alat ini menyelesaikan spesiasi besi terlarut, termasuk pembentukan kompleks dengan sulfat dan karbonat.
+
+- **Padatan lebih dulu.** Jika ada mineral terpilih yang akan menahan besi terlarut di bawah total sampel, titik itu ditetapkan sebagai mineral yang menahannya paling rendah, yaitu yang paling stabil.
+- **Jika tidak, spesies terlarut terbesar** memberi nama bidangnya.
+
+Tabel spesies dan grafik pH melaporkan setiap spesies terlarut sebagai persentase besi terlarut. **Indeks kejenuhan** (SI = log IAP/*K*) menunjukkan apakah setiap mineral dapat mengendap (SI > 0) atau melarut (SI < 0) pada kondisi sampel.
+
+### Mengonversi ORP ke Eh
+
+Alat ukur lapangan melaporkan ORP: potensial elektrode platina terhadap elektrode acuan milik alat itu sendiri. Eh adalah potensial yang sama terhadap elektrode hidrogen standar. Untuk mengonversinya, tambahkan *offset* elektrode acuan. Untuk elektrode Ag/AgCl dengan KCl 3 M, misalnya, pembacaan +150 mV menjadi Eh = +360 mV setelah ditambah 210 mV. Alat ini memuat elektrode acuan yang umum pada 25 °C:
+
+| Elektrode acuan | Tambahkan ke ORP (mV) |
+|---|--:|
+| Ag/AgCl, KCl 3 M | +210 |
+| Ag/AgCl, KCl 4 M | +200 |
+| Ag/AgCl, KCl jenuh | +197 |
+| Kalomel (SCE), KCl jenuh | +241 |
+| Sudah terhadap SHE | 0 |
+
+Periksa nilai dari pabrikan Anda, yang sedikit bergeser menurut suhu dan larutan pengisi, dan verifikasi probe dengan larutan ZoBell sebelum kampanye lapangan [@nordstrom2005]. pe adalah Eh/0,05916 pada 25 °C.
+
+## Membaca tiga contoh
+
+**Air asam tambang** (pH 2,8, Eh ≈ +660 mV) terplot di bidang Fe²⁺ terlarut, tepat di bawah batas Fe²⁺/Fe³⁺. Sekitar 70% besinya berupa Fe(II): Fe²⁺ bebas dan pasangan ion netral FeSO₄⁰. Sebagian besar sisanya berupa kompleks sulfat feri (FeSO₄⁺, Fe(SO₄)₂⁻), bukan Fe³⁺ bebas, pengingat bahwa dalam air kaya sulfat ion "bebas" justru minoritas. Ferihidrit tak jenuh pada pH ini dan goetit sangat lewat jenuh, situasi yang lazim di air asam tambang: goetit terbentuk lambat, sehingga fase feri berkristalinitas rendah yang mengendalikan apa yang benar-benar mengendap.
+
+**Air sungai tawar** (pH 7,4, Eh ≈ +390 mV) berada di bidang ferihidrit. Hampir semua besi terlarut berupa kompleks hidrokso feri, dan ferihidrit lewat jenuh, sehingga 0,2 mg/L yang terukur sebagian besar adalah besi koloid atau terikat bahan organik yang lolos saringan, bukan Fe³⁺ yang benar-benar terlarut.
+
+**Air tanah tercemar** (pH 6,6, Eh ≈ +30 mV), khas untuk plume tereduksi di bawah TPA atau tumpahan hidrokarbon, terplot di bidang siderit. Seluruh besinya Fe(II), sepertiganya berupa kompleks FeHCO₃⁺ karena alkalinitasnya tinggi, dan siderit lewat jenuh. Pompa air ini ke permukaan, maka air akan teroksidasi, pH-nya turun, dan hidroksida feri berwarna jingga mengendap di *sump*.
+
+## Keterbatasan yang perlu diingat
+
+- **Eh terukur jarang merupakan potensial kesetimbangan.** Elektrode platina hanya merespons dengan baik pasangan elektroaktif pada konsentrasi yang cukup. Fe²⁺/Fe³⁺ di air asam yang kaya besi adalah kasus terbaik, sehingga Eh paling bermakna di air asam tambang. Di kebanyakan air lain, ORP adalah potensial campuran dan pasangan redoks yang berbeda dalam sampel yang sama tidak saling setimbang [@nordstrom2005; @stumm1996; @hem1959]. Gunakan diagram untuk melihat bidang mana yang didekati suatu air, bukan untuk menghitung Fe(II)/Fe(III) sampai persen. Bila penting, ukur Fe(II) secara langsung.
+- **Fase metastabil tidak dimasukkan.** Schwertmannit dan jarosit mengendalikan besi di banyak air asam tambang, tetapi halaman ini tidak memuatnya, sebagian karena jarosit memerlukan data kalium. Di air asam tambang, kejenuhan ferihidrit adalah proksi untuk "endapan feri kemungkinan terbentuk", bukan prediksi mineral.
+- **Hanya 25 °C.** Konstanta dan *offset* elektrode tidak dikoreksi terhadap suhu. Air tropis pada 28–32 °C sedikit menggeser batas-batasnya.
+- **Tanpa kompleks organik, sorpsi atau koloid.** Bahan organik alami dapat mempertahankan Fe(III) dalam larutan jauh di atas kelarutan ferihidrit di air tawar.
+- **Satu komposisi per diagram.** Batas bidang bergantung pada Fe, S dan C total, sehingga diagram hanya tepat untuk sampel yang dipilih. Sampel lain diplot sebagai orientasi.
+
+Untuk analisis lengkap, masukkan air yang sama ke PHREEQC dengan semua ion utama dan Fe(II) terukur. Halaman ini untuk melihat di mana suatu air berada dan mengapa.
+
+*Semua perhitungan berjalan di peramban Anda; tidak ada data yang keluar dari komputer Anda. Contoh air bersifat ilustratif, bukan data lokasi.*
+
+## Referensi
+
+::: {#refs}
+:::

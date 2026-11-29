@@ -1,0 +1,280 @@
+---
+title: "Kalkulator saluran terbuka: persamaan Manning, kedalaman normal dan penampang optimum"
+description: "Kalkulator interaktif untuk saluran tambang dan saluran pengalih: analisis penampang, cari kedalaman normal dan kritis, dan optimalkan lebar, kedalaman serta kemiringan talud terhadap biaya dengan batasan kecepatan, Froude dan tinggi jagaan, dilengkapi tabel acuan nilai n Manning."
+date: 2026-11-29
+lang: id
+categories: [hidraulika, air tambang, alat, rujukan]
+image: ../../../../thoughts/posts/2026-11-29-open-channel-calculator/open-channel.jpg
+toc: true
+toc-depth: 2
+bibliography: ../../../../thoughts/posts/2026-11-29-open-channel-calculator/refs.bib
+link-citations: true
+---
+
+Sebagian besar saluran tambang, saluran keliling pit dan parit pengalih dirancang dengan satu persamaan, persamaan Manning, ditambah beberapa pemeriksaan. Perhitungannya sederhana; pertimbangannya ada pada masukan (terutama kekasaran *n*) dan pada batasan yang dipegang desain. Halaman ini menangani keduanya: kalkulator di bawah berjalan di peramban Anda, dan bagian-bagian sesudahnya menjelaskan persamaan, optimasi, serta asal nilai-nilai acuannya.
+
+Halaman ini melanjutkan halaman curah hujan: [curah hujan ekstrem dan risiko sump meluap](../2026-11-29-rainfall-extremes/index.qmd) berakhir dengan debit rencana, dan di sinilah debit itu mendapat salurannya.
+
+## Kalkulator
+
+Semua satuan SI: meter, detik, m³/s. Pilih lapisan saluran untuk mengisi *n* dan kecepatan maksimum yang lazim, atau ketik nilai Anda sendiri.
+
+```{=html}
+<style>
+.oc{--t:#1f5f5b;--g:#c9a227;--r:#b5523b;margin:8px 0 28px}
+.oc .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.oc .tabs button{border:1px solid var(--t);background:none;color:var(--t);padding:6px 12px;border-radius:4px;font-size:14px;cursor:pointer}
+.oc .tabs button.on{background:var(--t);color:#fff}
+.oc .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 14px}
+.oc label{display:flex;flex-direction:column;font-size:13px;font-weight:600;gap:3px}
+.oc .stp{display:flex;gap:0}
+.oc .stp input{flex:1;min-width:0;border-radius:0}
+.oc .stp button{width:30px;border:1px solid rgba(0,0,0,.25);background:rgba(31,95,91,.08);color:inherit;font-size:16px;line-height:1;cursor:pointer;padding:0}
+.oc .stp button:first-child{border-radius:4px 0 0 4px;border-right:0}
+.oc .stp button:last-child{border-radius:0 4px 4px 0;border-left:0}
+.oc .calcbtn{background:#1f5f5b;color:#fff;border:0;border-radius:4px;padding:7px 18px;font-size:14px;cursor:pointer}
+.oc .work{font-size:13.5px;line-height:1.55;margin-top:10px;padding:10px 12px;border:1px solid rgba(0,0,0,.12);border-radius:6px}
+.oc .work h4{font-size:14px;margin:0 0 6px}
+.oc .work ol{margin:0;padding-left:20px}
+.oc label span{font-weight:400;opacity:.7;font-size:12px}
+.oc input,.oc select{font:inherit;font-size:14px;padding:5px 7px;border:1px solid rgba(0,0,0,.25);border-radius:4px;background:transparent;color:inherit}
+.oc fieldset{border:1px solid rgba(31,95,91,.25);border-radius:6px;padding:10px 12px 12px;margin:0 0 12px}
+.oc legend{font-weight:700;font-size:14px;color:var(--t);padding:0 4px}
+.oc .out{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}
+.oc table{width:100%;border-collapse:collapse;font-size:14px}
+.oc td{padding:4px 6px;border-bottom:1px solid rgba(0,0,0,.08)}
+.oc td.v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.oc .ok{color:#2e7d4f}.oc .bad{color:var(--r);font-weight:700}
+.oc .msg{font-size:13.5px;padding:8px 10px;background:rgba(31,95,91,.07);border-left:3px solid var(--t);margin:8px 0}
+.oc .msg.warn{background:rgba(181,82,59,.08);border-color:var(--r)}
+.oc svg{width:100%;height:auto;display:block}
+.oc .hide{display:none}
+.oc .out>div{min-width:0;overflow-x:auto}
+.oc.wide .out{grid-template-columns:1fr}.oc.wide #ocSec{max-width:520px;margin:0 auto}
+@media(max-width:760px){.oc .out{grid-template-columns:1fr}}
+</style>
+<div class="oc" id="oc">
+<div class="tabs" role="tablist">
+<button class="on" data-m="an">1 · Analisis penampang</button>
+<button data-m="nd">2 · Kedalaman normal untuk debit</button>
+<button data-m="op">3 · Optimasi penampang</button>
+<button data-m="df">4 · Cari dimensi praktis</button>
+</div>
+
+<fieldset><legend>Saluran</legend>
+<div class="grid">
+<label>Bentuk<select id="ocShape"><option value="trap">Trapesium</option><option value="rect">Persegi</option><option value="tri">Segitiga (saluran V)</option><option value="circ">Lingkaran (gorong-gorong, terisi sebagian)</option></select></label>
+<label>Lapisan (menentukan n dan V maks)<select id="ocMat"></select></label>
+<label>n Manning <span>s/m<sup>1/3</sup></span><input id="ocN" type="number" step="0.001" value="0.025"></label>
+<label>Kemiringan dasar S <span>m/m (0,002 = 0,2%)</span><input id="ocS" type="number" step="0.0001" value="0.0005"></label>
+<label class="g-b">Lebar dasar b <span>m</span><input id="ocB" type="number" step="0.05" value="1.5"></label>
+<label class="g-z">Kemiringan talud z <span>horizontal : 1 vertikal</span><input id="ocZ" type="number" step="0.25" value="1.5"></label>
+<label class="g-d hide">Diameter D <span>m</span><input id="ocD" type="number" step="0.05" value="1.2"></label>
+<label class="m-an">Kedalaman aliran y <span>m</span><input id="ocY" type="number" step="0.05" value="0.8"></label>
+<label class="m-nd m-op m-df hide">Debit rencana Q <span>m³/s</span><input id="ocQ" type="number" step="0.1" value="3"></label>
+</div></fieldset>
+
+<fieldset class="m-df hide"><legend>Debit rencana dan inkremen konstruksi</legend>
+<div class="grid">
+<label>Sumber debit<select id="ocQsrc"><option value="q">Isi Q langsung (di atas)</option><option value="rat">Metode rasional: Q = 0,278·C·I·A</option><option value="mono">Curah hujan harian rencana + Mononobe</option></select></label>
+<label class="q-rat q-mono hide">Koefisien limpasan C <span>0,9 untuk lahan tambang yang padat</span><input id="ocC" type="number" step="0.05" value="0.9"></label>
+<label class="q-rat q-mono hide">Luas daerah tangkapan A <span>km²</span><input id="ocA" type="number" step="0.05" value="0.5"></label>
+<label class="q-rat hide">Intensitas hujan I <span>mm/jam untuk durasi = t<sub>c</sub></span><input id="ocI" type="number" step="1" value="60"></label>
+<label class="q-mono hide">Curah hujan harian rencana R<sub>24</sub> <span>mm, untuk kala ulang terpilih</span><input id="ocR24" type="number" step="1" value="174"></label>
+<label class="q-mono hide">Waktu konsentrasi t<sub>c</sub> <span>jam</span><input id="ocTc" type="number" step="0.1" value="1"></label>
+<label>Inkremen konstruksi <span>dimensi dibulatkan ke atas ke</span><select id="ocInc"><option value="0.05">0,05 m</option><option value="0.1" selected>0,10 m</option><option value="0.25">0,25 m</option><option value="0.5">0,50 m</option></select></label>
+<label>Jumlah opsi<select id="ocTop"><option>5</option><option selected>10</option><option>20</option><option>50</option></select></label>
+<label>Tinggi jagaan<select id="ocFb4"><option value="usbr">USBR: F = √(C·y)</option><option value="pct">25% kedalaman aliran</option><option value="none">Tanpa (hanya kedalaman aliran)</option></select></label>
+<label style="flex-direction:row;align-items:center;gap:8px;font-weight:400"><input type="checkbox" id="ocVchk" checked style="width:18px;height:18px"> Patuhi kecepatan maksimum lapisan</label>
+</div></fieldset>
+
+<fieldset class="m-op hide"><legend>Optimasi: batasan dan biaya</legend>
+<div class="grid">
+<label>Kemiringan talud yang dicari <span>z dari … sampai … (langkah 0,25)</span><span style="display:flex;gap:6px;opacity:1"><input id="ocZ0" type="number" step="0.25" value="1" style="width:50%"><input id="ocZ1" type="number" step="0.25" value="2" style="width:50%"></span></label>
+<label>Rentang lebar dasar <span>b min … maks, m</span><span style="display:flex;gap:6px;opacity:1"><input id="ocB0" type="number" step="0.1" value="0.6" style="width:50%"><input id="ocB1" type="number" step="0.5" value="8" style="width:50%"></span></label>
+<label>Kecepatan minimum <span>m/s, untuk membatasi pengendapan sedimen</span><input id="ocVmin" type="number" step="0.05" value="0.6"></label>
+<label>Kecepatan maksimum <span>m/s, terhadap erosi</span><input id="ocVmax" type="number" step="0.05" value="1.14"></label>
+<label>Bilangan Froude maksimum <span>jaga jauh di bawah 1</span><input id="ocFr" type="number" step="0.05" value="0.8"></label>
+<label>Kedalaman total maksimum <span>m, termasuk jagaan</span><input id="ocHmax" type="number" step="0.1" value="2.5"></label>
+<label>Lebar atas maksimum <span>m, koridor yang tersedia</span><input id="ocBmax" type="number" step="0.5" value="12"></label>
+<label>Tinggi jagaan<select id="ocFb"><option value="usbr">USBR: F = √(C·y)</option><option value="pct">25% kedalaman aliran</option><option value="fix">Tetap (di bawah)</option></select></label>
+<label>Jagaan tetap <span>m</span><input id="ocFbv" type="number" step="0.05" value="0.3"></label>
+<label>Biaya galian <span>per m³ (mata uang apa pun)</span><input id="ocCe" type="number" step="1000" value="60000"></label>
+<label>Biaya lapisan <span>per m² keliling yang dilapisi</span><input id="ocCl" type="number" step="1000" value="0"></label>
+</div></fieldset>
+
+<div class="m-df hide" style="margin:4px 0 10px"><button type="button" id="ocCalc" class="calcbtn">Hitung</button> <span style="font-size:13px;opacity:.75">Mendaftar dimensi dan menampilkan perhitungan untuk baris yang dipilih.</span></div>
+<div class="msg" id="ocMsg"></div>
+<div class="out">
+<div><table id="ocTab"></table></div>
+<div><svg id="ocSec" viewBox="0 0 420 240" role="img" aria-label="Penampang saluran dengan muka air dan tinggi jagaan"></svg>
+<div id="ocWork" class="work m-df hide"></div>
+<svg id="ocPlot" class="m-op hide" viewBox="0 0 420 280" role="img" aria-label="Biaya per meter terhadap lebar dasar"></svg></div>
+</div>
+</div>
+<script src="../../../../thoughts/posts/2026-11-29-open-channel-calculator/oc.js"></script>
+```
+
+Kecepatan maksimum yang diisi untuk setiap lapisan berasal dari tabel di bawah: nilai air jernih Fortier dan Scobey untuk tanah, dan nilai Etcheverry untuk batuan dan beton. Perlakukan sebagai titik awal, bukan jaminan.
+
+## Persamaan
+
+### Persamaan Manning
+
+Untuk aliran tunak dan seragam, persamaan Manning dalam satuan SI adalah [@manning1891; @chow1959]
+
+$$V = \frac{1}{n}\,R^{2/3}\,S^{1/2}, \qquad Q = V A, \qquad R = \frac{A}{P}$$
+
+dengan *V* kecepatan rata-rata (m/s), *n* koefisien kekasaran, *R* jari-jari hidraulik (luas aliran *A* dibagi keliling basah *P*), dan *S* kemiringan dasar, yang sama dengan kemiringan energi pada aliran seragam. Persamaan ini empiris dan mengasumsikan aliran turbulen penuh, saluran yang cukup panjang dan seragam agar aliran mencapai kedalaman normal, serta satu nilai *n* untuk seluruh keliling basah.
+
+### Geometri penampang
+
+| Bentuk | Luas *A* | Keliling basah *P* | Lebar atas *T* |
+|---|---|---|---|
+| Persegi | *by* | *b* + 2*y* | *b* |
+| Trapesium | (*b* + *zy*)*y* | *b* + 2*y*√(1 + *z*²) | *b* + 2*zy* |
+| Segitiga | *zy*² | 2*y*√(1 + *z*²) | 2*zy* |
+| Lingkaran, terisi sebagian | (*D*²/8)(θ − sin θ) | *D*θ/2 | *D* sin(θ/2) |
+
+Untuk penampang lingkaran, θ = 2 arccos(1 − 2*y*/*D*) adalah sudut yang dibentuk muka air. Gorong-gorong bulat mengalirkan debit maksimumnya pada sekitar *y* = 0,94*D*, bukan saat penuh, karena beberapa sentimeter terakhir menambah keliling lebih banyak daripada luas; kalkulator membatasi aliran terisi sebagian di titik itu.
+
+### Kedalaman normal, kedalaman kritis dan bilangan Froude
+
+**Kedalaman normal** *y*~n~ adalah kedalaman ketika persamaan Manning memberi debit rencana. Untuk sebagian besar penampang tidak ada rumus tertutupnya, sehingga kalkulator menyelesaikannya dengan biseksi.
+
+**Kedalaman kritis** *y*~c~ adalah kedalaman dengan energi spesifik minimum, yaitu saat
+
+$$\frac{Q^2 T}{g A^3} = 1$$
+
+**Bilangan Froude** Fr = *V*/√(*g*·*A*/*T*) membandingkan kecepatan aliran dengan kecepatan gelombang permukaan. Jika Fr < 1 alirannya subkritis; jika Fr > 1, superkritis. Di dekat Fr = 1 muka air bergelombang dan tidak stabil, sehingga desain menjaga Fr jauh dari 1; kalkulator menandai nilai di atas 0,8. Bila *y*~n~ < *y*~c~ kemiringannya curam secara hidraulik, dan loncatan hidraulik akan terbentuk di mana pun aliran dipaksa kembali subkritis, biasanya di inlet *sump* atau ruas yang lebih landai.
+
+### Tegangan geser dasar
+
+Tegangan geser batas rata-rata pada aliran seragam adalah τ = γ*RS* (γ = 9.810 N/m³). Besaran ini menjadi dasar metode gaya tarik (*tractive force*), yang lebih berdasar secara fisik daripada batas kecepatan untuk lapisan yang dapat tergerus dan lapisan lentur. HEC-15 memberi tegangan geser izin untuk vegetasi, produk pengendali erosi gulung, *riprap* dan bronjong [@kilgore2005]. Kalkulator melaporkan τ agar Anda dapat memeriksanya terhadap nilai-nilai itu.
+
+## Cara kerja optimasi
+
+Dengan debit rencana tertentu, kalkulator mencari di sepanjang lebar dasar *b* (241 nilai di rentang Anda) dan, untuk saluran trapesium, kemiringan talud *z* (langkah 0,25). Untuk setiap pasangan, kalkulator:
+
+1. menyelesaikan kedalaman normal *y* untuk debit rencana;
+2. menambahkan tinggi jagaan *F* untuk memperoleh kedalaman total *H* = *y* + *F*;
+3. menghitung biaya per meter saluran, *c*~e~·*A*~e~ + *c*~l~·*P*~l~, dengan *A*~e~ = (*b* + *zH*)*H* luas galian dan *P*~l~ = *b* + 2*H*√(1 + *z*²) keliling yang dilapisi;
+4. memeriksa batasan: kecepatan minimum dan maksimum, bilangan Froude maksimum, kedalaman total maksimum dan lebar atas maksimum.
+
+Kalkulator melaporkan pasangan termurah yang memenuhi semua batasan, berdampingan dengan pasangan termurah secara keseluruhan, sehingga Anda dapat melihat batasan mana yang mengikat. Grafiknya menunjukkan biaya terhadap lebar dasar untuk setiap kemiringan talud; segmen bergaris tebal memenuhi syarat.
+
+### Mencari dimensi praktis
+
+Pengoptimal di atas memperlakukan lebar sebagai variabel kontinu dan memerlukan biaya serta seperangkat batasan. **Mode 4** adalah versi cepat untuk merancang saluran di lapangan: masukkan debit rencana, lapisan (yang menentukan *n*), kemiringan dan jenis penampang, maka alat ini mendaftar dimensi yang paling mungkin dibangun.
+
+1. **Pilih debit rencana.** Ketik langsung, hitung dengan metode rasional (*Q* = 0,278·*C*·*I*·*A*, dengan *I* dalam mm/jam dan *A* dalam km²), atau mulai dari curah hujan harian rencana *R*~24~ untuk kala ulang terpilih lalu ubah menjadi intensitas untuk waktu konsentrasi dengan rumus Mononobe, seperti pada halaman [curah hujan ekstrem](../2026-11-29-rainfall-extremes/index.qmd).
+2. **Pilih penampang.** Persegi, trapesium dengan kemiringan talud *z* Anda, atau saluran V dengan *z* Anda.
+3. **Baca daftarnya.** Tekan **Hitung**. Lebar dasar melangkah melalui ukuran yang dapat dibangun (0,05, 0,10, 0,25 atau 0,50 m), dan hingga 50 opsi dapat didaftar. Untuk masing-masing, alat ini menyelesaikan kedalaman normal pada debit rencana, menambahkan tinggi jagaan, dan membulatkan kedalaman total ke atas. Penampang yang mendekati kritis (bilangan Froude di atas 0,8) dibuang, demikian pula penampang yang lebih cepat dari kecepatan maksimum lapisan, kecuali Anda menghapus centang pemeriksaan itu. Sisanya diurutkan menurut **penampang total, aliran ditambah jagaan**: penampang terkecil yang mampu mengalirkan debit adalah yang paling hemat untuk digali dan dilapisi, berapa pun harga satuannya. Tabel juga memberi *b*/*y*, sehingga Anda dapat melihat seberapa dekat setiap opsi dengan penampang hidraulik terbaik, serta kapasitas yang sebenarnya diberikan setiap opsi pada kedalaman yang telah dibulatkan.
+
+Di bawah gambar, alat ini menuliskan perhitungan untuk baris yang dipilih: kedalaman normal, luas, keliling basah, jari-jari hidraulik, kecepatan, bilangan Froude, tinggi jagaan, kedalaman total dan kapasitas, sehingga setiap angka dapat diperiksa dengan tangan. Setiap masukan angka memiliki tombol − dan + yang mengubahnya satu langkah; setelah Anda menekan Hitung, daftar diperbarui setiap kali nilai diubah.
+
+Beberapa baris teratas biasanya hanya berbeda beberapa persen luasnya, jadi pilihlah di antaranya berdasarkan pertimbangan praktis: lebar jenjang atau jalan, lebar *bucket* ekskavator, atau penyesuaian dengan saluran yang sudah ada.
+
+### Penampang hidraulik terbaik
+
+Untuk luas tertentu, penampang dengan keliling basah terkecil mengalirkan debit terbesar, sehingga juga memerlukan galian dan lapisan paling sedikit untuk debit tertentu. Menetapkan d*P*/d*y* = 0 pada *A* tetap memberi *R* = *y*/2 untuk setiap bentuk, dan [@chow1959]:
+
+- **persegi:** *b* = 2*y* (setengah bujur sangkar);
+- **trapesium, dengan *z* tertentu:** *b* = 2*y*[√(1 + *z*²) − *z*];
+- **trapesium, *z* bebas:** *z* = 1/√3 ≈ 0,58, setengah heksagon beraturan;
+- **segitiga:** *z* = 1 (V bersudut siku);
+- **lingkaran:** setengah lingkaran.
+
+Kalkulator menampilkan penampang hidraulik terbaik sebagai pembanding, tetapi jarang menjadi desain. Kemiringan talud setengah heksagon 0,58:1 terlalu curam untuk kebanyakan tanah tanpa lapisan, penampang yang dalam dan sempit bisa melampaui kecepatan izin, dan biaya galian bergantung pada kedalaman **total** termasuk tinggi jagaan, bukan luas basah saja. Dalam praktik, batas kecepatan dan stabilitas tebing biasanya mengikat lebih dulu, itulah sebabnya optimum di sini dicari dengan batasan, bukan dengan rumus tertutup.
+
+### Tinggi jagaan
+
+Tinggi jagaan (*freeboard*) memberi ruang bagi gelombang, lonjakan, pengendapan sedimen, serta ketidakpastian *n* dan debit rencana. Tiga aturan disediakan:
+
+- **USBR:** *F* = √(*C*·*y*) dengan *F* dan *y* dalam kaki, dengan *C* naik dari 1,5 untuk kapasitas sekitar 0,57 m³/s hingga 2,5 untuk 85 m³/s atau lebih [@chow1959]. Kalkulator menginterpolasi *C* terhadap logaritma *Q* dan mengonversinya ke meter.
+- **Fraksi tetap:** 25% kedalaman aliran, aturan praktis yang umum untuk saluran kecil.
+- **Nilai tetap** dari standar Anda sendiri atau syarat perizinan.
+
+## Nilai acuan
+
+### n Manning
+
+Nilai terpilih dari tabel Chow [@chow1959], minimum, normal dan maksimum. Menu lapisan pada kalkulator memakai nilai normal.
+
+| Jenis dan uraian saluran | Min | Normal | Maks |
+|---|--:|--:|--:|
+| **Dilapisi atau dibangun** | | | |
+| Beton, finishing roskam | 0,011 | 0,013 | 0,015 |
+| Beton, finishing *float* | 0,013 | 0,015 | 0,016 |
+| Beton, tanpa finishing | 0,014 | 0,017 | 0,020 |
+| *Gunite* (*shotcrete*), penampang baik | 0,016 | 0,019 | 0,023 |
+| *Gunite*, penampang bergelombang | 0,018 | 0,022 | 0,025 |
+| Beton di atas galian batuan yang baik | 0,017 | 0,020 | – |
+| Beton di atas galian batuan tidak teratur | 0,022 | 0,027 | – |
+| Pasangan batu kali dengan semen, diplester | 0,016 | 0,020 | 0,024 |
+| **Digali atau dikeruk** | | | |
+| Tanah, lurus dan seragam, bersih, baru selesai | 0,016 | 0,018 | 0,020 |
+| Tanah, bersih, setelah lapuk | 0,018 | 0,022 | 0,025 |
+| Tanah, kerikil, penampang seragam, bersih | 0,022 | 0,025 | 0,030 |
+| Tanah dengan rumput pendek, sedikit gulma | 0,022 | 0,027 | 0,033 |
+| Tanah, berkelok dan lamban, tanpa vegetasi | 0,023 | 0,025 | 0,030 |
+| Galian *dragline* atau dikeruk, tanpa vegetasi | 0,025 | 0,028 | 0,033 |
+| Galian batuan, halus dan seragam | 0,025 | 0,035 | 0,040 |
+| Galian batuan, bergerigi dan tidak teratur | 0,035 | 0,040 | 0,050 |
+| Tidak dirawat, gulma lebat setinggi kedalaman aliran | 0,050 | 0,080 | 0,120 |
+| **Sungai alami (kecil, lebar atas < 30 m)** | | | |
+| Bersih, lurus, muka air penuh, tanpa celah atau lubuk dalam | 0,025 | 0,030 | 0,033 |
+| Sama, tetapi lebih banyak batu dan gulma | 0,030 | 0,035 | 0,040 |
+| Sungai pegunungan: kerikil, *cobble*, sedikit bongkah | 0,030 | 0,040 | 0,050 |
+| Sungai pegunungan: *cobble* dengan bongkah besar | 0,040 | 0,050 | 0,070 |
+
+Untuk saluran alami dan dataran banjir, susun *n* dari komponen-komponennya (material dasar, ketidakteraturan, penghalang, vegetasi, kelokan) mengikuti panduan USGS, yang juga memuat foto ruas sungai dengan nilai *n* terverifikasi [@arcement1989].
+
+**Memilih n untuk saluran tambang.** Rancang untuk kondisi saluran sehari-hari, bukan pada hari selesai dibangun. Saluran tanah yang dibersihkan setahun sekali setelah musim hujan akan menghabiskan sebagian besar umurnya lebih dekat ke baris "setelah lapuk" atau "rumput pendek" daripada "baru selesai". Endapan sedimen dari *dewatering* pit dan limpasan jalan angkut menaikkan *n* sekaligus mengurangi luas. Pemeriksaan yang berguna adalah merancang saluran dengan *n* normal lalu memastikan saluran masih mampu mengalirkan debit, dengan sisa tinggi jagaan, pada *n* maksimum.
+
+### Kecepatan izin
+
+Kecepatan rata-rata maksimum untuk saluran irigasi lurus setelah menua, pada kedalaman aliran hingga sekitar 0,9 m, dari Fortier dan Scobey [@fortier1926]:
+
+| Material | Air jernih (m/s) | Air dengan lanau koloid (m/s) |
+|---|--:|--:|
+| Pasir halus (nonkoloid) | 0,46 | 0,76 |
+| Lempung berpasir (nonkoloid) | 0,53 | 0,76 |
+| Lempung berlanau (nonkoloid) | 0,61 | 0,91 |
+| Lanau aluvial (nonkoloid) | 0,61 | 1,07 |
+| Lempung padat biasa | 0,76 | 1,07 |
+| Abu vulkanik | 0,76 | 1,07 |
+| Kerikil halus | 0,76 | 1,52 |
+| Lempung kaku | 1,14 | 1,52 |
+| Bergradasi, lempung sampai *cobble* (nonkoloid) | 1,14 | 1,52 |
+| Lanau aluvial (koloid) | 1,14 | 1,52 |
+| Bergradasi, lanau sampai *cobble* (koloid) | 1,22 | 1,68 |
+
+Untuk material yang lebih keras, batas Etcheverry yang lebih awal memberi sekitar 1,8–2,4 m/s untuk konglomerat, kerikil tersementasi, batusabak lunak dan batuan sedimen lunak, 3,0–4,6 m/s untuk batuan keras, dan 4,6–6,1 m/s untuk beton [@etcheverry1915]. Kalkulator memakai batas bawah setiap rentang.
+
+Ada dua catatan. Batas-batas ini berasal dari saluran irigasi di Amerika Serikat bagian barat; tanah residual tropis dan timbunan tambang yang lapuk bisa lebih lemah. Dan air tambang dapat mengandung sedimen halus yang cukup untuk mengubah gambaran ke arah mana pun: material koloid cenderung melindungi dasar, sedangkan pasir dan kerikil abrasif yang terbawa pada kecepatan tinggi menggerus lapisan.
+
+**Kecepatan minimum.** Agar sedimen tersuspensi tidak mengendap di saluran, desain umumnya menjaga kecepatan di atas sekitar 0,6 sampai 0,9 m/s pada debit rencana. Ini aturan praktis, bukan standar, dan paling penting untuk saluran yang membawa limpasan keruh dari lahan terganggu ke kolam pengendapan. Jika kecepatan minimum tidak tercapai pada debit rendah, rencanakan pembersihan.
+
+### Kemiringan talud
+
+Kemiringan talud yang stabil bergantung pada material dan kedalaman, dan di tambang harus berasal dari kajian geoteknik. Sebagai panduan awal, kemiringan yang disarankan Chow berkisar dari hampir tegak pada batuan utuh, sekitar 0,5:1 sampai 1:1 untuk lempung kaku atau tanah berlapis beton, 1,5:1 untuk lempung padat pada parit kecil, 2:1 untuk tanah berpasir lepas, hingga 3:1 untuk lempung berpasir atau lempung berpori [@chow1959].
+
+## Memakainya untuk saluran tambang
+
+Urutan yang lazim:
+
+1. Ambil debit rencana dari kajian hidrologi, misalnya debit puncak metode rasional untuk kala ulang terpilih pada halaman curah hujan ekstrem.
+2. Pilih lapisan dan *n*-nya untuk kondisi saluran di antara jadwal perawatan.
+3. Jalankan **Optimasi** dengan batasan lokasi: rentang kecepatan, kedalaman maksimum (sering ditentukan oleh geometri jenjang atau jalan), lebar koridor dan aturan tinggi jagaan. Lalu gunakan **Cari dimensi praktis** untuk mengubah jawabannya menjadi ukuran yang dapat dibangun dan membandingkan alternatif terdekat.
+4. Periksa hasilnya di **Kedalaman normal** pada *n* maksimum dan, secara terpisah, pada debit rendah untuk melihat apakah sedimen akan mengendap.
+5. Periksa tegangan geser dasar terhadap nilai izin untuk lapisannya, dan lihat kedalaman kritis di setiap perubahan kemiringan: ruas curam yang mengalir ke ruas landai akan membentuk loncatan hidraulik, yang memerlukan perlindungan.
+
+**Keterbatasan alat.** Alat ini mengasumsikan aliran seragam di saluran prismatik. Alat ini tidak menghitung profil *backwater* atau *drawdown*, tikungan (yang memerlukan kelonggaran untuk superelevasi dan gerusan tambahan), transisi, kontrol inlet atau outlet gorong-gorong, maupun kekasaran komposit. Untuk itu, gunakan model aliran berubah lambat laun seperti HEC-RAS.
+
+*Kalkulator berjalan sepenuhnya di peramban Anda; tidak ada yang dikirim ke mana pun. Kedalaman normal dan kritis dicari dengan biseksi hingga 10⁻⁷ m. Nilai acuan direproduksi dari sumber yang dikutip; periksa terhadap aslinya sebelum dipakai dalam laporan desain.*
+
+## Referensi
+
+::: {#refs}
+:::
