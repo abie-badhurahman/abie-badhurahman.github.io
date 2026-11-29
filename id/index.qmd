@@ -1,0 +1,40 @@
+---
+title: "Abie Badhurahman"
+subtitle: "Peneliti dan Insinyur Pertambangan · CoRE MEMC, FTTM ITB"
+toc: false
+about:
+  template: trestles
+  image: ../files/profile.jpg
+  image-shape: rounded
+  image-width: 14em
+  links:
+    - icon: envelope
+      text: Email
+      href: mailto:abiebadhurahman@gmail.com
+    - icon: file-earmark-pdf
+      text: CV (login)
+      href: ../cv/index.qmd
+    - icon: mortarboard
+      text: Google Scholar
+      href: https://scholar.google.com/citations?user=w19C86YAAAAJ&hl=en
+    - icon: person-badge
+      text: ORCID
+      href: https://orcid.org/0000-0003-3260-9817
+    - icon: journal-text
+      text: ResearchGate
+      href: https://www.researchgate.net/profile/Abie-Badhurahman-3
+    - icon: instagram
+      text: Instagram
+      href: https://www.instagram.com/abie_badhurahman/
+lang: id
+---
+
+Saya menangani persoalan lingkungan pertambangan di Indonesia: air asam tambang (AAT), hidrogeokimia, danau pascatambang (*pit lake*), limbah tambang dan penutupan tambang. Saya berbasis di Center of Research Excellence in Mining Environment and Mine Closure (CoRE MEMC), FTTM ITB, dan menjadi konsultan bagi industri pertambangan dan pemerintah.
+
+## Jelajahi
+
+- [Pengalaman](experience.qmd): jabatan, bidang kerja, pendidikan dan keahlian
+- [Riset](research/index.qmd): tema riset
+- [Publikasi](publications.qmd): artikel jurnal dan makalah konferensi
+- [Thoughts on Mining Environment](../thoughts/index.qmd): catatan dan opini saya (dalam bahasa Inggris; tombol ID menerjemahkannya secara otomatis)
+- [Mining with Moojaboo](../moojaboo/index.qmd): penjelasan pertambangan mingguan

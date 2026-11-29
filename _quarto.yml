@@ -42,6 +42,7 @@ format:
   html:
     theme:
       light: [cosmo, styles.scss]
+    include-after-body: _lang.html
     toc: true
     code-fold: true
     smooth-scroll: true

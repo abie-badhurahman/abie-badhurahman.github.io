@@ -1,0 +1,91 @@
+---
+title: "Pengalaman"
+subtitle: "Ringkasan pekerjaan saya sejak 2012."
+toc: true
+lang: id
+---
+
+::: {.callout-note appearance="simple"}
+CV lengkap beserta daftar proyek dan klien tersedia [dengan login](../cv/index.qmd), atau atas permintaan: [abiebadhurahman@gmail.com](mailto:abiebadhurahman@gmail.com?subject=Permintaan%20CV).
+:::
+
+
+## Jabatan
+
+| Periode | Organisasi | Peran |
+|---|---|---|
+| 2014 – sekarang | Center of Research Excellence in Mining Environment and Mine Closure (CoRE MEMC), FTTM ITB | Peneliti dan Insinyur Pertambangan |
+| 2012 – sekarang | PT LAPI ITB / Yayasan LAPI ITB | Insinyur Pertambangan: hidrologi, hidrogeologi, air asam tambang dan lingkungan tambang |
+| 2020 – sekarang | PT MineXP | Konsultan Utama: lingkungan tambang, reklamasi dan penutupan tambang |
+| 2023 – 2026 | PT Sucofindo (independen) | Spesialis lingkungan tambang dan AAT, audit lingkungan |
+| 2023 – sekarang | PT EOS Consultants (independen) | Hidrolog dan hidrogeolog, audit lingkungan dan pemodelan AMDAL |
+| 2025 | PT Mining One Indonesia (independen) | Spesialis lingkungan tambang: perencanaan penutupan tambang dan uji tuntas ESG |
+
+## Bidang kerja
+
+### Air asam tambang
+
+Karakterisasi geokimia batuan sisa dan tailing (uji statik, uji kinetik *free-draining column leach*), prediksi AAT dan rencana pengelolaannya untuk tambang emas (epitermal sulfidasi tinggi dan rendah) serta batubara.
+
+### Hidrologi, hidrogeologi dan penyaliran tambang
+
+Rencana penyaliran dan *dewatering* tambang, kajian hidrologi dan hidrogeologi, pemodelan air tanah, kajian banjir dan sedimentasi sungai untuk operasi batubara, nikel, emas dan batu gamping.
+
+### Danau pascatambang dan penutupan tambang
+
+Neraca air dan prediksi kualitas air lubang bekas tambang (*void*) dan *pit lake*, opsi penutupan lubang bekas tambang, serta rencana reklamasi dan pascatambang untuk tambang batubara, nikel dan granit.
+
+### Pengelolaan dan audit lingkungan
+
+Analisis mengenai dampak lingkungan (AMDAL), audit lingkungan dan audit kegiatan berisiko tinggi, penilaian pengelolaan tailing, dan uji tuntas ESG.
+
+### Studi kelayakan
+
+Komponen lingkungan dan air dalam studi kelayakan tambang batubara, emas dan timah, termasuk tambang batubara bawah tanah.
+
+### Pekerjaan untuk pemerintah dan standar
+
+Bersama tim CoRE MEMC: Standar Nasional Indonesia (SNI) tentang air asam tambang dan tentang pemanfaatan *fly ash* dan *bottom ash*, kriteria kerusakan lahan, model pertambangan di pulau kecil, serta analisis banjir dan aliran debris DAS Garoga, Sumatera Utara, setelah Siklon Tropis Senyar (2025 – 2026).
+
+## Pengajaran dan pengabdian
+
+- Instruktur, kursus Geokimia Air Asam Tambang, CoRE MEMC (2026)
+- Materi kuliah TA3225 Sistem Penyaliran Tambang, Program Studi Teknik Pertambangan, ITB (2026)
+- Asisten akademik, Program Studi Teknik Pertambangan, ITB (2016 – 2019, 2023): penyaliran tambang, perencanaan reklamasi tambang, pengantar pemrograman
+- International Scientific Committee, International Mine Water Association (IMWA), 2024 – 2026: penelaah 12 makalah lengkap
+
+## Pendidikan
+
+| Periode | Gelar | Institusi |
+|---|---|---|
+| 2017 – 2019 | Magister Teknik Pertambangan, Pengelolaan Lingkungan Tambang. IPK 3,90/4,00, Dean's Award | Institut Teknologi Bandung |
+| 2008 – 2014 | Sarjana Teknik Pertambangan, Pertambangan Umum | Institut Teknologi Bandung |
+| 2012 | Program pertukaran, Energy and Resources Engineering | Chonnam National University, Gwangju, Korea |
+| 2017 | Kunjungan riset: unsur tanah jarang di air tambang batubara (program DIKTI Indonesia–Inggris, British Council) | Aberystwyth University, Wales, Inggris |
+
+### Tesis dan tugas akhir {#theses}
+
+**Tesis magister (September 2019).** *Studi Geokimia Persebaran Unsur Tanah Jarang (Rare Earth Elements) di Air Asam Tambang dan Batuan Penutup Tambang Batubara (Studi Kasus: PT Bukit Asam).* Program Studi Teknik Pertambangan, Institut Teknologi Bandung. Pembimbing: Prof. Rudy Sayoga Gautama.
+Karakterisasi geokimia unsur tanah jarang (REE) di air asam tambang dan batuan penutup di tambang batubara PT Bukit Asam, Sumatera Selatan, berdasarkan 11 sampel air tambang dan 24 sampel batuan penutup. [Catatan di Digital Library ITB](https://digilib.itb.ac.id/gdl/view_data/studi-geokimia-persebaran-unsur-tanah-jarang-rare-earth-elements-di-air-asam-tambang-dan-batuan-penutup-tambang-batubara-studi-kasus-pt-bukit-asam)
+
+**Tugas akhir sarjana (Juli 2014).** *Perencanaan Sistem Penyaliran Tambang Batubara di PT Bhumi Rantau Energi, Provinsi Kalimantan Selatan.* Program Studi Teknik Pertambangan, Institut Teknologi Bandung. Pembimbing: Prof. Rudy Sayoga Gautama.
+Perancangan sistem penyaliran untuk mengalirkan limpasan dari sub-DAS timur dan dari dalam pit ke badan air alami di sebelah barat tambang dengan memenuhi baku mutu air yang berlaku. [Catatan di Digital Library ITB](https://digilib.itb.ac.id/gdl/view/50560) (bab lengkap terbatas)
+
+## Keahlian
+
+### Perangkat lunak
+
+| Bidang | Perangkat |
+|---|---|
+| Pemodelan geokimia | PHREEQC, The Geochemist's Workbench (GWB) |
+| Air tanah dan aliran tak jenuh | Visual MODFLOW, HYDRUS-1D |
+| Hidrologi permukaan | WMS (Aquaveo) |
+| SIG dan penginderaan jauh | ArcGIS Pro / ArcMap, QGIS, Global Mapper, Google Earth Engine (Sentinel-2) |
+| Geologi, pemetaan dan CAD | RockWorks, Surfer, AutoCAD |
+| Mineralogi dan spektroskopi | Match! (XRD), Spectragryph |
+| Geoteknik | SLOPE/W (GeoStudio) |
+| Statistik dan pemrograman | XLSTAT, C++ |
+
+### Bahasa
+
+Indonesia (bahasa ibu), Inggris (IELTS 7,5), Jerman (A2–B1), Korea (A1–A2).

@@ -1,0 +1,54 @@
+---
+title: "Riset"
+toc: true
+lang: id
+---
+
+Riset saya membahas bagaimana pertambangan mengubah air dan lahan, serta cara memprediksi dan mengelolanya. Makalah untuk setiap tema ada di halaman [Publikasi](../publications.qmd).
+
+## Geokimia air asam tambang
+
+Prediksi dan pengelolaan air asam tambang (AAT) dari endapan batubara dan emas epitermal: uji statik dan kinetik (*free-draining column leach test*, siklus basah–kering), pemodelan geokimia dengan PHREEQC, serta pemanfaatan *fly ash* dan *bottom ash* untuk mencegah atau menetralkan AAT.
+
+## Hidrologi dan hidrogeologi tambang
+
+Air di dalam dan di sekitar tambang: curah hujan rencana dan peramalan curah hujan, penyaliran dan *dewatering* tambang, aliran tak jenuh dan difusi oksigen pada batuan penutup (HYDRUS-1D), pemodelan air tanah (MODFLOW), neraca air lubang bekas tambang dan fasilitas penyimpanan tailing, serta analisis banjir, aliran debris dan erosi skala DAS, termasuk DAS Garoga di Sumatera Utara setelah Siklon Tropis Senyar.
+
+## Unsur tanah jarang di air tambang
+
+Persebaran dan pengayaan unsur tanah jarang (REE) di AAT dan batuan penutup tambang batubara, topik tesis magister saya di PT Bukit Asam.
+
+## Danau pascatambang dan penutupan tambang
+
+Neraca air dan prediksi kualitas air *pit lake* di tambang batubara tropis, pengisian terkendali dengan air sungai, pemanfaatan lubang bekas tambang untuk pengendalian banjir, dan kerangka penutupan tambang untuk Indonesia.
+
+## Penginderaan jauh lokasi tambang
+
+Pemetaan dan pelacakan lubang bekas tambang dengan indeks spektral Sentinel-2 dan analisis citra berbasis objek (OBIA), serta spektroskopi reflektansi AAT di *sump* tambang.
+
+## Pengolahan pasif dan air tambang
+
+Saluran batu gamping terbuka (*open limestone channel*, dengan zeolit), koagulasi air tambang berkekeruhan tinggi dengan AAT, dan desain kolam pengendapan.
+
+## Tata ruang dan perizinan di Indonesia: implikasinya bagi kegiatan pertambangan
+
+![](../../research/media/ujung-kulon-permit-layers.jpg){fig-alt="Delapan lapisan peta bertumpuk di atas Taman Nasional Ujung Kulon, dari kawasan konservasi di atas hingga hasil perizinan di bawah" width="100%" style="max-width:640px"}
+
+Dapat tidaknya izin tambang diterbitkan di suatu lokasi bergantung pada setiap lapisan tata ruang dan perizinan yang menutupinya. Gambar ini menumpuk delapan lapisan di atas Taman Nasional Ujung Kulon (TNUK), Banten, pada grid 5 km, dan membaca setiap sel lurus ke bawah melalui semua lapisan:
+
+1. **Kawasan konservasi:** daratan dan perairan TNUK.
+2. **Kawasan hutan dan PIPPIB:** kawasan konservasi selalu masuk PIPPIB (peta moratorium); kawasan hutan lain belum dipetakan.
+3. **WP 2026:** wilayah pertambangan (WP) dan wilayah usaha pertambangan (WUP) yang ditetapkan Kepmen ESDM 65.K/2026, yaitu wilayah yang dinilai.
+4. **Izin yang ada:** izin usaha pertambangan (IUP), di sini tambang emas Cibaliung.
+5. **Lingkungan dan cagar budaya:** karst (KBAK), gambut, sempadan sungai, situs cagar budaya; belum dipetakan.
+6. **Pesisir dan laut:** sempadan pantai, pulau kecil (Pulau Panaitan) dan laut.
+7. **Rencana tata ruang (RTRW):** RTRW Banten menetapkan TNUK sebagai kawasan lindung.
+8. **Hasil:** suatu sel hanya mempertahankan izin yang sah jika setiap lapisan mengizinkannya. Dalam rumus pada gambar, F = A · f_W · f_K · f_H · f_E · f_V · f_Z · f_T, dengan F = 1 berarti izin dapat sah dan satu nilai 0 saja membatalkannya.
+
+**Hasil:** setiap sel WP 2026 di dalam TNUK, baik di darat maupun di laut, dibatalkan oleh veto konservasi. Tidak ada kawasan konservasi di Ujung Kulon yang dapat diberi izin tambang. Sel di luar TNUK yang "lolos" belum tentu layak: lapisan abu-abu belum memiliki data, sehingga kesimpulan ini hanya berlaku untuk kawasan konservasi.
+
+*Sumber yang ditampilkan pada gambar: Kepmen ESDM 65.K/2026; peta zonasi TNUK 2017; OpenStreetMap; GSHHS.*
+
+## Fokus saat ini
+
+*Mesoscaling* limbah tambang: menjembatani uji kinetik laboratorium dengan perilaku limbah tambang pada skala lapangan.

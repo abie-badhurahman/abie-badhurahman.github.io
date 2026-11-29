@@ -1,0 +1,33 @@
+---
+title: "Publikasi"
+toc: true
+lang: id
+---
+
+Nama saya dicetak **tebal**. Judul publikasi ditulis dalam bahasa aslinya; makalah bertanda *(in Indonesian)* terbit dalam bahasa Indonesia.
+
+## Artikel jurnal
+
+{{< include ../_pub/journal.md >}}
+
+## Makalah konferensi
+
+### International Mine Water Association (IMWA)
+
+{{< include ../_pub/imwa.md >}}
+
+### International Symposium of Earth Science and Technology (Kyushu University)
+
+{{< include ../_pub/kyushu.md >}}
+
+### Konferensi lain
+
+{{< include ../_pub/other.md >}}
+
+## Dalam proses review
+
+{{< include ../_pub/submitted.md >}}
+
+## Pengabdian
+
+- International Scientific Committee, konferensi IMWA (2024–2026): penelaah 12 makalah lengkap.

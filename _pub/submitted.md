@@ -1,0 +1,1 @@
+- Dyesti, D. C., Kusuma, G. J., & **Badhurahman, A.** Analysis of zeta potential on sedimentation process from mixing high-TSS mine water and acid mine drainage. Submitted to *Indonesian Mining Journal*. *(in Indonesian)*
