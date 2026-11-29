@@ -1,0 +1,159 @@
+---
+title: "Eh–pH diagram of iron: plot your own water samples"
+description: "An interactive Eh–pH (Pourbaix) diagram for the Fe–S–C–O–H system. Enter pH, ORP with the probe type, Fe, sulfate and alkalinity; see where each sample plots, the percentage of every dissolved iron species, and saturation with ferrihydrite, siderite and pyrite."
+date: 2026-11-29
+categories: [geochemistry, mine water, acid mine drainage, tool]
+image: ehph-thumb.jpg
+toc: true
+toc-depth: 2
+bibliography: refs.bib
+link-citations: true
+resources: [ehph.js, ehph-ui.js]
+html-table-processing: none
+---
+
+Iron is the element that tells you most about the redox state of a mine water. It is dissolved as Fe²⁺ in reduced groundwater and in fresh acid mine drainage, oxidises to Fe³⁺, and precipitates as orange ferric oxyhydroxide as soon as the pH allows. An Eh–pH diagram maps those fields. This page draws one for your own samples: enter the field measurements and the laboratory results, and it converts ORP to Eh for your probe, places each sample on the diagram, and calculates how the dissolved iron is split between species.
+
+## The tool
+
+Three illustrative samples are loaded to start: acid mine drainage, fresh river water and an iron-rich contaminated groundwater. Edit any cell, add your own rows, and choose which sample the diagram and the speciation are calculated for.
+
+```{=html}
+<style>
+.ep{--t:#1f5f5b;--r:#b5523b;margin:6px 0 26px;font-size:14px}
+.ep .wrap{overflow-x:auto}
+.ep table{border-collapse:collapse;width:100%}
+.ep th,.ep td{padding:4px 5px;border-bottom:1px solid rgba(0,0,0,.09);text-align:left;vertical-align:middle;white-space:nowrap}
+.ep th{font-size:12px;font-weight:700}
+.ep input,.ep select{font:inherit;font-size:13px;padding:3px 5px;border:1px solid rgba(0,0,0,.25);border-radius:4px;background:transparent;color:inherit}
+.ep input.n{width:68px}.ep input.nm{width:130px}
+.ep button{font:inherit;font-size:13px;border:1px solid var(--t);background:none;color:var(--t);border-radius:4px;padding:4px 10px;cursor:pointer}
+.ep button.solid{background:var(--t);color:#fff}
+.ep .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.ep .bar label{display:flex;gap:6px;align-items:center}
+.ep .two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start;margin-top:8px}
+.ep canvas{width:100%;height:auto;display:block;border:1px solid rgba(0,0,0,.12);border-radius:4px}
+.ep .note{font-size:12.5px;opacity:.8}
+.ep .eh{font-variant-numeric:tabular-nums;font-weight:600}
+.ep .pct td:not(:first-child),.ep .pct th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+.ep .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.ep h4{margin:14px 0 6px;font-size:15px}
+.ep .pos{color:#2e7d4f;font-weight:600}.ep .neg{opacity:.7}
+@media(max-width:860px){.ep .two{grid-template-columns:1fr}}
+</style>
+<div class="ep" id="ep">
+<div class="wrap"><table id="epT"><thead><tr>
+<th>Show</th><th>Sample</th><th>pH</th><th>Redox reading</th><th>Reading is</th><th>Probe reference</th><th>Offset (mV)</th><th>Fe total (mg/L)</th><th>SO₄ (mg/L)</th><th>Alkalinity</th><th>Units</th><th>Eh (mV)</th><th>pe</th><th></th></tr></thead><tbody></tbody></table></div>
+<div class="bar">
+<button class="solid" id="epAdd">+ Add sample</button>
+<button id="epReset">Reset examples</button>
+<label>Fe(III) solid <select id="epFe3"><option>Ferrihydrite</option><option>Goethite</option><option value="none">None (aqueous only)</option></select></label>
+<label><input type="checkbox" id="epFe2s" checked> Fe(II) solids (siderite, pyrite, FeS, Fe(OH)₂)</label>
+<label><input type="checkbox" id="epS" checked> Sulfur boundary</label>
+</div>
+<div class="note" id="epBasis"></div>
+<div class="two">
+<div><canvas id="epC" width="760" height="600" aria-label="Eh-pH diagram of iron with sample points"></canvas>
+<div class="note" style="margin-top:4px">Fields show the predominant dissolved species, or the solid that is stable, for the selected sample's total Fe, sulfate and carbonate at 25 °C. Dashed lines: stability limits of water (top: O₂ at 1 atm; bottom: H₂ at 1 atm). Dotted line: sulfate–sulfide boundary at equal activities.</div></div>
+<div><h4 id="epSpTitle">Iron speciation</h4><div id="epSp"></div></div>
+</div>
+<h4 id="epPHTitle">Dissolved iron species across pH</h4>
+<canvas id="epA" width="900" height="330" aria-label="Percentage of each dissolved iron species against pH"></canvas>
+<div class="note" id="epANote" style="margin-top:4px"></div>
+<h4>Percentage of dissolved Fe by species and pH</h4>
+<div class="wrap"><table class="pct" id="epPct"></table></div>
+</div>
+<script src="ehph.js"></script>
+<script src="ehph-ui.js"></script>
+```
+
+Fields and percentages use activity-corrected equilibrium at 25 °C. Read the method section before trusting a single number.
+
+## How the diagram is built
+
+### The chemistry
+
+The diagram covers the Fe–S–C–O–H system at 25 °C. Equilibrium constants follow the `phreeqc.dat` database distributed with PHREEQC [@parkhurst2013], and the iron hydrolysis constants agree with the standard compilation of Baes and Mesmer [@baes1976]:
+
+| Reaction | log *K* |
+|---|--:|
+| Fe²⁺ = Fe³⁺ + e⁻ | −13.02 |
+| Fe²⁺ + H₂O = FeOH⁺ + H⁺ | −9.5 |
+| Fe²⁺ + 2H₂O = Fe(OH)₂⁰ + 2H⁺ | −20.57 |
+| Fe²⁺ + 3H₂O = Fe(OH)₃⁻ + 3H⁺ | −31.0 |
+| Fe²⁺ + SO₄²⁻ = FeSO₄⁰ | 2.25 |
+| Fe²⁺ + HSO₄⁻ = FeHSO₄⁺ | 1.08 |
+| Fe²⁺ + HCO₃⁻ = FeHCO₃⁺ | 2.0 |
+| Fe²⁺ + CO₃²⁻ = FeCO₃⁰ | 4.38 |
+| Fe³⁺ + H₂O = FeOH²⁺ + H⁺ | −2.19 |
+| Fe³⁺ + 2H₂O = Fe(OH)₂⁺ + 2H⁺ | −5.67 |
+| Fe³⁺ + 3H₂O = Fe(OH)₃⁰ + 3H⁺ | −12.56 |
+| Fe³⁺ + 4H₂O = Fe(OH)₄⁻ + 4H⁺ | −21.6 |
+| Fe³⁺ + SO₄²⁻ = FeSO₄⁺ | 3.92 |
+| Fe³⁺ + 2SO₄²⁻ = Fe(SO₄)₂⁻ | 5.38 |
+| Fe³⁺ + HSO₄⁻ = FeHSO₄²⁺ | 2.48 |
+| Ferrihydrite: Fe(OH)₃ + 3H⁺ = Fe³⁺ + 3H₂O | 4.891 |
+| Goethite: FeOOH + 3H⁺ = Fe³⁺ + 2H₂O | −1.0 |
+| Fe(OH)₂(s) + 2H⁺ = Fe²⁺ + 2H₂O | 12.85 |
+| Siderite: FeCO₃ = Fe²⁺ + CO₃²⁻ | −10.89 |
+| Pyrite: FeS₂ + 2H⁺ + 2e⁻ = Fe²⁺ + 2HS⁻ | −18.479 |
+| FeS (precipitated): FeS + H⁺ = Fe²⁺ + HS⁻ | −3.915 |
+| SO₄²⁻ + 9H⁺ + 8e⁻ = HS⁻ + 4H₂O | 33.65 |
+| HS⁻ + H⁺ = H₂S⁰ | 6.994 |
+| SO₄²⁻ + H⁺ = HSO₄⁻ | 1.988 |
+| CO₃²⁻ + H⁺ = HCO₃⁻ | 10.329 |
+| CO₃²⁻ + 2H⁺ = CO₂ + H₂O | 16.681 |
+
+### From sample to totals
+
+- **Iron and sulfate** are converted from mg/L to mol/L. All sulfur is treated as total sulfur, and the redox state at each point of the diagram decides how much of it is sulfate, bisulfate or sulfide.
+- **Carbonate.** Alkalinity (as mg/L CaCO₃) or bicarbonate (mg/L HCO₃⁻) is converted to dissolved inorganic carbon at the sample's pH using the carbonate equilibria. Acid waters with zero alkalinity get a floor of 10⁻⁵ mol/L, roughly equilibrium with air.
+- **Ionic strength** is estimated from the inputs, as sulfate balanced by a mix of single and double charged cations plus bicarbonate. Activity coefficients use the Davies equation. This is a rough estimate. If you have a full major-ion analysis, run PHREEQC for an exact ionic strength.
+
+### Predominance, solids and percentages
+
+At every point of a 190 × 150 grid, the tool solves the speciation of dissolved iron, including complexing with sulfate and carbonate.
+
+- **Solids first.** If any selected mineral would hold dissolved iron below the sample's total, the point is assigned to the mineral that holds it lowest, which is the most stable one.
+- **Otherwise the largest dissolved species** names the field.
+
+The species table and the pH chart report every dissolved species as a percentage of dissolved iron. The **saturation index** (SI = log IAP/*K*) tells you whether each mineral could precipitate (SI > 0) or dissolve (SI < 0) at the sample's conditions.
+
+### Converting ORP to Eh
+
+Field meters report ORP: the potential of a platinum electrode against the meter's own reference. Eh is the same potential against the standard hydrogen electrode. To convert, add the reference electrode's offset. For an Ag/AgCl electrode with 3 M KCl, for example, a reading of +150 mV becomes Eh = +360 mV after adding 210 mV. The tool includes common references at 25 °C:
+
+| Reference electrode | Add to ORP (mV) |
+|---|--:|
+| Ag/AgCl, 3 M KCl | +210 |
+| Ag/AgCl, 4 M KCl | +200 |
+| Ag/AgCl, saturated KCl | +197 |
+| Calomel (SCE), saturated KCl | +241 |
+| Already referenced to SHE | 0 |
+
+Check your manufacturer's value, which shifts slightly with temperature and filling solution, and verify the probe against ZoBell's solution before a field campaign [@nordstrom2005]. pe is Eh/0.05916 at 25 °C.
+
+## Reading the three examples
+
+**Acid mine drainage** (pH 2.8, Eh ≈ +660 mV) plots in the dissolved Fe²⁺ field, just below the Fe²⁺/Fe³⁺ boundary. About 70% of the iron is Fe(II): free Fe²⁺ and the neutral FeSO₄⁰ ion pair. Most of the rest is ferric sulfate complexes (FeSO₄⁺, Fe(SO₄)₂⁻) rather than free Fe³⁺, a reminder that in sulfate-rich water the "free" ion is a minority. Ferrihydrite is undersaturated at this pH and goethite strongly supersaturated, which is the usual situation in AMD: goethite forms slowly, so poorly crystalline ferric phases control what actually precipitates.
+
+**Fresh river water** (pH 7.4, Eh ≈ +390 mV) sits in the ferrihydrite field. Almost all dissolved iron is ferric hydroxo complexes, and ferrihydrite is supersaturated, so the 0.2 mg/L measured is largely colloidal or organically bound iron passing a filter, not truly dissolved Fe³⁺.
+
+**Contaminated groundwater** (pH 6.6, Eh ≈ +30 mV), typical of a reducing plume below a landfill or hydrocarbon spill, plots in the siderite field. Iron is all Fe(II), a third of it as the FeHCO₃⁺ complex because alkalinity is high, and siderite is supersaturated. Pump this water to the surface and it will oxidise, drop its pH and precipitate orange ferric hydroxide in the sump.
+
+## Limits to keep in mind
+
+- **Measured Eh is rarely an equilibrium potential.** A platinum electrode responds well only to electroactive couples at sufficient concentration. Fe²⁺/Fe³⁺ in acid, iron-rich water is the best case, which is why Eh is most meaningful in AMD. In most other waters, ORP is a mixed potential and different redox couples in the same sample are out of equilibrium with each other [@nordstrom2005; @stumm1996; @hem1959]. Use the diagram to see which field a water is near, not to compute Fe(II)/Fe(III) to a percent. Where it matters, measure Fe(II) directly.
+- **Metastable phases are omitted.** Schwertmannite and jarosite control iron in many acid mine waters, but this page does not include them, partly because jarosite needs potassium data. In AMD, ferrihydrite saturation is a proxy for "ferric precipitate likely", not a mineral prediction.
+- **25 °C only.** Constants and electrode offsets are not temperature-corrected. Tropical waters at 28–32 °C shift the boundaries slightly.
+- **No organic complexing, sorption or colloids.** Natural organic matter can keep Fe(III) in solution far above ferrihydrite solubility in fresh water.
+- **One composition per diagram.** Field boundaries depend on total Fe, S and C, so the diagram is exact only for the selected sample. Other samples are plotted for orientation.
+
+For a full analysis, enter the same water in PHREEQC with all major ions and measured Fe(II). This page is for seeing where a water sits and why.
+
+*All calculations run in your browser; no data leave your computer. The example waters are illustrative, not site data.*
+
+## References
+
+::: {#refs}
+:::

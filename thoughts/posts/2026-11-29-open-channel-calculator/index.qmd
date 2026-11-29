@@ -74,9 +74,11 @@ All units are SI: metres, seconds, m³/s. Choose a lining to fill in a typical *
 <label class="q-mono hide">Time of concentration t<sub>c</sub> <span>h</span><input id="ocTc" type="number" step="0.1" value="1"></label>
 <label>Build increment <span>dimensions rounded up to</span><select id="ocInc"><option value="0.05">0.05 m</option><option value="0.1" selected>0.10 m</option><option value="0.25">0.25 m</option></select></label>
 <label>Options to list<select id="ocTop"><option>5</option><option selected>10</option><option>20</option></select></label>
+<label>Freeboard<select id="ocFb4"><option value="usbr">USBR: F = √(C·y)</option><option value="pct">25% of flow depth</option><option value="none">None (flow depth only)</option></select></label>
+<label style="flex-direction:row;align-items:center;gap:8px;font-weight:400"><input type="checkbox" id="ocVchk" checked style="width:18px;height:18px"> Respect the lining's maximum velocity</label>
 </div></fieldset>
 
-<fieldset class="m-op m-df hide"><legend>Optimisation: limits and costs</legend>
+<fieldset class="m-op hide"><legend>Optimisation: limits and costs</legend>
 <div class="grid">
 <label>Side slope to search <span>z from … to … (step 0.25)</span><span style="display:flex;gap:6px;opacity:1"><input id="ocZ0" type="number" step="0.25" value="1" style="width:50%"><input id="ocZ1" type="number" step="0.25" value="2" style="width:50%"></span></label>
 <label>Bottom width range <span>b min … max, m</span><span style="display:flex;gap:6px;opacity:1"><input id="ocB0" type="number" step="0.1" value="0.6" style="width:50%"><input id="ocB1" type="number" step="0.5" value="8" style="width:50%"></span></label>
@@ -208,30 +210,33 @@ function finder(sh,n,S){
  $('ocPlot').innerHTML='';
  if(sh==='circ'){msg('The dimension finder is for open sections. Choose trapezoidal, rectangular or triangular.',1);$('ocTab').innerHTML='';return}
  const dq=designQ(),Q=dq.Q;if(!(Q>0)){msg('The design flow must be above zero.',1);return}
- const inc=+$('ocInc').value,top=+$('ocTop').value,up=v=>Math.ceil(v/inc-1e-9)*inc;
- const vmin=+$('ocVmin').value,vmax=+$('ocVmax').value,frm=+$('ocFr').value,Hm=+$('ocHmax').value,Tm=+$('ocBmax').value,ce=+$('ocCe').value,cl=+$('ocCl').value;
- let zs=[];if(sh==='rect')zs=[0];else{const z0=Math.max(0,+$('ocZ0').value),z1=Math.max(z0,+$('ocZ1').value);for(let z=z0;z<=z1+1e-9;z+=0.25)zs.push(+z.toFixed(2))}
- let bs=[];if(sh==='tri')bs=[0];else{const b0=up(Math.max(inc,+$('ocB0').value)),b1=Math.max(b0,+$('ocB1').value);for(let b=b0;b<=b1+1e-9;b+=inc)bs.push(+b.toFixed(3))}
- const out=[];const why={};
- for(const z of zs)for(const b of bs){const y=normal(sh,Q,b,z,0,n,S);const r=flow(sh,y,b,z,0,n,S);const F=freeboard(y,Q);const H=+up(y+F).toFixed(3);const zz=sh==='rect'?0:z;
-  const T=b+2*zz*H,Ae=(b+zz*H)*H,Pl=b+2*H*Math.sqrt(1+zz*zz),cost=ce*Ae+cl*Pl;
-  const yCap=H-F,cap=flow(sh,yCap,b,z,0,n,S).Q;
-  const w=[];if(r.V<vmin)w.push('V < min');if(r.V>vmax)w.push('V > max');if(r.Fr>frm)w.push('Froude');if(H>Hm)w.push('depth');if(T>Tm)w.push('top width');
-  w.forEach(x=>why[x]=(why[x]||0)+1);if(!w.length)out.push({b,z,y,F,H,T,V:r.V,Fr:r.Fr,Ae,cost,cap,tau:r.tau})}
- out.sort((a,c)=>a.cost-c.cost||a.T-c.T);dfRows=out.slice(0,top);
+ const inc=+$('ocInc').value,top=+$('ocTop').value,up=v=>Math.ceil(v/inc-1e-9)*inc,fb=$('ocFb4').value;
+ const z=sh==='rect'?0:Math.max(0,+$('ocZ').value);if(sh==='tri'&&!(z>0)){msg('Enter a side slope z above zero for a V-drain.',1);return}
+ const fbf=y=>fb==='none'?0:fb==='pct'?0.25*y:(function(){const lq=Math.log(Q),a=Math.log(0.57),c=Math.log(85);let C=Math.min(2.5,Math.max(1.5,1.5+(lq-a)/(c-a)));return Math.sqrt(C*y/0.3048)*0.3048})();
+ const vm=$('ocVchk').checked?vlim():null;
+ // best hydraulic section for this z, used to set the search range and as a reference
+ const k=sh==='tri'?0:2*(Math.sqrt(1+z*z)-z);const yh=Math.pow(Q*n*Math.pow(2,2/3)/((k+z)*Math.sqrt(S)),3/8),bh=k*yh;
+ let bs=[];if(sh==='tri')bs=[0];else{const bmax=Math.max(4*bh+2,3);for(let b=inc;b<=bmax+1e-9;b+=inc)bs.push(+b.toFixed(3))}
+ const out=[],why={};
+ for(const b of bs){const y=normal(sh,Q,b,z,0,n,S);const r=flow(sh,y,b,z,0,n,S);const F=fbf(y);const H=+up(y+F).toFixed(3);
+  const T=b+2*z*H,Atot=(b+z*H)*H,Fa=H-y,cap=flow(sh,fb==='none'?H:H-F,b,z,0,n,S).Q;
+  const w=[];if(r.Fr>0.8)w.push('Froude > 0.8');if(vm&&r.V>vm)w.push('velocity above lining limit');w.forEach(x=>why[x]=(why[x]||0)+1);
+  if(!w.length)out.push({b,z,y,H,T,A:r.A,Atot,V:r.V,Fr:r.Fr,ratio:b>0?b/y:0,cap,F:Fa})}
+ out.sort((p,q)=>p.Atot-q.Atot||p.T-q.T);dfRows=out.slice(0,top);
  const qtxt=dq.txt?`${dq.txt}<b>${f(Q,2)} m³/s</b>. `:`Design flow <b>${f(Q,2)} m³/s</b>. `;
- if(!dfRows.length){const t=Object.entries(why).sort((a,c)=>c[1]-a[1]).map(e=>e[0]);msg(qtxt+`<span class="bad">No dimension in the search range meets every limit.</span> Most often violated: ${t.slice(0,3).join(', ')}. Widen the ranges, relax a limit or change the lining.`,1);$('ocTab').innerHTML='';$('ocSec').innerHTML='';return}
- msg(qtxt+`${out.length} constructible sections meet every limit; the ${dfRows.length} cheapest are listed. Dimensions are rounded up to ${inc} m; flow depth y is the normal depth at the design flow, and capacity is the flow at the full depth minus freeboard. Click a row to draw it.`,0);
- let h='<tr style="font-size:12px"><td>#</td><td class="v">b (m)</td><td class="v">z</td><td class="v">H (m)</td><td class="v">y (m)</td><td class="v">V (m/s)</td><td class="v">Fr</td><td class="v">Top (m)</td><td class="v">Cap. (m³/s)</td><td class="v">Cost/m</td></tr>';
- dfRows.forEach((c,i)=>h+=`<tr data-i="${i}" style="cursor:pointer${i===0?';background:rgba(31,95,91,.08)':''}"><td>${i+1}</td><td class="v">${f(c.b,2)}</td><td class="v">${f(c.z,2)}</td><td class="v">${f(c.H,2)}</td><td class="v">${f(c.y,2)}</td><td class="v">${f(c.V,2)}</td><td class="v">${f(c.Fr,2)}</td><td class="v">${f(c.T,2)}</td><td class="v">${f(c.cap,2)}</td><td class="v">${f(c.cost,0)}</td></tr>`);
+ if(!dfRows.length){const t=Object.entries(why).sort((a,c)=>c[1]-a[1]).map(e=>e[0]);msg(qtxt+`<span class="bad">No ${sh==='tri'?'V-drain':'section'} of this type works at this slope:</span> ${t.join(', ')}. Flatten the slope, untick the velocity limit, or choose a lining that tolerates higher velocity.`,1);$('ocTab').innerHTML='';$('ocSec').innerHTML='';return}
+ const best=sh==='tri'?'':` For reference, the best hydraulic section with z = ${f(z,2)} has b ≈ ${f(bh,2)} m and y ≈ ${f(yh,2)} m (b/y = ${f(k,2)}).`;
+ msg(qtxt+`Listed: the ${dfRows.length} buildable ${sh==='rect'?'rectangular':sh==='tri'?'V-shaped':'trapezoidal'} sections with the smallest total cross-section (flow plus freeboard), dimensions rounded up to ${inc} m.${best} Click a row to draw it.`,0);
+ let h='<tr style="font-size:12px"><td>#</td><td class="v">b (m)</td><td class="v">z</td><td class="v">Flow depth y (m)</td><td class="v">Total depth H (m)</td><td class="v">Top width (m)</td><td class="v">Total area (m²)</td><td class="v">V (m/s)</td><td class="v">Fr</td><td class="v">b/y</td><td class="v">Capacity (m³/s)</td></tr>';
+ dfRows.forEach((c,i)=>h+=`<tr data-i="${i}" style="cursor:pointer${i===0?';background:rgba(31,95,91,.08)':''}"><td>${i+1}</td><td class="v">${f(c.b,2)}</td><td class="v">${f(c.z,2)}</td><td class="v">${f(c.y,2)}</td><td class="v">${f(c.H,2)}</td><td class="v">${f(c.T,2)}</td><td class="v">${f(c.Atot,2)}</td><td class="v">${f(c.V,2)}</td><td class="v">${f(c.Fr,2)}</td><td class="v">${sh==='tri'?'–':f(c.ratio,2)}</td><td class="v">${f(c.cap,2)}</td></tr>`);
  $('ocTab').innerHTML=h;
- $('ocTab').querySelectorAll('tr[data-i]').forEach(tr=>tr.addEventListener('click',()=>{$('ocTab').querySelectorAll('tr[data-i]').forEach(x=>x.style.background='');tr.style.background='rgba(31,95,91,.08)';const c=dfRows[+tr.dataset.i];drawSec(sh,c.y,c.b,c.z,0,c.H-c.y)}));
- const c=dfRows[0];drawSec(sh,c.y,c.b,c.z,0,c.H-c.y)}
+ $('ocTab').querySelectorAll('tr[data-i]').forEach(tr=>tr.addEventListener('click',()=>{$('ocTab').querySelectorAll('tr[data-i]').forEach(x=>x.style.background='');tr.style.background='rgba(31,95,91,.08)';const c=dfRows[+tr.dataset.i];drawSec(sh,c.y,c.b,c.z,0,c.F)}));
+ const c=dfRows[0];drawSec(sh,c.y,c.b,c.z,0,c.F)}
 function msg(t,w){const m=$('ocMsg');m.innerHTML=t;m.className='msg'+(w?' warn':'')}
 function run(){
  $('oc').classList.toggle('wide',mode==='df');
  const sh=$('ocShape').value,n=+$('ocN').value,S=+$('ocS').value,b=+$('ocB').value,z=+$('ocZ').value,D=+$('ocD').value;
- document.querySelectorAll('#oc .g-b').forEach(e=>e.classList.toggle('hide',sh==='tri'||sh==='circ'||mode==='op'));
+ document.querySelectorAll('#oc .g-b').forEach(e=>e.classList.toggle('hide',sh==='tri'||sh==='circ'||mode==='op'||mode==='df'));
  document.querySelectorAll('#oc .g-z').forEach(e=>e.classList.toggle('hide',sh==='rect'||sh==='circ'||mode==='op'));
  document.querySelectorAll('#oc .g-d').forEach(e=>e.classList.toggle('hide',sh!=='circ'));
  document.querySelectorAll('#oc .m-an').forEach(e=>e.classList.toggle('hide',mode!=='an'));
@@ -299,13 +304,13 @@ It reports the cheapest pair that meets every limit, next to the cheapest pair o
 
 ### Finding practical dimensions
 
-The optimiser above treats width as a continuous variable, so it can return a bottom width of 3.65 m and a depth of 1.57 m. A contractor will build 3.7 m by 1.6 m, and a drawing should state dimensions that can be set out with a tape. **Mode 4** works in those terms:
+The optimiser above treats width as a continuous variable and needs costs and a set of limits. **Mode 4** is the quick version for sizing a drain on site: give it the design flow, the lining (which sets *n*), the slope and the section type, and it lists the most likely buildable dimensions.
 
 1. **Choose the design flow.** Type it in, compute it with the rational method (*Q* = 0.278·*C*·*I*·*A*, with *I* in mm/h and *A* in km²), or start from a design daily rainfall *R*~24~ for the chosen return period and convert it to the intensity for the time of concentration with the Mononobe formula, as on the [rainfall extremes](../2026-11-29-rainfall-extremes/index.qmd) page.
-2. **Search constructible sizes.** Bottom widths step through the range in the build increment (0.05, 0.10 or 0.25 m), side slopes in steps of 0.25. For each pair it solves the normal depth at the design flow, adds the freeboard and rounds the total depth **up** to the increment.
-3. **Filter and rank.** Every section that meets all the limits is ranked by cost per metre, with top width breaking ties. The table lists the cheapest five, ten or twenty, with the capacity each one actually provides at its rounded depth (the flow at total depth minus freeboard). Rounding up means that capacity is always a little above the design flow.
+2. **Choose the section.** Rectangular, trapezoidal with your side slope *z*, or a V-drain with your *z*.
+3. **Read the list.** Bottom widths step through buildable sizes (0.05, 0.10 or 0.25 m). For each, the tool solves the normal depth at the design flow, adds freeboard and rounds the total depth up. Sections that would be near-critical (Froude number above 0.8) are dropped, and so are sections faster than the lining's maximum velocity, unless you untick that check. The rest are ranked by **total cross-section, flow plus freeboard**: the smallest section that carries the flow is the most economical to dig and line, whatever the unit costs. The table also gives *b*/*y*, so you can see how close each option is to the best hydraulic section, and the capacity each one actually provides at its rounded depth.
 
-Seeing a ranked list rather than a single answer is useful in practice: the second or third option is often only marginally more expensive but fits the bench width, uses a side slope the excavator operator prefers, or matches an existing drain.
+The top few rows usually differ by only a few per cent in area, so pick among them on practical grounds: bench or road width, the bucket width of the excavator, or matching an existing drain.
 
 ### The best hydraulic section
 
