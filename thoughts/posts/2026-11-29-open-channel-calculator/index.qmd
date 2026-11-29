@@ -26,6 +26,15 @@ All units are SI: metres, seconds, m³/s. Choose a lining to fill in a typical *
 .oc .tabs button.on{background:var(--t);color:#fff}
 .oc .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 14px}
 .oc label{display:flex;flex-direction:column;font-size:13px;font-weight:600;gap:3px}
+.oc .stp{display:flex;gap:0}
+.oc .stp input{flex:1;min-width:0;border-radius:0}
+.oc .stp button{width:30px;border:1px solid rgba(0,0,0,.25);background:rgba(31,95,91,.08);color:inherit;font-size:16px;line-height:1;cursor:pointer;padding:0}
+.oc .stp button:first-child{border-radius:4px 0 0 4px;border-right:0}
+.oc .stp button:last-child{border-radius:0 4px 4px 0;border-left:0}
+.oc .calcbtn{background:#1f5f5b;color:#fff;border:0;border-radius:4px;padding:7px 18px;font-size:14px;cursor:pointer}
+.oc .work{font-size:13.5px;line-height:1.55;margin-top:10px;padding:10px 12px;border:1px solid rgba(0,0,0,.12);border-radius:6px}
+.oc .work h4{font-size:14px;margin:0 0 6px}
+.oc .work ol{margin:0;padding-left:20px}
 .oc label span{font-weight:400;opacity:.7;font-size:12px}
 .oc input,.oc select{font:inherit;font-size:14px;padding:5px 7px;border:1px solid rgba(0,0,0,.25);border-radius:4px;background:transparent;color:inherit}
 .oc fieldset{border:1px solid rgba(31,95,91,.25);border-radius:6px;padding:10px 12px 12px;margin:0 0 12px}
@@ -72,8 +81,8 @@ All units are SI: metres, seconds, m³/s. Choose a lining to fill in a typical *
 <label class="q-rat hide">Rainfall intensity I <span>mm/h for duration = t<sub>c</sub></span><input id="ocI" type="number" step="1" value="60"></label>
 <label class="q-mono hide">Design daily rainfall R<sub>24</sub> <span>mm, for the chosen return period</span><input id="ocR24" type="number" step="1" value="174"></label>
 <label class="q-mono hide">Time of concentration t<sub>c</sub> <span>h</span><input id="ocTc" type="number" step="0.1" value="1"></label>
-<label>Build increment <span>dimensions rounded up to</span><select id="ocInc"><option value="0.05">0.05 m</option><option value="0.1" selected>0.10 m</option><option value="0.25">0.25 m</option></select></label>
-<label>Options to list<select id="ocTop"><option>5</option><option selected>10</option><option>20</option></select></label>
+<label>Build increment <span>dimensions rounded up to</span><select id="ocInc"><option value="0.05">0.05 m</option><option value="0.1" selected>0.10 m</option><option value="0.25">0.25 m</option><option value="0.5">0.50 m</option></select></label>
+<label>Options to list<select id="ocTop"><option>5</option><option selected>10</option><option>20</option><option>50</option></select></label>
 <label>Freeboard<select id="ocFb4"><option value="usbr">USBR: F = √(C·y)</option><option value="pct">25% of flow depth</option><option value="none">None (flow depth only)</option></select></label>
 <label style="flex-direction:row;align-items:center;gap:8px;font-weight:400"><input type="checkbox" id="ocVchk" checked style="width:18px;height:18px"> Respect the lining's maximum velocity</label>
 </div></fieldset>
@@ -93,10 +102,12 @@ All units are SI: metres, seconds, m³/s. Choose a lining to fill in a typical *
 <label>Lining cost <span>per m² of lined perimeter</span><input id="ocCl" type="number" step="1000" value="0"></label>
 </div></fieldset>
 
+<div class="m-df hide" style="margin:4px 0 10px"><button type="button" id="ocCalc" class="calcbtn">Calculate</button> <span style="font-size:13px;opacity:.75">Lists the dimensions and shows the working for the selected row.</span></div>
 <div class="msg" id="ocMsg"></div>
 <div class="out">
 <div><table id="ocTab"></table></div>
 <div><svg id="ocSec" viewBox="0 0 420 240" role="img" aria-label="Cross-section of the channel with water level and freeboard"></svg>
+<div id="ocWork" class="work m-df hide"></div>
 <svg id="ocPlot" class="m-op hide" viewBox="0 0 420 280" role="img" aria-label="Cost per metre against bottom width"></svg></div>
 </div>
 </div>
@@ -230,8 +241,25 @@ function finder(sh,n,S){
  let h='<tr style="font-size:12px"><td>#</td><td class="v">b (m)</td><td class="v">z</td><td class="v">Flow depth y (m)</td><td class="v">Total depth H (m)</td><td class="v">Top width (m)</td><td class="v">Total area (m²)</td><td class="v">V (m/s)</td><td class="v">Fr</td><td class="v">b/y</td><td class="v">Capacity (m³/s)</td></tr>';
  dfRows.forEach((c,i)=>h+=`<tr data-i="${i}" style="cursor:pointer${i===0?';background:rgba(31,95,91,.08)':''}"><td>${i+1}</td><td class="v">${f(c.b,2)}</td><td class="v">${f(c.z,2)}</td><td class="v">${f(c.y,2)}</td><td class="v">${f(c.H,2)}</td><td class="v">${f(c.T,2)}</td><td class="v">${f(c.Atot,2)}</td><td class="v">${f(c.V,2)}</td><td class="v">${f(c.Fr,2)}</td><td class="v">${sh==='tri'?'–':f(c.ratio,2)}</td><td class="v">${f(c.cap,2)}</td></tr>`);
  $('ocTab').innerHTML=h;
- $('ocTab').querySelectorAll('tr[data-i]').forEach(tr=>tr.addEventListener('click',()=>{$('ocTab').querySelectorAll('tr[data-i]').forEach(x=>x.style.background='');tr.style.background='rgba(31,95,91,.08)';const c=dfRows[+tr.dataset.i];drawSec(sh,c.y,c.b,c.z,0,c.F)}));
- const c=dfRows[0];drawSec(sh,c.y,c.b,c.z,0,c.F)}
+ $('ocTab').querySelectorAll('tr[data-i]').forEach(tr=>tr.addEventListener('click',()=>{$('ocTab').querySelectorAll('tr[data-i]').forEach(x=>x.style.background='');tr.style.background='rgba(31,95,91,.08)';const c=dfRows[+tr.dataset.i];drawSec(sh,c.y,c.b,c.z,0,c.F);work(sh,c,n,S,Q,fb,+tr.dataset.i+1)}));
+ const c=dfRows[0];drawSec(sh,c.y,c.b,c.z,0,c.F);work(sh,c,n,S,Q,fb,1)}
+function work(sh,c,n,S,Q,fb,i){
+ const r=flow(sh,c.y,c.b,c.z,0,n,S),sq=Math.sqrt(1+c.z*c.z);
+ const Atx=sh==='rect'?`b·y = ${f(c.b,2)} × ${f(c.y,3)}`:sh==='tri'?`z·y² = ${f(c.z,2)} × ${f(c.y,3)}²`:`(b + z·y)·y = (${f(c.b,2)} + ${f(c.z,2)} × ${f(c.y,3)}) × ${f(c.y,3)}`;
+ const Ptx=sh==='rect'?`b + 2y = ${f(c.b,2)} + 2 × ${f(c.y,3)}`:sh==='tri'?`2y·√(1+z²) = 2 × ${f(c.y,3)} × ${f(sq,3)}`:`b + 2y·√(1+z²) = ${f(c.b,2)} + 2 × ${f(c.y,3)} × ${f(sq,3)}`;
+ const lq=Math.log(Q),C=Math.min(2.5,Math.max(1.5,1.5+(lq-Math.log(0.57))/(Math.log(85)-Math.log(0.57))));
+ const Ftx=fb==='none'?'No freeboard: H = y rounded up.':fb==='pct'?`F = 0.25·y = ${f(0.25*c.y,3)} m`:`USBR: C = ${f(C,2)} (interpolated on Q between 0.57 and 85 m³/s), F = √(C·y[ft]) = ${f(Math.sqrt(C*c.y/0.3048)*0.3048,3)} m`;
+ $('ocWork').innerHTML=`<h4>Working for option ${i}: b = ${f(c.b,2)} m${sh==='rect'?'':`, z = ${f(c.z,2)}`}</h4><ol>
+<li>Normal depth: solve Q = (1/n)·A·R<sup>2/3</sup>·S<sup>1/2</sup> = ${f(Q,3)} m³/s for y by bisection → <b>y = ${f(c.y,3)} m</b></li>
+<li>Flow area A = ${Atx} = <b>${f(r.A,3)} m²</b></li>
+<li>Wetted perimeter P = ${Ptx} = <b>${f(r.P,3)} m</b></li>
+<li>Hydraulic radius R = A/P = ${f(r.A,3)} / ${f(r.P,3)} = <b>${f(r.R,3)} m</b></li>
+<li>Velocity V = (1/${n})·${f(r.R,3)}<sup>2/3</sup>·${S}<sup>1/2</sup> = <b>${f(r.V,3)} m/s</b>; check Q = V·A = ${f(r.V*r.A,3)} m³/s</li>
+<li>Froude number Fr = V/√(g·A/T) = ${f(r.V,3)} / √(9.81 × ${f(r.A,3)} / ${f(r.T,3)}) = <b>${f(r.Fr,2)}</b> (subcritical if below 1; kept if ≤ 0.8)</li>
+<li>Freeboard: ${Ftx}</li>
+<li>Total depth H = y + F rounded up to the build increment = <b>${f(c.H,2)} m</b>; top width at bank level = <b>${f(c.T,2)} m</b>; total cross-section = <b>${f(c.Atot,2)} m²</b></li>
+<li>Capacity at the design water level of the built section = <b>${f(c.cap,2)} m³/s</b> (≥ design Q)</li></ol>`}
+
 function msg(t,w){const m=$('ocMsg');m.innerHTML=t;m.className='msg'+(w?' warn':'')}
 function run(){
  $('oc').classList.toggle('wide',mode==='df');
@@ -244,9 +272,12 @@ function run(){
  const qs=$('ocQsrc').value;document.querySelectorAll('#oc .q-rat,#oc .q-mono').forEach(e=>e.classList.add('hide'));if(mode==='df'&&qs!=='q')document.querySelectorAll('#oc .q-'+qs).forEach(e=>e.classList.remove('hide'));
  document.querySelectorAll('#oc .m-'+mode).forEach(e=>e.classList.remove('hide'));
  if(!(n>0&&S>0)){msg('n and slope must be above zero.',1);return}
- if(mode==='an')analyse(sh,b,z,D,n,S);else if(mode==='nd')normalMode(sh,b,z,D,n,S);else if(mode==='op')optimise(sh,n,S);else finder(sh,n,S)}
+ if(mode==='an')analyse(sh,b,z,D,n,S);else if(mode==='nd')normalMode(sh,b,z,D,n,S);else if(mode==='op')optimise(sh,n,S);else if(dfLive)finder(sh,n,S);else{msg('Set Q, the lining (n), the slope and the section type, then press <b>Calculate</b>.',0);$('ocTab').innerHTML='';$('ocSec').innerHTML='';$('ocWork').innerHTML=''}}
+let dfLive=false;$('ocCalc').addEventListener('click',()=>{dfLive=true;run()});
 $('ocQsrc').addEventListener('change',run);
 ms.addEventListener('change',()=>{const m=MAT[+ms.value];if(m[1]){$('ocN').value=m[1];if(m[2])$('ocVmax').value=m[2]}run()});
+document.querySelectorAll('#oc input[type=number]').forEach(inp=>{const w=document.createElement('div');w.className='stp';inp.parentNode.insertBefore(w,inp);const dn=document.createElement('button'),upb=document.createElement('button');dn.type=upb.type='button';dn.textContent='−';upb.textContent='+';dn.setAttribute('aria-label','Decrease');upb.setAttribute('aria-label','Increase');w.append(dn,inp,upb);
+ const st=(d)=>{const s=+inp.step||1,dec=(String(inp.step).split('.')[1]||'').length;let v=(+inp.value||0)+d*s;if(v<0)v=0;inp.value=v.toFixed(dec);inp.dispatchEvent(new Event('input'))};dn.addEventListener('click',()=>st(-1));upb.addEventListener('click',()=>st(1))});
 document.querySelectorAll('#oc input,#oc select').forEach(e=>{if(e!==ms)e.addEventListener('input',run)});
 document.querySelectorAll('#oc .tabs button').forEach(bt=>bt.addEventListener('click',()=>{document.querySelectorAll('#oc .tabs button').forEach(x=>x.classList.remove('on'));bt.classList.add('on');mode=bt.dataset.m;run()}));
 $('ocN').value=MAT[5][1];$('ocVmax').value=MAT[5][2];run();
@@ -308,7 +339,9 @@ The optimiser above treats width as a continuous variable and needs costs and a 
 
 1. **Choose the design flow.** Type it in, compute it with the rational method (*Q* = 0.278·*C*·*I*·*A*, with *I* in mm/h and *A* in km²), or start from a design daily rainfall *R*~24~ for the chosen return period and convert it to the intensity for the time of concentration with the Mononobe formula, as on the [rainfall extremes](../2026-11-29-rainfall-extremes/index.qmd) page.
 2. **Choose the section.** Rectangular, trapezoidal with your side slope *z*, or a V-drain with your *z*.
-3. **Read the list.** Bottom widths step through buildable sizes (0.05, 0.10 or 0.25 m). For each, the tool solves the normal depth at the design flow, adds freeboard and rounds the total depth up. Sections that would be near-critical (Froude number above 0.8) are dropped, and so are sections faster than the lining's maximum velocity, unless you untick that check. The rest are ranked by **total cross-section, flow plus freeboard**: the smallest section that carries the flow is the most economical to dig and line, whatever the unit costs. The table also gives *b*/*y*, so you can see how close each option is to the best hydraulic section, and the capacity each one actually provides at its rounded depth.
+3. **Read the list.** Press **Calculate**. Bottom widths step through buildable sizes (0.05, 0.10, 0.25 or 0.50 m), and up to 50 options can be listed. For each, the tool solves the normal depth at the design flow, adds freeboard and rounds the total depth up. Sections that would be near-critical (Froude number above 0.8) are dropped, and so are sections faster than the lining's maximum velocity, unless you untick that check. The rest are ranked by **total cross-section, flow plus freeboard**: the smallest section that carries the flow is the most economical to dig and line, whatever the unit costs. The table also gives *b*/*y*, so you can see how close each option is to the best hydraulic section, and the capacity each one actually provides at its rounded depth.
+
+Below the drawing, the tool writes out the working for the selected row: normal depth, area, wetted perimeter, hydraulic radius, velocity, Froude number, freeboard, total depth and capacity, so each number can be checked by hand. Every numeric input has − and + buttons that step it by one increment; once you have pressed Calculate, the list updates as you step.
 
 The top few rows usually differ by only a few per cent in area, so pick among them on practical grounds: bench or road width, the bucket width of the excavator, or matching an existing drain.
 
