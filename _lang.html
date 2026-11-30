@@ -12,13 +12,12 @@
   var path=norm(location.pathname), isId=path.indexOf("/id/")===0;
   function toId(p){return "/id"+p}
   function toEn(p){return p.slice(3)||"/"}
-  function getLang(){try{return localStorage.getItem("site-lang")||"en"}catch(e){return "en"}}
-  function setLang(l){try{localStorage.setItem("site-lang",l)}catch(e){}}
+  // English is the default. Indonesian is shown only when a reader presses ID; the choice is not remembered.
+  try{localStorage.removeItem("site-lang")}catch(e){}
   // clear any cookie left by the earlier machine-translation version
   (function(){var h=location.hostname,x=";expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/";document.cookie="googtrans="+x;if(h.indexOf(".")>0){document.cookie="googtrans="+x+";domain="+h;document.cookie="googtrans="+x+";domain=."+h}})();
   var cache={};
   function exists(p){if(!(p in cache))cache[p]=fetch(p,{method:"HEAD",cache:"no-cache"}).then(function(r){return r.ok}).catch(function(){return false});return cache[p]}
-  var lang=getLang();
 
   var box=document.createElement("div");box.className="lang-toggle";box.setAttribute("role","group");box.setAttribute("aria-label","Language / Bahasa");
   var bEn=document.createElement("button"),bId=document.createElement("button");
@@ -28,7 +27,7 @@
   if(tools)tools.insertBefore(box,tools.firstChild);
 
   if(isId){
-    bEn.addEventListener("click",function(){setLang("en");location.href=toEn(path)+location.hash});
+    bEn.addEventListener("click",function(){location.href=toEn(path)+location.hash});
     // Indonesian labels; navbar links go to the Indonesian page where one exists
     var LBL={"Home":"Beranda","Experience":"Pengalaman","Research":"Riset","Publications":"Publikasi","Thoughts":"Pemikiran"};
     document.querySelectorAll("#quarto-header .nav-link, #quarto-header .navbar-brand").forEach(function(a){
@@ -41,9 +40,8 @@
   bId.disabled=true;
   exists(idp).then(function(ok){
     if(ok){
-      if(lang==="id"){location.replace(idp+location.hash);return}
       bId.disabled=false;
-      bId.addEventListener("click",function(){setLang("id");location.href=idp+location.hash});
+      bId.addEventListener("click",function(){location.href=idp+location.hash});
     }else{
       bId.title="Halaman ini belum tersedia dalam bahasa Indonesia";
     }
