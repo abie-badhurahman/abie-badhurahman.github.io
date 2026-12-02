@@ -184,7 +184,7 @@ Jika X ~ Bin(n, p) maka n − X ~ Bin(n, 1 − p): menghitung kegagalan adalah m
 
 ### Curah hujan ekstrem
 
-Aritmetika "paling sedikit satu dalam *n* percobaan" yang sama menentukan risiko *sump*, kolam pengendapan atau saluran pengalih meluap selama umur layannya: setiap tahun adalah satu percobaan dengan *p* = 1/*T*. Hujan rencana kala ulang 10 tahun berpeluang 65% terlampaui paling sedikit sekali selama umur 10 tahun. Rantai lengkapnya, dari curah hujan harian ke maksimum tahunan, pencocokan Gumbel, debit rencana dan risiko meluap, beserta lima cara rantai itu bisa keliru, ada di halaman tersendiri: [Curah hujan ekstrem dan risiko sump meluap](../2026-11-29-rainfall-extremes/index.qmd).
+Aritmetika "paling sedikit satu dalam *n* percobaan" yang sama menentukan risiko *sump*, kolam pengendapan atau saluran pengalih meluap selama umur layannya: setiap tahun adalah satu percobaan dengan *p* = 1/*T*. Hujan rencana kala ulang 10 tahun berpeluang 65% terlampaui paling sedikit sekali selama umur 10 tahun.
 
 ## 7. Pendekatan
 

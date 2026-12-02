@@ -12,6 +12,7 @@ website:
   repo-url: https://github.com/abie-badhurahman/abie-badhurahman.github.io
   open-graph: true
   search: true
+  draft-mode: gone
   navbar:
     left:
       - href: index.qmd

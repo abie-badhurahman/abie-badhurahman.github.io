@@ -183,7 +183,7 @@ If X ~ Bin(n, p) then n − X ~ Bin(n, 1 − p): counting failures is the same p
 
 ### Rainfall extremes
 
-The same "at least one in *n* trials" arithmetic sets the risk that a sump, sediment pond or diversion channel is overtopped during its life: each year is a trial with *p* = 1/*T*. A 10-year design storm has a 65% chance of being exceeded at least once over a 10-year life. The full chain, from daily rainfall to annual maxima, a Gumbel fit, a design flow and the overtopping risk, with five ways it goes wrong, is on its own page: [Rainfall extremes and the risk a sump will overflow](../2026-11-29-rainfall-extremes/index.qmd).
+The same "at least one in *n* trials" arithmetic sets the risk that a sump, sediment pond or diversion channel is overtopped during its life: each year is a trial with *p* = 1/*T*. A 10-year design storm has a 65% chance of being exceeded at least once over a 10-year life.
 
 ## 7. Approximations
 

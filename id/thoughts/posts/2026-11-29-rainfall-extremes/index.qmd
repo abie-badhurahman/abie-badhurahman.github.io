@@ -1,4 +1,5 @@
 ---
+draft: true
 title: "Curah hujan ekstrem dan risiko sump meluap"
 description: "Dari curah hujan harian ke maksimum tahunan, pencocokan Gumbel, debit rencana dan peluang binomial bangunan terlimpasi selama umur layannya, dengan lima cara perhitungan ini keliru dalam praktik."
 date: 2026-11-29

@@ -1,4 +1,5 @@
 ---
+draft: true
 title: "Distribusi mana untuk hujan ekstrem? Panduan lapangan bagi para kandidat"
 description: "Normal, Gamma, Log-Normal, Gumbel, Pearson III, Log-Pearson III, GEV, GLO, GPD dan TCEV: dari mana asal masing-masing, apa implikasi ekornya, dan mengapa data 30 tahun saja tidak dapat memilih di antaranya."
 date: 2026-11-29

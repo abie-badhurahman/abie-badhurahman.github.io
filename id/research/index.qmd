@@ -45,7 +45,7 @@ Dapat tidaknya izin tambang diterbitkan di suatu lokasi bergantung pada setiap l
 7. **Rencana tata ruang (RTRW):** RTRW Banten menetapkan TNUK sebagai kawasan lindung.
 8. **Hasil:** suatu sel hanya mempertahankan izin yang sah jika setiap lapisan mengizinkannya. Dalam rumus pada gambar, F = A · f_W · f_K · f_H · f_E · f_V · f_Z · f_T, dengan F = 1 berarti izin dapat sah dan satu nilai 0 saja membatalkannya.
 
-**Hasil:** setiap sel WP 2026 di dalam TNUK, baik di darat maupun di laut, dibatalkan oleh veto konservasi. Tidak ada kawasan konservasi di Ujung Kulon yang dapat diberi izin tambang. Sel di luar TNUK yang "lolos" belum tentu layak: lapisan abu-abu belum memiliki data, sehingga kesimpulan ini hanya berlaku untuk kawasan konservasi.
+**Hasil:** setiap sel WP 2026 di dalam TNUK, baik di darat maupun di laut, berada di dalam kawasan konservasi taman nasional. Menurut UU Kehutanan (UU 41/1999, Pasal 38 ayat (1)), penggunaan kawasan hutan untuk kepentingan pembangunan di luar kegiatan kehutanan, termasuk pertambangan, hanya dapat dilakukan di dalam kawasan hutan produksi dan kawasan hutan lindung, bukan di hutan konservasi seperti taman nasional. Ini adalah tumpang susun peta yang dibaca terhadap ketentuan tersebut, bukan pendapat hukum. Sel di luar TNUK yang "lolos" belum tentu layak: lapisan abu-abu belum memiliki data, sehingga kesimpulan ini hanya berlaku untuk kawasan konservasi.
 
 *Sumber yang ditampilkan pada gambar: Kepmen ESDM 65.K/2026; peta zonasi TNUK 2017; OpenStreetMap; GSHHS.*
 

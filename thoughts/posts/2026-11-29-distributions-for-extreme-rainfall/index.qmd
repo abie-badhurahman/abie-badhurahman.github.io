@@ -1,4 +1,5 @@
 ---
+draft: true
 title: "Which distribution for extreme rainfall? A field guide to the candidates"
 description: "Normal, Gamma, Log-Normal, Gumbel, Pearson III, Log-Pearson III, GEV, GLO, GPD and TCEV: where each comes from, what its tail implies, and why 30 years of data cannot choose between them on their own."
 date: 2026-11-29

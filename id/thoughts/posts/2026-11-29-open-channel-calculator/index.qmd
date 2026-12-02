@@ -13,8 +13,6 @@ link-citations: true
 
 Sebagian besar saluran tambang, saluran keliling pit dan parit pengalih dirancang dengan satu persamaan, persamaan Manning, ditambah beberapa pemeriksaan. Perhitungannya sederhana; pertimbangannya ada pada masukan (terutama kekasaran *n*) dan pada batasan yang dipegang desain. Halaman ini menangani keduanya: kalkulator di bawah berjalan di peramban Anda, dan bagian-bagian sesudahnya menjelaskan persamaan, optimasi, serta asal nilai-nilai acuannya.
 
-Halaman ini melanjutkan halaman curah hujan: [curah hujan ekstrem dan risiko sump meluap](../2026-11-29-rainfall-extremes/index.qmd) berakhir dengan debit rencana, dan di sinilah debit itu mendapat salurannya.
-
 ## Kalkulator
 
 Semua satuan SI: meter, detik, m³/s. Pilih lapisan saluran untuk mengisi *n* dan kecepatan maksimum yang lazim, atau ketik nilai Anda sendiri.
@@ -167,7 +165,7 @@ Kalkulator melaporkan pasangan termurah yang memenuhi semua batasan, berdampinga
 
 Pengoptimal di atas memperlakukan lebar sebagai variabel kontinu dan memerlukan biaya serta seperangkat batasan. **Mode 4** adalah versi cepat untuk merancang saluran di lapangan: masukkan debit rencana, lapisan (yang menentukan *n*), kemiringan dan jenis penampang, maka alat ini mendaftar dimensi yang paling mungkin dibangun.
 
-1. **Pilih debit rencana.** Ketik langsung, hitung dengan metode rasional (*Q* = 0,278·*C*·*I*·*A*, dengan *I* dalam mm/jam dan *A* dalam km²), atau mulai dari curah hujan harian rencana *R*~24~ untuk kala ulang terpilih lalu ubah menjadi intensitas untuk waktu konsentrasi dengan rumus Mononobe, seperti pada halaman [curah hujan ekstrem](../2026-11-29-rainfall-extremes/index.qmd).
+1. **Pilih debit rencana.** Ketik langsung, hitung dengan metode rasional (*Q* = 0,278·*C*·*I*·*A*, dengan *I* dalam mm/jam dan *A* dalam km²), atau mulai dari curah hujan harian rencana *R*~24~ untuk kala ulang terpilih lalu ubah menjadi intensitas untuk waktu konsentrasi dengan rumus Mononobe.
 2. **Pilih penampang.** Persegi, trapesium dengan kemiringan talud *z* Anda, atau saluran V dengan *z* Anda.
 3. **Baca daftarnya.** Tekan **Hitung**. Lebar dasar melangkah melalui ukuran yang dapat dibangun (0,05, 0,10, 0,25 atau 0,50 m), dan hingga 50 opsi dapat didaftar. Untuk masing-masing, alat ini menyelesaikan kedalaman normal pada debit rencana, menambahkan tinggi jagaan, dan membulatkan kedalaman total ke atas. Penampang yang mendekati kritis (bilangan Froude di atas 0,8) dibuang, demikian pula penampang yang lebih cepat dari kecepatan maksimum lapisan, kecuali Anda menghapus centang pemeriksaan itu. Sisanya diurutkan menurut **penampang total, aliran ditambah jagaan**: penampang terkecil yang mampu mengalirkan debit adalah yang paling hemat untuk digali dan dilapisi, berapa pun harga satuannya. Tabel juga memberi *b*/*y*, sehingga Anda dapat melihat seberapa dekat setiap opsi dengan penampang hidraulik terbaik, serta kapasitas yang sebenarnya diberikan setiap opsi pada kedalaman yang telah dibulatkan.
 

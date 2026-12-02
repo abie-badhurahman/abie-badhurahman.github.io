@@ -13,8 +13,6 @@ resources: [oc.js]
 
 Most mine drains, pit-perimeter channels and diversion ditches are sized with one equation, Manning's, and a handful of checks. The calculation is simple; the judgement is in the inputs (above all the roughness *n*) and in the limits you hold the design to. This page does both: the calculator below runs in your browser, and the sections after it explain the equations, the optimisation and where the reference values come from.
 
-It continues the rainfall pages: [rainfall extremes and the risk a sump will overflow](../2026-11-29-rainfall-extremes/index.qmd) ends with a design flow, and this is where that flow gets a channel.
-
 ## Calculator
 
 All units are SI: metres, seconds, m³/s. Choose a lining to fill in a typical *n* and maximum velocity, or type your own values.
@@ -167,7 +165,7 @@ It reports the cheapest pair that meets every limit, next to the cheapest pair o
 
 The optimiser above treats width as a continuous variable and needs costs and a set of limits. **Mode 4** is the quick version for sizing a drain on site: give it the design flow, the lining (which sets *n*), the slope and the section type, and it lists the most likely buildable dimensions.
 
-1. **Choose the design flow.** Type it in, compute it with the rational method (*Q* = 0.278·*C*·*I*·*A*, with *I* in mm/h and *A* in km²), or start from a design daily rainfall *R*~24~ for the chosen return period and convert it to the intensity for the time of concentration with the Mononobe formula, as on the [rainfall extremes](../2026-11-29-rainfall-extremes/index.qmd) page.
+1. **Choose the design flow.** Type it in, compute it with the rational method (*Q* = 0.278·*C*·*I*·*A*, with *I* in mm/h and *A* in km²), or start from a design daily rainfall *R*~24~ for the chosen return period and convert it to the intensity for the time of concentration with the Mononobe formula.
 2. **Choose the section.** Rectangular, trapezoidal with your side slope *z*, or a V-drain with your *z*.
 3. **Read the list.** Press **Calculate**. Bottom widths step through buildable sizes (0.05, 0.10, 0.25 or 0.50 m), and up to 50 options can be listed. For each, the tool solves the normal depth at the design flow, adds freeboard and rounds the total depth up. Sections that would be near-critical (Froude number above 0.8) are dropped, and so are sections faster than the lining's maximum velocity, unless you untick that check. The rest are ranked by **total cross-section, flow plus freeboard**: the smallest section that carries the flow is the most economical to dig and line, whatever the unit costs. The table also gives *b*/*y*, so you can see how close each option is to the best hydraulic section, and the capacity each one actually provides at its rounded depth.
 
@@ -264,7 +262,7 @@ The stable side slope depends on the material and the depth, and in a mine it sh
 
 A typical sequence:
 
-1. Take the design flow from the hydrology, for example the rational-method peak flow for the chosen return period on the rainfall-extremes page.
+1. Take the design flow from the hydrology, for example the rational-method peak flow for the chosen return period.
 2. Pick the lining and its *n* for the condition the drain will be in between maintenance visits.
 3. Run **Optimise** with the site's limits: velocity range, maximum depth (often set by the bench or road geometry), corridor width and the freeboard rule. Then use **Find practical dimensions** to turn the answer into buildable sizes and compare the nearest alternatives.
 4. Check the result in **Normal depth** at the maximum *n* and, separately, at a low flow to see whether sediment will drop out.
