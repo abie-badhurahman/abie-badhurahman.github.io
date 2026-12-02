@@ -1,0 +1,180 @@
+---
+title: "Monte Carlo, worked through: sulfate in seepage from a PAF dump"
+description: "One small model, four uncertain inputs and 10,000 runs: how to set up a Monte Carlo simulation, how to read its output, and the mistakes that make the answer look more certain than it is. With an interactive model you can run in the browser."
+date: 2026-12-03
+categories: [uncertainty, statistics, mine water, acid mine drainage, tool]
+image: monte-carlo-dump-seepage.jpg
+toc: true
+toc-depth: 2
+bibliography: refs.bib
+link-citations: true
+html-table-processing: none
+resources: [mc.js, mc_dump_seepage.py]
+---
+
+A Monte Carlo simulation answers one question: *if I am unsure about the inputs, how unsure should I be about the answer?* You describe each uncertain input as a probability distribution, draw a random value from each, run the model, and repeat thousands of times [@metropolis1949]. The spread of the outputs is the uncertainty of the prediction. The method is old and simple. What makes it useful or misleading is almost entirely in the choices you make before pressing run.
+
+This page works through one example from start to finish. The earlier post on [bootstrap versus Monte Carlo](../2026-11-28-bootstrap-vs-monte-carlo/index.qmd) explains where the randomness comes from in each method; the one on [Gaussian process emulators](../2026-11-28-gp-emulator-vs-monte-carlo/index.qmd) covers what to do when the model is too slow to run thousands of times. Here the model is fast, so we can concentrate on the inputs and the reading of the output.
+
+## The model
+
+Take a waste dump that contains potentially acid-forming (PAF) material under a cover. Rain infiltrates through the cover, picks up the sulfate released by pyrite oxidation, and seeps out at the toe. A deliberately simple mass balance gives the sulfate concentration in the seepage:
+
+$$C = \frac{R \cdot M \cdot f_{fl}}{P \cdot f_{inf} \cdot A} \times 1000$$
+
+| Symbol | Meaning | Unit | Treated as |
+|---|---|---|---|
+| *R* | sulfate release rate from oxidation | kg SO₄/t/yr | uncertain |
+| *M* | mass of PAF material | t | uncertain |
+| *f*~fl~ | fraction of released sulfate flushed out each year | – | uncertain |
+| *f*~inf~ | fraction of rainfall that infiltrates the cover | – | uncertain |
+| *P* | rainfall | m/yr | fixed, 2.5 |
+| *A* | dump footprint | m² | fixed, 5 ha |
+
+The numerator is the sulfate load leaving the dump (kg/yr); the denominator is the seepage volume (m³/yr). Kilograms per cubic metre times 1,000 gives mg/L. Real dumps need a proper water balance and geochemistry; this model is only there to show the method.
+
+## Step 1: give each input a distribution with a reason
+
+The distribution is a statement about what you know. Each shape below was chosen for a reason that could be written in a methods section.
+
+- **Release rate *R*: lognormal**, median 0.15 kg/t/yr, σ~ln~ = 0.8. Oxidation rates from kinetic tests vary over orders of magnitude between samples and cannot be negative. A lognormal captures both. σ~ln~ = 0.8 means the central 90% spans roughly a factor of 14.
+- **PAF mass *M*: normal**, 1.2 ± 0.15 Mt. Tonnage error from the block model and surveys is roughly symmetric and small relative to the mean.
+- **Flushed fraction *f*~fl~: beta(2, 3)**. It is bounded between 0 and 1 and probably sits around 0.4, but with wide uncertainty. The beta family is the natural choice for a bounded fraction.
+- **Infiltration fraction *f*~inf~: uniform 0.05–0.30**. Here we only know a plausible range, so every value in it is treated as equally likely.
+
+The uniform is the honest choice when you only know a range, but it is also the most common way a Monte Carlo study smuggles in assumptions: the ends of the range become hard limits that the real system may not respect.
+
+## Step 2: run it
+
+Draw 10,000 values of each input, compute *C* for each set, and look at the 10,000 results. The figure shows the inputs on the top row and the result on the bottom row.
+
+![Top: the four input distributions, each from 10,000 draws. Bottom: (e) the simulated seepage sulfate on a log scale with P5, median, mean and P95; (f) the probability of exceeding a given concentration, with the inputs independent and with *f*~inf~ and *f*~fl~ correlated; (g) Spearman rank correlation of each input with the result. Synthetic inputs.](monte-carlo-dump-seepage.jpg){fig-alt="Seven-panel figure. Top row: histograms of a lognormal release rate, a normal PAF mass, a beta flushed fraction and a uniform infiltration fraction. Bottom row: a log-scale histogram of seepage sulfate with P5 440, median 3,112, mean 5,721 and P95 19,437 mg/L and a threshold at 2,000 mg/L; an exceedance curve showing probabilities of 0.65 independent and 0.67 correlated at the threshold; and a bar chart of Spearman correlations: R +0.69, f_fl +0.54, f_inf −0.39, M +0.10."}
+
+| Result (independent inputs) | Value |
+|---|---|
+| P5 / P50 / P95 | 440 / 3,112 / 19,437 mg/L |
+| Mean | 5,721 mg/L |
+| Probability of exceeding 2,000 mg/L | 0.65 |
+| A single run with central input values | 3,291 mg/L |
+
+The 2,000 mg/L line is an illustrative threshold, not a regulatory limit.
+
+## Step 3: read it properly
+
+**Report percentiles, not the mean.** The output is strongly right-skewed: the mean is almost twice the median. Two things cause this. *R* is lognormal, and *f*~inf~ sits in the denominator, so a small infiltration fraction produces a small volume of water and a very high concentration. A mean on its own would suggest a "typical" concentration that two thirds of the runs never reach. Give the median and a high percentile, or an exceedance probability against the value that matters.
+
+**A single best-guess run hides most of the answer.** Plugging central values into the model gives 3,291 mg/L, close to the median. That number is not wrong, but it says nothing about the one-in-twenty chance of exceeding about 19,000 mg/L, or the two-in-three chance of exceeding 2,000. Note also that the central-value run does not reproduce the mean of the outputs: for a non-linear model the output at the average inputs is not the average output.
+
+**Use the sensitivity to decide what to measure next.** Rank correlation between each input and the result (panel g) shows that *R* and *f*~fl~ control most of the spread. *M* hardly matters: tightening the tonnage estimate would barely narrow the prediction. More kinetic testing and better information on flushing would. Spearman correlation is a quick screen; for models with strong interactions a variance-based method such as Sobol indices is the better tool [@saltelli2008].
+
+**Check that the number of runs is enough.** The median settles after a few hundred runs, but tails need many more. Repeating the whole simulation 30 times with different seeds gives these spreads in P95:
+
+| Runs per simulation | P95 (mean of 30 repeats) | Spread between repeats (±1 s.d.) |
+|---|---|---|
+| 100 | 18,613 | 3,099 |
+| 1,000 | 18,878 | 1,588 |
+| 10,000 | 18,981 | 487 |
+| 100,000 | 19,031 | 123 |
+
+With 100 runs, the P95 alone carries an error of about ±16%. The error falls roughly with the square root of the number of runs, so ten times more runs buys about three times more precision. If the decision depends on a P99, you need more runs still.
+
+## Step 4: question the independence
+
+The base run samples all four inputs independently. That is rarely true. A dump that lets more rain in (high *f*~inf~) is also likely to flush more of its stored sulfate (high *f*~fl~): the two move together. Ignoring this lets the simulation pair a very dry dump with very strong flushing, a combination that produces the extreme concentrations in the upper tail.
+
+The figure's panel (f) repeats the run with a rank correlation of about 0.6 between *f*~inf~ and *f*~fl~, imposed with the Iman–Conover method, which re-pairs the samples without changing any input distribution [@iman1982]. The result:
+
+| Result | Independent | *f*~inf~–*f*~fl~ correlated (ρ ≈ 0.6) |
+|---|---|---|
+| P5 / P50 / P95 | 440 / 3,112 / 19,437 | 589 / 3,052 / 14,695 |
+| Mean | 5,721 | 4,814 |
+| P(exceed 2,000 mg/L) | 0.65 | 0.67 |
+
+The correlation narrows the distribution from both sides: P95 drops by a quarter. But the exceedance probability at 2,000 mg/L *rises* slightly, because that threshold lies below the median and a narrower distribution puts more of its mass above it. Whether a correlation makes a result "more" or "less" conservative depends on where the threshold sits. That is a reason to think about correlation, not to skip it.
+
+The correlation also changes the sensitivity ranking. With ρ = 0.6, the rank correlation of *f*~inf~ with the result falls from about −0.4 to about −0.1, because its effect is now partly cancelled by the matching rise in *f*~fl~. Move the correlation slider in the model below and watch panel (g) change. A sensitivity ranking is only as valid as the dependence structure behind it.
+
+## Try it yourself
+
+The model below runs the same simulation in your browser. Change any distribution, the number of runs, the threshold or the correlation between *f*~inf~ and *f*~fl~, and the results update. The same seed always gives the same runs; press **Run with a new seed** to see how much the answer moves from one simulation to the next. You can download every run as a CSV to check the numbers elsewhere.
+
+```{=html}
+<style>
+.mc{--t:#1f5f5b;--r:#b5523b;margin:8px 0 28px;font-size:14px}
+.mc .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 14px}
+.mc fieldset{border:1px solid rgba(31,95,91,.25);border-radius:6px;padding:10px 12px 12px;margin:0 0 12px}
+.mc legend{font-weight:700;font-size:14px;color:var(--t);padding:0 4px}
+.mc label{display:block;font-size:13px;font-weight:600}
+.mc label span{display:block;font-weight:400;opacity:.7;font-size:12px;margin:1px 0 3px}
+.mc input,.mc select{font:inherit;font-size:14px;padding:5px 7px;border:1px solid rgba(0,0,0,.25);border-radius:4px;background:transparent;color:inherit}
+.mc input,.mc select{display:block;width:100%;box-sizing:border-box}
+.mc input[type=range]{padding:0;border:0}
+.mc .out2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:10px}
+@media(max-width:760px){.mc .out2{grid-template-columns:1fr}}
+.mc .btns{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px}
+.mc .btns button{font:inherit;font-size:13px;border:1px solid var(--t);background:none;color:var(--t);border-radius:4px;padding:5px 12px;cursor:pointer}
+.mc .btns button.pri{background:var(--t);color:#fff}
+.mc .msg{font-size:13px;padding:7px 10px;background:rgba(31,95,91,.07);border-left:3px solid var(--t);margin:6px 0 10px}
+.mc .msg.warn{background:rgba(181,82,59,.08);border-color:var(--r)}
+.mc .out{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+.mc .out>div{min-width:0}
+.mc table{width:100%;border-collapse:collapse;font-size:14px}
+.mc td{padding:4px 6px;border-bottom:1px solid rgba(0,0,0,.08)}
+.mc td.v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.mc .sm{font-weight:400;opacity:.7;font-size:12px}
+.mc svg{width:100%;height:auto;display:block}
+@media(max-width:760px){.mc .out{grid-template-columns:1fr}}
+</style>
+<div class="mc" id="mc">
+<fieldset><legend>Site and run settings</legend><div class="grid">
+<label>Rainfall P <span>m/yr</span><input id="mcP" type="number" step="0.1" value="2.5"></label>
+<label>Dump footprint A <span>ha</span><input id="mcA" type="number" step="0.5" value="5"></label>
+<label>Number of runs N<select id="mcN"><option value="1000">1,000</option><option value="10000" selected>10,000</option><option value="50000">50,000</option></select></label>
+<label>Threshold <span>mg/L · illustrative</span><input id="mcThr" type="number" step="100" value="2000"></label>
+</div></fieldset>
+<fieldset><legend>Uncertain inputs</legend><div class="grid">
+<label>R median <span>kg SO₄/t/yr · lognormal</span><input id="mcRmed" type="number" step="0.01" value="0.15"></label>
+<label>R σ<sub>ln</sub> <span>spread of ln R</span><input id="mcRsd" type="number" step="0.05" value="0.8"></label>
+<label>M mean <span>Mt PAF · normal</span><input id="mcMm" type="number" step="0.05" value="1.2"></label>
+<label>M std. dev. <span>Mt</span><input id="mcMs" type="number" step="0.01" value="0.15"></label>
+<label>f<sub>fl</sub> beta α <span>flushed fraction</span><input id="mcBa" type="number" step="0.5" value="2"></label>
+<label>f<sub>fl</sub> beta β <span>mean = α/(α+β)</span><input id="mcBb" type="number" step="0.5" value="3"></label>
+<label>f<sub>inf</sub> min <span>infiltration fraction · uniform</span><input id="mcF0" type="number" step="0.01" value="0.05"></label>
+<label>f<sub>inf</sub> max<span>&nbsp;</span><input id="mcF1" type="number" step="0.01" value="0.30"></label>
+<label>Rank correlation f<sub>inf</sub>–f<sub>fl</sub>: <b id="mcRhoV">0.00</b> <span>0 = independent; &gt;0 = wetter dumps flush more</span><input id="mcRho" type="range" min="-0.9" max="0.9" step="0.05" value="0"></label>
+<label>Random seed <span>same seed = same runs</span><input id="mcSeed" type="number" step="1" value="42"></label>
+</div></fieldset>
+<div class="btns"><button type="button" class="pri" id="mcRerun">Run with a new seed</button><button type="button" id="mcCsv">Download runs (CSV)</button><button type="button" id="mcReset">Reset</button></div>
+<div class="msg" id="mcMsg"></div>
+<div class="out">
+<div><svg id="mcHist" viewBox="0 0 560 270" role="img" aria-label="Histogram of simulated seepage sulfate"></svg></div>
+<div><table id="mcTab"></table></div>
+</div>
+<div class="out2">
+<div><svg id="mcExc" viewBox="0 0 360 270" role="img" aria-label="Exceedance curve"></svg></div>
+<div><svg id="mcSens" viewBox="0 0 360 170" role="img" aria-label="Rank correlation of each input with sulfate"></svg></div>
+</div>
+</div>
+<script src="mc.js"></script>
+```
+
+The browser version draws its random numbers differently from the Python script, so the numbers match the figure closely but not exactly. Beta values are generated from two gamma variables with the Marsaglia–Tsang method [@marsaglia2000]. The confidence interval on the exceedance probability is the Wilson interval, which measures only the Monte Carlo sampling error, not the uncertainty in the input distributions themselves.
+
+## Where Monte Carlo misleads
+
+Monte Carlo propagates the uncertainty you describe. It cannot detect uncertainty you leave out [@morgan1990]. The common failures are:
+
+- **Distributions chosen for convenience.** A guessed uniform or triangular range produces an output band that looks quantitative but mostly reflects the guess. Where data exist, fit the distribution to them, or bootstrap them [@helsel2020].
+- **Correlated inputs sampled as independent.** As shown above, this changes the tails, and the tails are usually what the decision is about.
+- **Model error left out.** Every run uses the same model. If the model is wrong (here, for example, if sulfate is limited by gypsum solubility rather than by flushing), all 10,000 runs are wrong in the same way, and the output band does not show it.
+- **Too few runs for the statistic reported.** A P95 or P99 from a few hundred runs is itself highly uncertain.
+- **Results read as probabilities of real outcomes.** The exceedance probability of 0.65 is conditional on these distributions and this model. It is a statement about our state of knowledge, not a frequency that the dump will produce.
+
+None of this is a reason to avoid the method. A single deterministic run makes all the same assumptions and also hides them. Monte Carlo at least puts them on the table.
+
+*Synthetic inputs for illustration only. The Python script that reproduces every number and the figure is [available here](mc_dump_seepage.py) (numpy, SciPy, matplotlib).*
+
+## References
+
+::: {#refs}
+:::

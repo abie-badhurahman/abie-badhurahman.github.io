@@ -1,0 +1,180 @@
+---
+title: "Monte Carlo langkah demi langkah: sulfat dalam rembesan timbunan PAF"
+description: "Satu model sederhana, empat input tidak pasti dan 10.000 run: cara menyusun simulasi Monte Carlo, cara membaca hasilnya, dan kesalahan yang membuat jawabannya tampak lebih pasti daripada kenyataannya. Dilengkapi model interaktif yang berjalan di peramban."
+date: 2026-12-03
+lang: id
+categories: [ketidakpastian, statistika, air tambang, air asam tambang, alat]
+image: ../../../../thoughts/posts/2026-12-03-monte-carlo-dump-seepage/monte-carlo-dump-seepage.jpg
+toc: true
+toc-depth: 2
+bibliography: ../../../../thoughts/posts/2026-12-03-monte-carlo-dump-seepage/refs.bib
+link-citations: true
+html-table-processing: none
+---
+
+Simulasi Monte Carlo menjawab satu pertanyaan: *kalau saya tidak yakin dengan inputnya, seberapa tidak yakin seharusnya saya dengan jawabannya?* Setiap input yang tidak pasti dinyatakan sebagai distribusi peluang, satu nilai acak diambil dari masing-masing distribusi, model dijalankan, lalu langkah ini diulang ribuan kali [@metropolis1949]. Sebaran hasilnya adalah ketidakpastian prediksi. Metodenya lama dan sederhana. Berguna atau menyesatkannya hasil hampir seluruhnya ditentukan oleh pilihan yang dibuat sebelum simulasi dijalankan.
+
+Halaman ini membahas satu contoh dari awal sampai akhir. Tulisan sebelumnya tentang [bootstrap dan Monte Carlo](../2026-11-28-bootstrap-vs-monte-carlo/index.qmd) menjelaskan dari mana keacakan berasal pada masing-masing metode; tulisan tentang [emulator Gaussian process](../2026-11-28-gp-emulator-vs-monte-carlo/index.qmd) membahas apa yang dilakukan bila model terlalu lambat untuk dijalankan ribuan kali. Di sini modelnya cepat, sehingga kita bisa fokus pada input dan cara membaca hasil.
+
+## Model
+
+Bayangkan timbunan batuan penutup yang berisi material berpotensi membentuk asam (PAF) di bawah lapisan penutup. Air hujan menembus penutup, membawa sulfat hasil oksidasi pirit, lalu keluar sebagai rembesan di kaki timbunan. Neraca massa yang sengaja dibuat sederhana memberikan konsentrasi sulfat dalam rembesan:
+
+$$C = \frac{R \cdot M \cdot f_{fl}}{P \cdot f_{inf} \cdot A} \times 1000$$
+
+| Simbol | Arti | Satuan | Diperlakukan sebagai |
+|---|---|---|---|
+| *R* | laju pelepasan sulfat dari oksidasi | kg SO₄/t/tahun | tidak pasti |
+| *M* | massa material PAF | t | tidak pasti |
+| *f*~fl~ | fraksi sulfat terlepas yang tergelontor keluar setiap tahun | – | tidak pasti |
+| *f*~inf~ | fraksi curah hujan yang menembus penutup | – | tidak pasti |
+| *P* | curah hujan | m/tahun | tetap, 2,5 |
+| *A* | luas tapak timbunan | m² | tetap, 5 ha |
+
+Pembilang adalah beban sulfat yang keluar dari timbunan (kg/tahun); penyebut adalah volume rembesan (m³/tahun). Kilogram per meter kubik dikali 1.000 menghasilkan mg/L. Timbunan sungguhan memerlukan neraca air dan geokimia yang layak; model ini hanya untuk memperlihatkan metodenya.
+
+## Langkah 1: beri setiap input distribusi yang beralasan
+
+Distribusi adalah pernyataan tentang apa yang kita ketahui. Setiap bentuk di bawah dipilih dengan alasan yang bisa ditulis di bagian metode.
+
+- **Laju pelepasan *R*: lognormal**, median 0,15 kg/t/tahun, σ~ln~ = 0,8. Laju oksidasi dari uji kinetik bervariasi beberapa orde besaran antarsampel dan tidak mungkin negatif. Lognormal menangkap keduanya. σ~ln~ = 0,8 berarti 90% nilai di tengah mencakup rentang kira-kira 14 kali lipat.
+- **Massa PAF *M*: normal**, 1,2 ± 0,15 Mt. Galat tonase dari model blok dan survei kurang lebih simetris dan kecil dibandingkan rata-ratanya.
+- **Fraksi tergelontor *f*~fl~: beta(2, 3)**. Nilainya terbatas antara 0 dan 1 dan kemungkinan sekitar 0,4, tetapi dengan ketidakpastian lebar. Keluarga beta adalah pilihan wajar untuk fraksi yang terbatas.
+- **Fraksi infiltrasi *f*~inf~: seragam 0,05–0,30**. Di sini kita hanya tahu rentang yang masuk akal, sehingga setiap nilai di dalamnya dianggap sama mungkinnya.
+
+Distribusi seragam adalah pilihan yang jujur bila yang diketahui hanya rentang, tetapi juga cara paling umum sebuah studi Monte Carlo menyelundupkan asumsi: ujung-ujung rentang menjadi batas keras yang belum tentu dipatuhi sistem sebenarnya.
+
+## Langkah 2: jalankan
+
+Ambil 10.000 nilai untuk setiap input, hitung *C* untuk setiap set, lalu amati 10.000 hasilnya. Gambar menunjukkan input di baris atas dan hasil di baris bawah.
+
+![Atas: empat distribusi input, masing-masing dari 10.000 pengambilan. Bawah: (e) sulfat rembesan hasil simulasi pada skala log dengan P5, median, rata-rata dan P95; (f) peluang melampaui suatu konsentrasi, dengan input independen dan dengan *f*~inf~ dan *f*~fl~ berkorelasi; (g) korelasi peringkat Spearman setiap input dengan hasil. Input sintetis. Label gambar dalam bahasa Inggris.](../../../../thoughts/posts/2026-12-03-monte-carlo-dump-seepage/monte-carlo-dump-seepage.jpg){fig-alt="Gambar tujuh panel. Baris atas: histogram laju pelepasan lognormal, massa PAF normal, fraksi tergelontor beta dan fraksi infiltrasi seragam. Baris bawah: histogram sulfat rembesan skala log dengan P5 440, median 3.112, rata-rata 5.721 dan P95 19.437 mg/L serta ambang 2.000 mg/L; kurva pelampauan dengan peluang 0,65 (independen) dan 0,67 (berkorelasi) pada ambang; dan diagram batang korelasi Spearman: R +0,69, f_fl +0,54, f_inf −0,39, M +0,10."}
+
+| Hasil (input independen) | Nilai |
+|---|---|
+| P5 / P50 / P95 | 440 / 3.112 / 19.437 mg/L |
+| Rata-rata | 5.721 mg/L |
+| Peluang melampaui 2.000 mg/L | 0,65 |
+| Satu run dengan nilai tengah input | 3.291 mg/L |
+
+Garis 2.000 mg/L adalah ambang ilustratif, bukan baku mutu.
+
+## Langkah 3: baca dengan benar
+
+**Laporkan persentil, bukan rata-rata.** Hasilnya sangat menceng ke kanan: rata-rata hampir dua kali median. Ada dua penyebab. *R* berdistribusi lognormal, dan *f*~inf~ ada di penyebut, sehingga fraksi infiltrasi yang kecil menghasilkan volume air sedikit dan konsentrasi sangat tinggi. Rata-rata saja akan memberi kesan konsentrasi "tipikal" yang tidak pernah dicapai oleh dua pertiga run. Laporkan median dan persentil tinggi, atau peluang pelampauan terhadap nilai yang menentukan.
+
+**Satu run "tebakan terbaik" menyembunyikan sebagian besar jawaban.** Memasukkan nilai tengah ke model menghasilkan 3.291 mg/L, dekat dengan median. Angka itu tidak salah, tetapi tidak mengatakan apa pun tentang peluang satu banding dua puluh untuk melampaui sekitar 19.000 mg/L, atau peluang dua banding tiga untuk melampaui 2.000. Perhatikan juga bahwa run nilai tengah tidak sama dengan rata-rata hasil: pada model tak linear, keluaran pada input rata-rata bukan rata-rata keluaran.
+
+**Gunakan sensitivitas untuk menentukan apa yang perlu diukur berikutnya.** Korelasi peringkat antara setiap input dan hasil (panel g) menunjukkan bahwa *R* dan *f*~fl~ mengendalikan sebagian besar sebaran. *M* hampir tidak berpengaruh: mempersempit estimasi tonase nyaris tidak mempersempit prediksi. Uji kinetik tambahan dan informasi yang lebih baik tentang penggelontoran akan berpengaruh. Korelasi Spearman adalah penyaringan cepat; untuk model dengan interaksi kuat, metode berbasis varians seperti indeks Sobol lebih tepat [@saltelli2008].
+
+**Periksa apakah jumlah run sudah cukup.** Median sudah stabil setelah beberapa ratus run, tetapi ekor distribusi memerlukan jauh lebih banyak. Mengulang seluruh simulasi 30 kali dengan seed berbeda memberikan sebaran P95 berikut:
+
+| Run per simulasi | P95 (rata-rata 30 ulangan) | Sebaran antarulangan (±1 simpangan baku) |
+|---|---|---|
+| 100 | 18.613 | 3.099 |
+| 1.000 | 18.878 | 1.588 |
+| 10.000 | 18.981 | 487 |
+| 100.000 | 19.031 | 123 |
+
+Dengan 100 run, P95 sendiri mengandung galat sekitar ±16%. Galat turun kira-kira sebanding dengan akar kuadrat jumlah run, sehingga sepuluh kali lebih banyak run hanya memberi presisi kira-kira tiga kali lebih baik. Bila keputusan bergantung pada P99, diperlukan run yang lebih banyak lagi.
+
+## Langkah 4: pertanyakan asumsi independen
+
+Run dasar mengambil keempat input secara independen. Itu jarang benar. Timbunan yang meloloskan lebih banyak air hujan (*f*~inf~ tinggi) kemungkinan juga menggelontorkan lebih banyak sulfat yang tersimpan (*f*~fl~ tinggi): keduanya bergerak bersama. Mengabaikan hal ini membuat simulasi memasangkan timbunan yang sangat kering dengan penggelontoran yang sangat kuat, kombinasi yang menghasilkan konsentrasi ekstrem di ekor atas.
+
+Panel (f) pada gambar mengulang run dengan korelasi peringkat sekitar 0,6 antara *f*~inf~ dan *f*~fl~, yang diterapkan dengan metode Iman–Conover. Metode ini memasangkan ulang sampel tanpa mengubah distribusi input mana pun [@iman1982]. Hasilnya:
+
+| Hasil | Independen | *f*~inf~–*f*~fl~ berkorelasi (ρ ≈ 0,6) |
+|---|---|---|
+| P5 / P50 / P95 | 440 / 3.112 / 19.437 | 589 / 3.052 / 14.695 |
+| Rata-rata | 5.721 | 4.814 |
+| P(melampaui 2.000 mg/L) | 0,65 | 0,67 |
+
+Korelasi mempersempit distribusi dari kedua sisi: P95 turun seperempat. Namun peluang pelampauan pada 2.000 mg/L justru *naik* sedikit, karena ambang itu berada di bawah median dan distribusi yang lebih sempit menempatkan lebih banyak massanya di atas ambang. Apakah korelasi membuat hasil "lebih" atau "kurang" konservatif bergantung pada letak ambang. Itu alasan untuk memikirkan korelasi, bukan untuk mengabaikannya.
+
+Korelasi juga mengubah urutan sensitivitas. Dengan ρ = 0,6, korelasi peringkat *f*~inf~ dengan hasil turun dari sekitar −0,4 menjadi sekitar −0,1, karena pengaruhnya kini sebagian dinetralkan oleh kenaikan *f*~fl~ yang menyertainya. Geser penggeser korelasi pada model di bawah dan perhatikan grafik sensitivitasnya berubah. Urutan sensitivitas hanya sahih sejauh struktur ketergantungan di baliknya benar.
+
+## Coba sendiri
+
+Model di bawah menjalankan simulasi yang sama di peramban Anda. Ubah distribusi mana pun, jumlah run, ambang atau korelasi antara *f*~inf~ dan *f*~fl~, dan hasilnya langsung diperbarui. Seed yang sama selalu menghasilkan run yang sama; tekan **Jalankan dengan seed baru** untuk melihat seberapa jauh jawabannya bergeser dari satu simulasi ke simulasi berikutnya. Semua run bisa diunduh sebagai CSV untuk diperiksa di tempat lain.
+
+```{=html}
+<style>
+.mc{--t:#1f5f5b;--r:#b5523b;margin:8px 0 28px;font-size:14px}
+.mc .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 14px}
+.mc fieldset{border:1px solid rgba(31,95,91,.25);border-radius:6px;padding:10px 12px 12px;margin:0 0 12px}
+.mc legend{font-weight:700;font-size:14px;color:var(--t);padding:0 4px}
+.mc label{display:block;font-size:13px;font-weight:600}
+.mc label span{display:block;font-weight:400;opacity:.7;font-size:12px;margin:1px 0 3px}
+.mc input,.mc select{font:inherit;font-size:14px;padding:5px 7px;border:1px solid rgba(0,0,0,.25);border-radius:4px;background:transparent;color:inherit}
+.mc input,.mc select{display:block;width:100%;box-sizing:border-box}
+.mc input[type=range]{padding:0;border:0}
+.mc .out2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:10px}
+@media(max-width:760px){.mc .out2{grid-template-columns:1fr}}
+.mc .btns{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px}
+.mc .btns button{font:inherit;font-size:13px;border:1px solid var(--t);background:none;color:var(--t);border-radius:4px;padding:5px 12px;cursor:pointer}
+.mc .btns button.pri{background:var(--t);color:#fff}
+.mc .msg{font-size:13px;padding:7px 10px;background:rgba(31,95,91,.07);border-left:3px solid var(--t);margin:6px 0 10px}
+.mc .msg.warn{background:rgba(181,82,59,.08);border-color:var(--r)}
+.mc .out{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+.mc .out>div{min-width:0}
+.mc table{width:100%;border-collapse:collapse;font-size:14px}
+.mc td{padding:4px 6px;border-bottom:1px solid rgba(0,0,0,.08)}
+.mc td.v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.mc .sm{font-weight:400;opacity:.7;font-size:12px}
+.mc svg{width:100%;height:auto;display:block}
+@media(max-width:760px){.mc .out{grid-template-columns:1fr}}
+</style>
+<div class="mc" id="mc">
+<fieldset><legend>Lokasi dan pengaturan run</legend><div class="grid">
+<label>Curah hujan P <span>m/tahun</span><input id="mcP" type="number" step="0.1" value="2.5"></label>
+<label>Luas tapak timbunan A <span>ha</span><input id="mcA" type="number" step="0.5" value="5"></label>
+<label>Jumlah run N<select id="mcN"><option value="1000">1,000</option><option value="10000" selected>10,000</option><option value="50000">50,000</option></select></label>
+<label>Ambang <span>mg/L · ilustratif</span><input id="mcThr" type="number" step="100" value="2000"></label>
+</div></fieldset>
+<fieldset><legend>Input tidak pasti</legend><div class="grid">
+<label>R median <span>kg SO₄/t/tahun · lognormal</span><input id="mcRmed" type="number" step="0.01" value="0.15"></label>
+<label>R σ<sub>ln</sub> <span>sebaran ln R</span><input id="mcRsd" type="number" step="0.05" value="0.8"></label>
+<label>M rata-rata <span>Mt PAF · normal</span><input id="mcMm" type="number" step="0.05" value="1.2"></label>
+<label>M simpangan baku <span>Mt</span><input id="mcMs" type="number" step="0.01" value="0.15"></label>
+<label>f<sub>fl</sub> beta α <span>fraksi tergelontor</span><input id="mcBa" type="number" step="0.5" value="2"></label>
+<label>f<sub>fl</sub> beta β <span>rata-rata = α/(α+β)</span><input id="mcBb" type="number" step="0.5" value="3"></label>
+<label>f<sub>inf</sub> min <span>fraksi infiltrasi · uniform</span><input id="mcF0" type="number" step="0.01" value="0.05"></label>
+<label>f<sub>inf</sub> maks<span>&nbsp;</span><input id="mcF1" type="number" step="0.01" value="0.30"></label>
+<label>Korelasi peringkat f<sub>inf</sub>–f<sub>fl</sub>: <b id="mcRhoV">0.00</b> <span>0 = independen; &gt;0 = timbunan lebih basah lebih banyak tergelontor</span><input id="mcRho" type="range" min="-0.9" max="0.9" step="0.05" value="0"></label>
+<label>Seed acak <span>seed sama = run sama</span><input id="mcSeed" type="number" step="1" value="42"></label>
+</div></fieldset>
+<div class="btns"><button type="button" class="pri" id="mcRerun">Jalankan dengan seed baru</button><button type="button" id="mcCsv">Unduh hasil run (CSV)</button><button type="button" id="mcReset">Atur ulang</button></div>
+<div class="msg" id="mcMsg"></div>
+<div class="out">
+<div><svg id="mcHist" viewBox="0 0 560 270" role="img" aria-label="Histogram sulfat rembesan hasil simulasi"></svg></div>
+<div><table id="mcTab"></table></div>
+</div>
+<div class="out2">
+<div><svg id="mcExc" viewBox="0 0 360 270" role="img" aria-label="Kurva pelampauan"></svg></div>
+<div><svg id="mcSens" viewBox="0 0 360 170" role="img" aria-label="Korelasi peringkat tiap input dengan sulfat"></svg></div>
+</div>
+</div>
+<script src="../../../../thoughts/posts/2026-12-03-monte-carlo-dump-seepage/mc.js"></script>
+```
+
+Versi peramban membangkitkan bilangan acak dengan cara yang berbeda dari skrip Python, sehingga angkanya mendekati gambar tetapi tidak persis sama. Nilai beta dibangkitkan dari dua variabel gamma dengan metode Marsaglia–Tsang [@marsaglia2000]. Selang kepercayaan untuk peluang pelampauan adalah selang Wilson, yang hanya mengukur galat pengambilan sampel Monte Carlo, bukan ketidakpastian distribusi input itu sendiri.
+
+## Kapan Monte Carlo menyesatkan
+
+Monte Carlo merambatkan ketidakpastian yang Anda gambarkan. Ia tidak bisa mendeteksi ketidakpastian yang Anda tinggalkan [@morgan1990]. Kegagalan yang umum:
+
+- **Distribusi dipilih karena praktis.** Rentang seragam atau segitiga hasil tebakan menghasilkan pita keluaran yang tampak kuantitatif tetapi sebagian besar hanya mencerminkan tebakan itu. Bila ada data, cocokkan distribusinya dengan data, atau lakukan bootstrap [@helsel2020].
+- **Input yang berkorelasi diambil secara independen.** Seperti terlihat di atas, ini mengubah ekor distribusi, padahal ekor itulah yang biasanya menjadi dasar keputusan.
+- **Galat model diabaikan.** Setiap run memakai model yang sama. Bila modelnya keliru (di sini, misalnya, bila sulfat dibatasi oleh kelarutan gipsum, bukan oleh penggelontoran), seluruh 10.000 run keliru dengan cara yang sama, dan pita keluarannya tidak memperlihatkannya.
+- **Run terlalu sedikit untuk statistik yang dilaporkan.** P95 atau P99 dari beberapa ratus run sendiri sangat tidak pasti.
+- **Hasil dibaca sebagai peluang kejadian nyata.** Peluang pelampauan 0,65 bersyarat pada distribusi dan model ini. Itu pernyataan tentang tingkat pengetahuan kita, bukan frekuensi yang akan dihasilkan timbunan.
+
+Semua ini bukan alasan untuk menghindari metodenya. Satu run deterministik membuat asumsi yang sama persis dan juga menyembunyikannya. Monte Carlo setidaknya menaruh asumsi itu di atas meja.
+
+*Input sintetis, hanya untuk ilustrasi. Skrip Python yang menghasilkan ulang semua angka dan gambar [tersedia di sini](../../../../thoughts/posts/2026-12-03-monte-carlo-dump-seepage/mc_dump_seepage.py) (numpy, SciPy, matplotlib).*
+
+## Referensi
+
+::: {#refs}
+:::
