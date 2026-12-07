@@ -10,6 +10,7 @@ website:
   description: "Mining environment research — acid mine drainage, hydrogeochemistry, pit lakes and mine closure."
   site-url: https://abie-badhurahman.github.io   # change after creating the GitHub repo
   repo-url: https://github.com/abie-badhurahman/abie-badhurahman.github.io
+  favicon: files/favicon.png
   open-graph: true
   search: true
   draft-mode: gone
@@ -43,6 +44,7 @@ format:
   html:
     theme:
       light: [cosmo, styles.scss]
+    include-in-header: _head.html
     include-after-body: _lang.html
     toc: true
     code-fold: true
