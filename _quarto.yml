@@ -24,10 +24,12 @@ website:
         text: Research
       - href: publications.qmd
         text: Publications
+      - href: modelling/index.qmd
+        text: Modelling
       - href: thoughts/index.qmd
         text: Thoughts
       - href: moojaboo/index.qmd
-        text: Mining with Moojaboo
+        text: Moojaboo
     right:
       - icon: envelope
         href: mailto:abiebadhurahman@gmail.com

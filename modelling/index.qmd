@@ -1,0 +1,11 @@
+---
+title: "Modelling"
+description: "Interactive models for mining environment problems. They run in your browser, with nothing to install."
+toc: false
+---
+
+## [Catchment sandbox lite](catchment-sandbox/index.qmd)
+
+[![](catchment-sandbox/catchment-sandbox.jpg){fig-alt="3D terrain block with the catchments of a pit and a dump outlined in colour" width="100%" style="max-width:720px"}](catchment-sandbox/index.qmd)
+
+Shape a landscape, place a pit and a dump, and see how the catchments change. [Read more and open it](catchment-sandbox/index.qmd).

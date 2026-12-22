@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<!-- Catchment sandbox lite. Copyright (c) 2026 Abie Badhurahman - CoRE MEMC. All rights reserved. See ../LICENSE.txt -->
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Catchment sandbox lite</title>
+<meta name="description" content="Light 3D tool for catchment delineation before and after mining. Generate or sculpt terrain or load an ESRI ASCII DEM, see natural catchments, outlets and sub-catchments, place pits and dumps, then see the disturbed catchments and the area change at each outlet. Hillshaded 3D block with contours beside a control panel. Also: watershed delineation, pit and dump catchment comparison.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17191c);--ink:light-dark(#1b1d20,#eceeed);--soft:light-dark(#5b6066,#a9afb5);--line:light-dark(#d9dcde,#363a3f);--fill:light-dark(#f0f2f2,#24272b);--sky:light-dark(#d5dbdc,#0f1113);--pit:light-dark(#b0124f,#ff7aa8);--dump:light-dark(#9a5a00,#f0a840);--water:light-dark(#0768a3,#62bdf2);--key:light-dark(#1b1d20,#eceeed);--on:light-dark(#fff,#17191c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.1;margin:0}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#app{display:grid;grid-template-columns:minmax(0,1fr) 420px;height:100%}
+#stage{position:relative;background:var(--sky);overflow:hidden;touch-action:none}
+#stage canvas{display:block;position:absolute;inset:0;touch-action:none}
+.w{white-space:pre}@media(max-width:860px),(max-height:520px){.w{display:none}#bar>button{gap:0}}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#labels b{position:absolute;left:0;top:0;font:600 14px/1.15 "Barlow Semi Condensed",sans-serif;background:#fff;color:#1b1d20;padding:3px 7px;border-radius:3px;white-space:nowrap;text-align:center}
+#labels b.pit{background:#b0124f;color:#fff}#labels b.dump{background:#8a5000;color:#fff}#labels b.pond{background:#0768a3;color:#fff}#labels b.warn{background:#1b1d20;color:#fff}
+#bar{position:absolute;left:16px;bottom:16px;right:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none}
+#bar>button,#more>*{pointer-events:auto;background:var(--bg);border-radius:6px;min-height:44px;border:0;padding:0 14px;display:flex;align-items:center;gap:8px;font-size:15px}
+#bar button{cursor:pointer;font-weight:600}
+#bar input{width:90px}#more{display:contents}#bar #layers,#grab{display:none}#bar>button{gap:0}#bar label{white-space:nowrap}
+#busy{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--key);color:var(--on);border-radius:6px;padding:10px 18px;font-weight:600;pointer-events:none}
+input[type=range]{touch-action:pan-y}
+#key{position:absolute;right:16px;bottom:16px;width:208px;background:var(--bg);border-radius:6px;padding:9px 12px 8px;font-size:13px;line-height:1.25;pointer-events:none;font-variant-numeric:tabular-nums}
+#ramp{height:12px;border-radius:2px;margin:5px 0 3px}#rl{display:flex;justify-content:space-between}#key small{font-size:13px;color:var(--soft)}
+#sb{margin-top:9px}#sb div{height:7px;border:1.5px solid var(--ink);background:linear-gradient(90deg,var(--ink) 50%,var(--bg) 50%)}#sb p{position:relative;height:17px;margin:2px 0 0;font-size:13px;color:var(--ink)}
+#bar select{width:auto;border:0;font-size:15px;font-weight:600}
+#key{bottom:72px}
+
+.cr{font-size:13px;font-weight:500}#stage .cr{position:absolute;top:16px;left:50%;transform:translateX(-50%);background:var(--bg);border-radius:6px;padding:6px 12px;pointer-events:none;white-space:nowrap}
+
+#probe{position:absolute;left:16px;top:16px;background:var(--bg);border-radius:6px;padding:7px 12px;font-size:14px;pointer-events:none;font-variant-numeric:tabular-nums}
+#north{position:absolute;right:16px;top:16px;width:44px;height:44px;pointer-events:none}
+#wait{position:absolute;inset:0;display:grid;place-content:center;font-weight:600;pointer-events:none}
+#panel{display:flex;flex-direction:column;height:100%;min-height:0;border-left:1px solid var(--line)}
+#head{padding:18px 20px 0}
+#head div{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1{font-size:26px}
+.sq{background:none;border:0;min-width:44px;height:44px;cursor:pointer;font-weight:600;font-size:15px;color:var(--soft)}.sq:disabled{opacity:.35;cursor:default}
+#tabs{display:flex;overflow-x:auto;border-bottom:1px solid var(--line);margin:8px -20px 0;padding:0 14px;scrollbar-width:none}
+#tabs button{flex:none;background:none;border:0;border-bottom:4px solid transparent;padding:0 3px;height:46px;font:600 14px "Barlow Semi Condensed",Barlow,sans-serif;color:var(--soft);cursor:pointer}
+#tabs button[aria-selected=true]{color:var(--ink);border-color:var(--key)}
+#body{flex:1;overflow-y:auto;padding:18px 20px 40px}
+section{display:none}section.on{display:block}
+h2{font-size:21px;margin:0 0 6px}h3{font-size:18px;margin:24px 0 6px}
+p{margin:0 0 12px;color:var(--soft);font-size:15px}
+.row{display:grid;grid-template-columns:1fr auto;align-items:center;margin:4px 0;font-size:15px}
+.row output{font-weight:600;font-variant-numeric:tabular-nums}
+.row input[type=range]{grid-column:1/-1;width:100%;height:30px;margin:0;accent-color:var(--key)}
+select{width:100%;height:44px;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:0 10px;font-size:16px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.btn{min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--bg);border-radius:6px;font-weight:600;font-size:15px;cursor:pointer;display:inline-flex;align-items:center}
+.btn[aria-pressed=true],.btn.go{background:var(--key);color:var(--on);border-color:var(--key)}
+.btn:disabled{opacity:.4}
+.tog{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px;cursor:pointer}.tog input{width:20px;height:20px;accent-color:var(--key);flex:none}
+table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums;margin:6px 0 12px}
+th{font-weight:500;color:var(--soft);text-align:right;font-size:14px;vertical-align:bottom;line-height:1.2}td{text-align:right}
+th,td{padding:6px 0 6px 8px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left;padding-left:0;font-weight:600}
+i.sw{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:7px;vertical-align:-1px}
+.big{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:10px 0 14px}
+.big div{font-size:14px;color:var(--soft);line-height:1.25}.big b{display:block;font:700 28px/1.1 "Barlow Semi Condensed",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.flag{background:var(--fill);border-radius:6px;padding:10px 12px;margin:0 0 8px;font-size:15px;color:var(--ink)}
+.flag b{display:block}
+.pond{border-top:1px solid var(--line);padding:12px 0}.pond h4{margin:0 0 4px;font:700 18px/1.2 "Barlow Semi Condensed",sans-serif}
+.pond dl{display:grid;grid-template-columns:1fr auto;gap:3px 10px;margin:0;font-size:15px}.pond dt{color:var(--soft)}.pond dd{margin:0;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.key span{display:inline-flex;align-items:center;gap:6px;margin:0 14px 6px 0;font-size:14px}.key u{width:22px;height:4px;border-radius:2px;display:block}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+details li{font-size:15px;margin:0 0 7px;color:var(--soft)}details ul{padding-left:18px;margin:0}
+@media(max-width:860px) and (min-height:521px){
+#app{display:flex;flex-direction:column}#stage{flex:1;min-height:0}
+#panel{border:0;height:var(--ph,50%);flex:none;border-radius:14px 14px 0 0;margin-top:-14px;background:var(--bg);position:relative;z-index:2;box-shadow:0 -2px 10px #0003}
+#grab{display:block;flex:none;width:100%;height:28px;border:0;background:none;cursor:grab;touch-action:none;padding:0}#grab::before{content:"";display:block;width:44px;height:5px;border-radius:3px;background:var(--soft);opacity:.55;margin:0 auto}
+#head{padding:0 16px}h1{font-size:20px}.sq{height:40px}#tabs{margin:0 -16px;padding:0 6px}#tabs button{flex:1;font-size:15px}
+#body{padding:14px 16px 32px}.btn{min-height:46px}
+#stage .cr{left:8px;top:8px;transform:none;padding:3px 8px}#probe{left:8px;top:38px;font-size:13px;padding:4px 9px}#north{right:8px;top:8px;width:38px;height:38px}
+#bar{left:8px;bottom:22px;right:170px;gap:6px}#bar>button{padding:0 12px}#bar #layers{display:flex}#more{display:none}#more.on{display:flex;flex-direction:column;gap:6px;position:absolute;left:0;bottom:50px}#more>*{padding:0 12px}#bar #more input{width:110px}
+#key{right:8px;bottom:22px;width:150px;padding:6px 9px}#key small{display:none}#sb{margin-top:5px}
+#labels b{font-size:13px;padding:2px 5px}}
+@media(max-height:520px){#app{grid-template-columns:minmax(0,1fr) minmax(280px,38%)}#head{padding:6px 14px 0}h1{font-size:18px}.sq{height:36px}#tabs{margin:0 -14px;padding:0 6px}#tabs button{height:38px}#body{padding:10px 14px 24px}
+#stage .cr{left:8px;top:8px;transform:none;padding:3px 8px}#probe{left:8px;top:38px;font-size:13px;padding:4px 9px}#north{right:8px;top:8px;width:38px;height:38px}
+#bar{left:8px;bottom:8px;right:170px;gap:6px}#bar>button{padding:0 12px}#bar #layers{display:flex}#more{display:none}#more.on{display:flex;flex-direction:column;gap:6px;position:absolute;left:0;bottom:50px}
+#key{right:8px;bottom:8px;width:150px;padding:6px 9px}#key small{display:none}#sb{margin-top:5px}#labels b{font-size:13px;padding:2px 5px}}
+</style>
+<div id="app">
+<div id="stage"><div id="wait">Eroding a landscape…</div><div id="labels"></div><div id="probe" hidden></div>
+<svg id="north" viewBox="-22 -22 44 44" aria-label="North arrow"><circle r="21" style="fill:var(--bg)"/><g id="needle"><path d="M0-17 6 3 0 0-6 3Z" style="fill:var(--ink)"/><text y="15" text-anchor="middle" style="font:700 13px Barlow,sans-serif;fill:var(--ink)">N</text></g></svg>
+<div class="cr">© 2026 Abie Badhurahman – CoRE MEMC</div>
+<div id="bar"><button id="v3">3D<span class="w">&nbsp;view</span></button><button id="vtop">Plan<span class="w">&nbsp;view</span></button><button id="layers" aria-expanded="false" aria-controls="more">Display</button><div id="more"><label>Vertical ×<output id="veo">1.5</output><input id="ve" type="range" min="1" max="4" step=".25" value="1.5"></label><select id="shade" aria-label="Ground colour"><option value="z">Colour: elevation</option><option value="hand">Colour: height above stream</option><option value="none">Colour: off</option></select></div></div>
+<div id="busy" role="status" hidden>Working…</div>
+<div id="key"><div id="kr"><span id="kt"></span><div id="ramp"></div><div id="rl"></div><small>Auto stretch, 2–98% in view</small></div><div id="sb"><div id="sbar"></div><p id="sl"></p></div></div></div>
+<div id="panel"><button id="grab" aria-label="Resize the panel: drag, or tap to switch size"></button><div id="head"><div><h1>Catchment sandbox lite</h1><span style="white-space:nowrap"><button class="sq" id="undo">Undo</button><button class="sq" id="redo">Redo</button></span></div>
+<div id="tabs" role="tablist"></div></div>
+<div id="body">
+<section id="s-terrain"><h2>Shape the ground</h2><p>Generated landscapes are eroded by simulated rivers, so they have real valleys and divides. Sculpt on top, or load your own DEM. Rivers leave wherever the ground lets them.</p>
+<label for="preset" class="row"><span>Landscape</span></label><select id="preset"></select>
+<div class="btns"><button class="btn go" id="random">Random terrain</button><button class="btn" id="reseed">Same type, new shape</button></div>
+<div data-r="relief"></div><div data-r="nout"></div>
+<div class="btns"><label class="btn" for="demfile" tabindex="0">Load DEM (.asc)</label><input id="demfile" type="file" accept=".asc,.txt,.grd" hidden></div><p id="demmsg"></p>
+<label class="row" for="fine"><span>Model detail</span></label><select id="fine"><option value="0">Fast, 15 m cells</option><option value="1">Fine, 10 m cells</option></select>
+<h3>Sculpt</h3><div class="btns" id="brushes"></div><div data-r="br"></div><div data-r="bs"></div><p>With a brush on, drag on the terrain. Choose “Look around” to rotate again. On a touch screen, one finger turns the view, two fingers zoom and move it, and a tap reads the height and catchment.</p></section>
+<section id="s-natural"><h2>Natural catchments</h2><p>Before any mining. Each colour drains to one outlet, marked with a dot. Water may leave anywhere along the edge, so sculpting the ground can move, add or remove outlets.</p>
+<div class="btns" id="detail"></div><div data-r="thr"></div><div data-r="minha"></div><div id="o-basin"></div><div data-r="deep"></div><label class="tog"><input type="checkbox" id="sep">Treat flagged basins as separate, closed catchments</label><div id="o-natural"></div></section>
+<section id="s-mine"><h2>Pit and dump plan</h2><p>Drag a pit or dump on the terrain to move it. Bench faces run until they meet natural ground.</p>
+<div class="btns"><button class="btn" id="addpit">Add pit</button><button class="btn" id="adddump">Add dump</button></div><div class="btns" id="objlist"></div><div id="objform"></div><div id="o-mine"></div></section>
+<section id="s-disturbed"><h2>Disturbed catchments</h2><p>All ground that drains to the mine, split by where the water ends up. Solid colour is mined ground, pale is upslope ground, and stripes mark upslope water a channel takes away. River outlets shows the same surface coloured by where rivers leave.</p>
+<div class="btns" id="dview"></div><div id="o-dc"></div><label class="tog"><input type="checkbox" id="divp">Divert upslope water around the mine</label><label class="tog"><input type="checkbox" id="toe">Collect dump runoff in a toe drain</label><div data-r="mainha"></div><div class="key"><span><u style="background:#1573b5"></u>Clean flow</span><span><u style="background:#c4560a"></u>Dirty flow</span><span><u style="background:#12308f;height:6px"></u>Diversion channel</span><span><u style="background:#d2101e;height:6px"></u>Blocked natural channel</span></div><div id="o-disturbed"></div><div class="btns"><button class="btn" id="copy">Copy results</button></div></section>
+<details style="margin-top:22px"><summary>Method and limits</summary><ul>
+<li>Generated terrain is illustrative. Load a projected DEM in metres for a real site.</li>
+<li>Flow routing: priority-flood depression filling, then D8 steepest descent. A closed pit is kept as a true sink.</li>
+<li>Outlets: water may leave at any edge cell. Exits within about 40 m of each other count as one outlet.</li>
+<li>Rivers that enter from outside the block are not counted, so load a DEM that covers the whole upstream catchment.</li>
+<li>Closed basins: depressions deeper than your limit are shown in blue, with a dashed path to a yellow triangle where they would spill. Stripes mark the ground that drains into them. Depressions under 0.5 m are treated as noise. Karst sinkholes and seepage are not modelled.</li>
+<li>Diversion: pit and dump are treated as walls. The channel falls at 0.5% or steeper and is cut only, with no bunds. Its flow is not sized here.</li>
+<li>Toe drain: a one-cell channel 3 m deep around each dump.</li><li>Model detail: phones start with 15 m cells for speed, computers with 10 m. The landscape is the same, but areas shift slightly and benches look rougher at 15 m.</li>
+<li>Colour stretch: resets itself to the 2nd to 98th percentile of the ground in view, so the same colour means a different height after you zoom or sculpt. Read it from the key.</li>
+<li>Height above stream: elevation minus that of the first natural stream cell downslope, or of the edge outlet if there is no stream. It changes with the “Stream starts at” setting.</li>
+<li>Line scale: in 3D it holds at the centre of the view only. Use Plan view to measure.</li></ul></details>
+</div></div></div>
+<script id="core">
+/* ---------- Core: terrain, routing, ponds. No DOM use, so it can be tested alone. ---------- */
+const DX8=[1,1,0,-1,-1,-1,0,1],DY8=[0,1,1,1,0,-1,-1,-1],LEN8=[1,Math.SQRT2,1,Math.SQRT2,1,Math.SQRT2,1,Math.SQRT2];
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+function rng(s){return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+// Priority-flood from seed cells. Returns filled surface, D8 receivers and upstream-going order.
+function flood(z,n,seeds,wall){
+  const nn=n*n,f=new Float64Array(nn).fill(Infinity),recv=new Int32Array(nn).fill(-1),order=new Int32Array(nn),heap=new Int32Array(nn+1),done=new Uint8Array(nn);let hs=0,k=0;
+  const push=c=>{let i=++hs;const v=f[c];while(i>1){const p=i>>1;if(f[heap[p]]<=v)break;heap[i]=heap[p];i=p}heap[i]=c};
+  const pop=()=>{const r=heap[1],c=heap[hs--],v=f[c];let i=1;for(;;){let j=i*2;if(j>hs)break;if(j<hs&&f[heap[j+1]]<f[heap[j]])j++;if(f[heap[j]]>=v)break;heap[i]=heap[j];i=j}heap[i]=c;return r};
+  for(const s of seeds)if(!done[s]&&!(wall&&wall[s])){f[s]=z[s];recv[s]=s;done[s]=1;push(s)}
+  while(hs){const c=pop();order[k++]=c;const x=c%n,y=c/n|0;for(let d=0;d<8;d++){const a=x+DX8[d],b=y+DY8[d];if(a<0||b<0||a>=n||b>=n)continue;const m=b*n+a;if(done[m]||wall&&wall[m])continue;done[m]=1;f[m]=Math.max(z[m],f[c]+1e-3);push(m)}}
+  for(let i=0;i<k;i++){const c=order[i];if(recv[c]===c)continue;const x=c%n,y=c/n|0;let best=0,r=-1;for(let d=0;d<8;d++){const a=x+DX8[d],b=y+DY8[d];if(a<0||b<0||a>=n||b>=n)continue;const m=b*n+a;const s=(f[c]-f[m])/LEN8[d];if(s>best){best=s;r=m}}recv[c]=r}
+  return{f,recv,order:order.subarray(0,k)}}
+function accum(R,w){const a=Float64Array.from(w);for(let i=R.order.length-1;i>=0;i--){const c=R.order[i],r=R.recv[c];if(r!==c)a[r]+=a[c]}return a}
+function terminals(R,nn){const t=new Int32Array(nn).fill(-1);for(const c of R.order)t[c]=R.recv[c]===c?c:t[R.recv[c]];return t}
+function pathLen(R,n){const l=new Float32Array(n*n);for(const c of R.order){const r=R.recv[c];if(r!==c)l[c]=l[r]+((c%n!==r%n)&&((c/n|0)!==(r/n|0))?Math.SQRT2:1)}return l}
+
+const PRESETS={hills:{name:'Rolling coal hills',relief:112,nout:9,outs:[[.22,1],[.8,1],[0,.35],[1,.4],[.55,0]],it:75,dif:.07},
+ basin:{name:'Single headwater basin',relief:175,nout:4,outs:[[.5,1],[1,.12]],it:85,dif:.05},
+ ridge:{name:'Central ridge, two valleys',relief:200,nout:10,outs:[[0,.3],[0,.8],[1,.25],[1,.7]],it:70,dif:.06},
+ plateau:{name:'Laterite plateau and scarp',relief:237,nout:9,outs:[[.15,1],[.5,1],[.85,1],[0,.4],[1,.45]],it:17,dif:.05},
+ plain:{name:'Low coastal plain',relief:32,nout:8,outs:[[.3,1],[.75,1],[1,.3]],it:55,dif:.14},
+ rand:{name:'Random terrain',relief:120,nout:8,outs:[]}};
+let GN=451;
+function generate(key,seed,relief,nout=PRESETS[key].nout){
+  const R=rng(seed),rd=key==='rand',P=rd?{outs:[],it:45+Math.floor(R()*45),dif:.04+R()*.09}:PRESETS[key],m=151,mm=m*m,h=new Float64Array(mm),U=new Float64Array(mm);
+  const wav=[];for(let i=0;i<9;i++)wav.push([(R()-.5)*7,(R()-.5)*7,R()*6.28,1/(1+i*.35)]);
+  // Random terrain: one to three ridges at any angle, a regional tilt and its own roughness and age.
+  const rid=[];if(rd)for(let i=1+Math.floor(R()*3);i>0;i--)rid.push([R(),R(),R()*Math.PI,.08+R()*.2,.6+R()*1.8,R()*4]);const ta=rd?R()*6.28:0,tl=rd?R()*.9:0,rough=rd?.15+R()*.3:0;
+  const outs=P.outs.map(([x,y])=>{const j=(R()-.5)*.14;if(x>0&&x<1)x=clamp(x+j,.06,.94);else y=clamp(y+j,.06,.94);return Math.round(y*(m-1))*m+Math.round(x*(m-1))}).slice(0,nout);
+  for(let g=0;outs.length<nout&&g<400;g++){const e=R()*4,t=.05+.9*(e%1),q=Math.round(t*(m-1)),x=e<1?q:e<2?m-1:e<3?q:0,y=e<1?0:e<2?q:e<3?m-1:q;if(key==='basin'&&y<m*.35)continue;if(outs.every(o=>Math.hypot(o%m-x,(o/m|0)-y)>m*(g<200?.2:.1)))outs.push(y*m+x)}
+  for(let y=0;y<m;y++)for(let x=0;x<m;x++){const c=y*m+x,u=x/(m-1),v=y/(m-1);let w=0;for(const q of wav)w+=q[3]*Math.sin(q[0]*u*6.28/2+q[1]*v*6.28/2+q[2]);U[c]=clamp(1+.22*w,.25,2.2);if(rd){let q=.45+rough*w+tl*((u-.5)*Math.cos(ta)+(v-.5)*Math.sin(ta));for(const a of rid){const X=u-a[0],Y=v-a[1],d=-X*Math.sin(a[2])+Y*Math.cos(a[2])+.06*Math.sin(a[5]*3*(X*Math.cos(a[2])+Y*Math.sin(a[2])));q+=a[4]*Math.exp(-((d/a[3])**2))}U[c]=clamp(q,.4,3)}
+    if(key==='ridge')U[c]*=.35+1.5*Math.exp(-(((u-.5+.08*Math.sin(v*5))/.2)**2));if(key==='basin')U[c]*=1.35-.8*v;
+    h[c]=R()*2+(key==='plateau'?26*(1/(1+Math.exp((v-.62-.05*w)*26)))+4-3*v:key==='plain'?3*(1-v):w)}
+  const K=.32,dt=1,tmp=new Float64Array(mm);
+  for(const o of outs)h[o]=-3;
+  for(let it=0;it<P.it;it++){const r=flood(h,m,outs),a=accum(r,new Float64Array(mm).fill(900));
+    for(const c of r.order){const q=r.recv[c];if(q===c)continue;const L=(c%m!==q%m&&(c/m|0)!==(q/m|0)?42.43:30),F=K*Math.pow(a[c],.45)*dt/L;h[c]=(r.f[c]+(key==='plateau'?.12:1)*U[c]*dt+F*h[q])/(1+F)}
+    tmp.set(h);for(let y=0;y<m;y++)for(let x=0;x<m;x++){const c=y*m+x;h[c]=tmp[c]+P.dif*(tmp[y*m+Math.max(0,x-1)]+tmp[y*m+Math.min(m-1,x+1)]+tmp[Math.max(0,y-1)*m+x]+tmp[Math.min(m-1,y+1)*m+x]-4*tmp[c])}
+    for(const o of outs)h[o]=-3}
+  let hi=-1e9,lo=1e9;for(const v of h){hi=Math.max(hi,v);lo=Math.min(lo,v)}
+  const n=GN,z=new Float32Array(n*n),S=v=>20+(v-lo)/(hi-lo)*relief;
+  const F=(n-1)/(m-1),cr=(a,b,c,d,t)=>b+.5*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*(b-c)+d-a))),g=(x,y)=>h[clamp(y,0,m-1)*m+clamp(x,0,m-1)];
+  const T=new Float64Array(m*n);for(let y=0;y<m;y++)for(let x=0;x<n;x++){const q=x/F|0;T[y*n+x]=cr(g(q-1,y),g(q,y),g(q+1,y),g(q+2,y),x/F-q)}
+  const t=(x,y)=>T[clamp(y,0,m-1)*n+x];
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const q=y/F|0;z[y*n+x]=S(cr(t(x,q-1),t(x,q),t(x,q+1),t(x,q+2),y/F-q))}
+  const O=outs.map(o=>F*(o/m|0)*n+F*(o%m));return{n,dx:4500/(n-1),z:Float32Array.from(flood(z,n,O).f),outs:edges(n),all:true}}
+// Every edge cell may let water out, so outlets follow the ground and move when it is sculpted.
+function edges(n){const E=new Set();for(let i=0;i<n;i++)for(const c of[i,(n-1)*n+i,i*n,i*n+n-1])E.add(c);return[...E]}
+function parseAsc(txt){
+  const H={},re=/^\s*([a-zA-Z_]+)\s+(\S+)/;let p=0;for(let i=0;i<8;i++){const e=txt.indexOf('\n',p);if(e<0)break;const l=txt.slice(p,e),k=re.exec(l);if(!k)break;H[k[1].toLowerCase()]=+k[2];p=e+1}
+  const C=H.ncols,Rr=H.nrows,cs=H.cellsize||H.dx;if(!C||!Rr||!cs)throw Error('This is not an ESRI ASCII grid: the ncols, nrows or cellsize line is missing.');
+  if(cs<.01)throw Error('Cell size is '+cs+', which looks like degrees. Reproject the DEM to UTM (metres) first.');
+  if(C*Rr>3e7)throw Error('The grid has over 30 million cells. Clip it to the mine area first.');
+  const v=new Float32Array(C*Rr),nd=H.nodata_value??-9999;let k=0,re2=/\S+/g;re2.lastIndex=p;let q;while(k<v.length&&(q=re2.exec(txt))){const a=+q[0];v[k++]=a===nd||!(a>-1000&&a<9000)?NaN:a}
+  if(k<v.length)throw Error('The file ends early: '+k+' of '+v.length+' values were read.');
+  let bad=0,mn=1e9;for(const a of v)if(a!==a)bad++;else mn=Math.min(mn,a);if(bad===v.length)throw Error('Every cell is NODATA.');
+  const L=Math.min(C,Rr)-1,ox=(C-1-L)/2,oy=(Rr-1-L)/2,n=GN,z=new Float32Array(n*n);
+  const at=(x,y)=>v[Math.min(Rr-1,y)*C+Math.min(C-1,x)];let miss=0;
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const X=ox+x*L/(n-1),Y=oy+y*L/(n-1),i=X|0,j=Y|0,a=X-i,b=Y-j;z[y*n+x]=(at(i,j)*(1-a)+at(i+1,j)*a)*(1-b)+(at(i,j+1)*(1-a)+at(i+1,j+1)*a)*b;if(z[y*n+x]!==z[y*n+x])miss++}
+  if(miss===n*n)throw Error('The central square of the DEM is all NODATA.');
+  // grow valid cells into gaps
+  let q1=[];for(let c=0;c<n*n;c++)if(z[c]===z[c])q1.push(c);if(miss)while(q1.length){const nx=[];for(const c of q1){const x=c%n,y=c/n|0;for(let d=0;d<8;d+=2){const a=x+DX8[d],b=y+DY8[d];if(a<0||b<0||a>=n||b>=n)continue;const m=b*n+a;if(z[m]!==z[m]){z[m]=z[c];nx.push(m)}}}q1=nx}
+    return{n,dx:L*cs/(n-1),z,outs:edges(n),all:true,note:C+' × '+Rr+' cells at '+cs+' m'+(miss?', '+(100*miss/n/n).toFixed(1)+'% gaps filled from the nearest cell':'')}}
+function dab(z,G,s){const[mode,x,y,r,k]=s,n=G.n,R=r/G.dx,cx=x*(n-1),cy=y*(n-1),x0=Math.max(0,Math.ceil(cx-R)),x1=Math.min(n-1,cx+R|0),y0=Math.max(0,Math.ceil(cy-R)),y1=Math.min(n-1,cy+R|0),ref=z[Math.round(cy)*n+Math.round(cx)];
+  const src=mode==='smooth'?z.slice():z;
+  for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){const q=Math.hypot(i-cx,j-cy)/R;if(q>=1)continue;const w=(1-q*q)**2,c=j*n+i;
+    if(mode==='raise')z[c]+=k*w;else if(mode==='lower')z[c]-=k*w;else if(mode==='flat')z[c]+=(ref-z[c])*w*Math.min(.6,k/8);
+    else z[c]+=w*.7*((src[j*n+Math.max(0,i-2)]+src[j*n+Math.min(n-1,i+2)]+src[Math.max(0,j-2)*n+i]+src[Math.min(n-1,j+2)*n+i])/4-src[c])}}
+// Objects: {t:'pit'|'dump',x,y (0..1),l,w,rot,h,bh,bw,fa}
+function sdf(o,px,py,S){const a=o.rot*Math.PI/180,X=px-o.x*S,Y=py-o.y*S,u=Math.abs(X*Math.cos(a)+Y*Math.sin(a)),v=Math.abs(-X*Math.sin(a)+Y*Math.cos(a)),r=Math.min(o.l,o.w)*.42,A=u-o.l/2+r,B=v-o.w/2+r;return Math.hypot(Math.max(A,0),Math.max(B,0))+Math.min(Math.max(A,B),0)-r}
+function applyObj(z,G,o,id,own,kind){
+  const n=G.n,dx=G.dx,S=(n-1)*dx,run=o.bh/Math.tan(o.fa*Math.PI/180),st=run+o.bw,g=z[Math.round(o.y*(n-1))*n+Math.round(o.x*(n-1))],pit=o.t==='pit',base=pit?g-o.h:g+o.h;let vol=0,edge=false,cells=0;
+  const inR=Math.min(o.l,o.w)/2;
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const c=y*n+x,d=sdf(o,x*dx,y*dx,S);let s;if(d<=0)s=(pit?-1:1)*Math.min(-d,inR)*.008;else{const k=Math.floor(d/st),r=d-k*st;s=-(k*o.bh+Math.min(r/run,1)*o.bh)}
+    const t=pit?base-s:base+s,dz=pit?z[c]-t:t-z[c];if(dz<=.3)continue;
+    if(x<4||y<4||x>n-5||y>n-5){edge=true;continue}
+    vol+=dz*dx*dx;z[c]=t;own[c]=id;kind[c]=pit?1:2;cells++}
+  return{vol,edge,cells}}
+function build(G,z0,objs){const z=Float32Array.from(z0),own=new Uint8Array(z.length),kind=new Uint8Array(z.length),info=[];
+  for(const t of['pit','dump'])objs.forEach((o,i)=>{if(o.t===t)info[i]=applyObj(z,G,o,i+1,own,kind)});return{z,own,kind,info}}
+function kirpich(L,H){L=Math.max(L,30);return Math.max(1/6,.0195*Math.pow(L,.77)*Math.pow(Math.max(H/L,.002),-.385)/60)}
+const mono=(r24,tc)=>r24/24*Math.pow(24/tc,2/3);
+
+function natural(G,z0,p){
+  const n=G.n,nn=n*n,ha=G.dx*G.dx/1e4,R=flood(z0,n,G.outs),acc=accum(R,new Float64Array(nn).fill(ha)),term=terminals(R,nn),len=pathLen(R,n);
+  const T=[...new Set(term)].sort((a,b)=>acc[b]-acc[a]),claim=new Int16Array(nn),cats=[],near=clamp(Math.round(40/G.dx),2,4);
+  for(const t of T){if(claim[t]||acc[t]<p.minha)continue;const id=cats.length+1;if(id>40)break;cats.push({id,out:t});claim[t]=id;if(G.all)for(const u of T)if(!claim[u]&&Math.max(Math.abs(u%n-t%n),Math.abs((u/n|0)-(t/n|0)))<=near)claim[u]=id}
+  const lab=new Int16Array(nn);for(let c=0;c<nn;c++)lab[c]=claim[term[c]];
+  for(const k of cats)Object.assign(k,{ha:0,hi:-1e9,L:0,far:k.out});let minor=0;
+  for(let c=0;c<nn;c++){const k=cats[lab[c]-1];if(!k){minor+=ha;continue}k.ha+=ha;if(z0[c]>k.hi)k.hi=z0[c];if(len[c]>k.L){k.L=len[c];k.far=c}}
+  for(const k of cats){k.L*=G.dx;k.relief=k.hi-z0[k.out];k.tc=kirpich(k.L,z0[k.far]-z0[k.out])}
+  const ref=new Int32Array(nn);for(const c of R.order)ref[c]=acc[c]>=p.thr||R.recv[c]===c?c:ref[R.recv[c]];
+  // sub-catchments: one per stream link
+  const ch=new Uint8Array(nn);for(let c=0;c<nn;c++)if(acc[c]>=p.thr&&R.recv[c]!==c)ch[R.recv[c]]++;
+  const sub=new Int16Array(nn),subs=[];for(const c of R.order){const r=R.recv[c];if(r===c||(acc[c]>=p.thr&&ch[r]>1)){if(r===c&&!claim[c]){sub[c]=0;continue}subs.push({out:c,ha:0,cat:claim[term[c]]});sub[c]=subs.length}else sub[c]=sub[r]}
+  for(let c=0;c<nn;c++)if(sub[c])subs[sub[c]-1].ha+=ha;
+  let str=0;for(const c of R.order)if(acc[c]>=p.thr&&R.recv[c]!==c)str+=(len[c]-len[R.recv[c]])*G.dx;
+  colour(lab,cats,n);colour(sub,subs,n);
+  return{R,acc,ref,term,claim,lab,cats,minor,sub,subs,stream:str,ha}}
+// Closed depressions: how deep each must fill before it spills, where it spills, and what drains into it.
+function basins(G,z,R){const n=G.n,nn=n*n,f=R.f,id=new Int16Array(nn),list=[],A=G.dx*G.dx;let small=0,smallMax=0;
+  for(let s=0;s<nn;s++){if(id[s]||f[s]-z[s]<.5)continue;const k=list.length+1;if(k>30000)break;const q=[s],b={depth:0,low:s,vol:0,pool:0,cells:[]};id[s]=k;while(q.length){const c=q.pop(),d=f[c]-z[c];b.cells.push(c);b.vol+=d*A;b.pool+=A/1e4;if(d>b.depth){b.depth=d;b.low=c}const x=c%n,y=c/n|0;for(let i=0;i<8;i++){const a=x+DX8[i],e=y+DY8[i];if(a<0||e<0||a>=n||e>=n)continue;const m=e*n+a;if(!id[m]&&f[m]-z[m]>=.5&&Math.abs(f[m]-f[c])<.5){id[m]=k;q.push(m)}}}list.push(b)}
+  const own=new Int16Array(nn);for(const c of R.order)own[c]=id[c]||own[R.recv[c]];
+  list.forEach((b,i)=>{b.area=0;b.level=f[b.low];let c=b.low,g=0;while(id[c]===i+1&&R.recv[c]!==c&&g++<nn)c=R.recv[c];b.spill=c});for(let c=0;c<nn;c++)if(own[c])list[own[c]-1].area+=A/1e4;
+  return{id,own,list}}
+function withBasins(G,z0,p){const R=flood(z0,G.n,G.outs),B=basins(G,z0,R),deep=B.list.map((b,i)=>({...b,k:i+1})).filter(b=>b.depth>p.deep).sort((a,b)=>b.depth-a.depth),rest=B.list.filter(b=>b.depth<=p.deep);
+  const term=deep.length?terminals(R,z0.length):null,G2=p.sep&&deep.length?{...G,outs:[...G.outs,...deep.map(b=>b.low)]}:G,N=natural(G2,z0,p);N.G=G2;for(const b of deep){b.cat=N.claim[term[b.low]];b.mm=b.vol/(b.area*1e4)*1000}
+  N.bas={recv:R.recv,id:B.id,own:B.own,deep,rest:{n:rest.length,max:rest.reduce((a,b)=>Math.max(a,b.depth),0)}};for(const k of N.cats)k.closed=deep.some(b=>p.sep&&b.low===k.out);return N}
+function colour(lab,list,n){const adj=list.map(()=>new Set());for(let c=0;c<n*n-n;c++){const a=lab[c];for(const m of[c+1,c+n]){const b=lab[m];if(a&&b&&a!==b){adj[a-1].add(b-1);adj[b-1].add(a-1)}}}
+  list.forEach((k,i)=>{const used=new Set([...adj[i]].filter(j=>j<i).map(j=>list[j].col));let q=i%8,t=0;while(used.has(q)&&t++<8)q=(q+1)%8;k.col=q})}
+function chamfer(mask,n){const d=new Float32Array(n*n).fill(1e6);for(let c=0;c<n*n;c++)if(mask(c))d[c]=0;const q=Math.SQRT2;
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const c=y*n+x;if(x)d[c]=Math.min(d[c],d[c-1]+1);if(y){d[c]=Math.min(d[c],d[c-n]+1);if(x)d[c]=Math.min(d[c],d[c-n-1]+q);if(x<n-1)d[c]=Math.min(d[c],d[c-n+1]+q)}}
+  for(let y=n-1;y>=0;y--)for(let x=n-1;x>=0;x--){const c=y*n+x;if(x<n-1)d[c]=Math.min(d[c],d[c+1]+1);if(y<n-1){d[c]=Math.min(d[c],d[c+n]+1);if(x)d[c]=Math.min(d[c],d[c+n-1]+q);if(x<n-1)d[c]=Math.min(d[c],d[c+n+1]+q)}}return d}
+
+// What each footprint sits on: largest natural stream entering it, its share of the catchment, buried length.
+function blocked(G,N,B,objs,p){return objs.map((o,i)=>{let a=0,at=-1,len=0;for(let c=0;c<N.acc.length;c++)if(B.own[c]===i+1&&B.kind[c]){if(N.acc[c]>=p.thr)len+=G.dx*1.15;if(N.acc[c]>a){a=N.acc[c];at=c}}const k=at<0?null:N.cats[N.lab[at]-1];
+  let inA=0,inAt=at;if(at>=0)for(let c=0;c<N.acc.length;c++)if(!B.kind[c]){const r=N.R.recv[c];if(r!==c&&B.own[r]===i+1&&N.acc[c]>inA){inA=N.acc[c];inAt=c}}
+  return{i,a,at,inA,inAt,len,cat:k,share:k?inA/k.ha:0,level:inA>=p.mainha?2:inA>=p.thr?1:0}})}
+// Nearest shift of a dump that clears the main channel and the other footprints.
+function offChannel(G,z0,N,B,objs,i,p){const n=G.n,o=objs[i],cs=[];for(let c=0;c<n*n;c++)if(B.own[c]===i+1)cs.push(c);
+  const ok=(X,Y)=>{for(let k=0;k<cs.length;k+=3){const c=cs[k],x=c%n+X,y=(c/n|0)+Y;if(x<5||y<5||x>n-6||y>n-6)return false;const m=y*n+x;if(N.acc[m]>=p.mainha||B.own[m]&&B.own[m]!==i+1)return false}return true};let tries=0;
+  for(let q=4;q<n*.6;q+=4)for(let a=0;a<24;a++){const X=Math.round(q*Math.cos(a*Math.PI/12)),Y=Math.round(q*Math.sin(a*Math.PI/12));if(!ok(X,Y))continue;const t={...o,x:o.x+X/(n-1),y:o.y+Y/(n-1)},L=objs.map((u,j)=>j===i?t:u),b=build(G,z0,L);if(++tries>25)return null;if(b.info[i].edge||b.info[i].cells<cs.length*.5)continue;if(blocked(G,N,b,L,p)[i].level<2)return{x:+t.x.toFixed(4),y:+t.y.toFixed(4),d:q*G.dx,vol:b.info[i].vol}}return null}
+// Open channels that carry diverted water from the mine edge until it is back in a natural stream.
+function channels(G,z,N,RM,tM,D,own,dived,hits,p){
+  const n=G.n,nn=n*n,g=p.dgrade/100,flow=accum(RM,Float64Array.from(dived,v=>v?N.ha:0)),chan=new Uint8Array(nn),inv=new Float64Array(nn).fill(Infinity),up=new Float32Array(nn),zf=Float32Array.from(z),run=new Float32Array(nn),din=new Uint8Array(nn),end=[],who=new Uint8Array(nn);
+  const near=c=>{const x=c%n,y=c/n|0;for(let d=0;d<8;d++){const a=x+DX8[d],b=y+DY8[d];if(a>=0&&b>=0&&a<n&&b<n&&D[b*n+a])return own[b*n+a]||255}return 0};
+  for(let k=RM.order.length-1;k>=0;k--){const c=RM.order[k],t=RM.recv[c],w=dived[c]?near(c):0;const L=t===c?0:((c%n!==t%n&&(c/n|0)!==(t/n|0))?Math.SQRT2:1)*G.dx;
+    if((w||chan[c])&&flow[c]>=2){if(!chan[c]){chan[c]=1}if(w&&w<255)who[c]=who[c]||w;inv[c]=Math.min(inv[c],z[c]-1);
+      const back=!hits[c]&&N.acc[c]>=p.thr&&z[c]-inv[c]<1.6;
+      if(t===c||back)end.push(c);else{if(who[c]&&!who[t])who[t]=who[c];if(!D[t]){chan[t]=1;inv[t]=Math.min(inv[t],inv[c]-g*L);run[t]=Math.max(run[t],run[c]+L)}}}
+    else chan[c]=0;
+    if(t!==c&&up[c]+L>up[t]){up[t]=up[c]+L;zf[t]=zf[c]}}
+  // group cells by the end they reach
+  const grp=new Int16Array(nn),list=[];end.sort((a,b)=>flow[b]-flow[a]);const id=new Map();for(const e of end){id.set(e,list.length+1);list.push({end:e,ha:flow[e],len:run[e],cut:0,cutAt:e,vol:0,steep:0,tot:0,objs:new Set(),moved:0})}
+  for(const c of RM.order)if(chan[c])grp[c]=id.get(c)||(RM.recv[c]!==c?grp[RM.recv[c]]:0);
+  for(const q of list){const tc=kirpich(up[q.end],zf[q.end]-z[q.end]);q.tc=tc;q.Q=p.cc*mono(p.r24,tc)*q.ha/360;q.y=Math.pow(q.Q*.035/(3*Math.pow(.6213,2/3)*Math.sqrt(g)),3/8);q.b=2*q.y;q.v=q.Q/(3*q.y*q.y)}
+  for(let c=0;c<nn;c++)if(grp[c]){const q=list[grp[c]-1],h=Math.max(z[c]-inv[c],q.y),t=RM.recv[c],L=t===c?0:((c%n!==t%n&&(c/n|0)!==(t/n|0))?Math.SQRT2:1)*G.dx;q.vol+=L*(q.b*h+h*h);q.tot+=L;if(h>q.cut){q.cut=h;q.cutAt=c}if(who[c])q.objs.add(who[c]);if(chan[t]&&(inv[c]-inv[t])/L>.05)q.steep+=L}
+  for(let c=0;c<nn;c++)if(dived[c]&&N.claim[tM[c]]!==N.lab[c]){let e=tM[c];for(const q of list)if(tM[q.end]===e){q.moved+=N.ha;break}}
+  return{chan:grp,inv,list,flow}}
+
+function disturbed(G,z0,B,N,p,objs){
+  const n=G.n,nn=n*n,ha=N.ha,{z,kind}=B,own=B.own.slice(),ring=new Uint8Array(nn),D=new Uint8Array(nn),zr=Float32Array.from(z);
+  for(let c=0;c<nn;c++)if(kind[c]){D[c]=1;if(p.toe&&kind[c]===2){const x=c%n,y=c/n|0;for(let d=0;d<8;d++){const m=(y+DY8[d])*n+x+DX8[d];if(!kind[m]){ring[m]=1;own[m]=own[c]}}}}
+  for(let c=0;c<nn;c++)if(ring[c]){D[c]=1;zr[c]-=p.toed}
+  let R=flood(zr,n,G.outs);const pits=[];
+  objs.forEach((o,i)=>{if(o.t!=='pit')return;let lo=-1;for(let c=0;c<nn;c++)if(own[c]===i+1&&kind[c]===1&&(lo<0||z[c]<z[lo]))lo=c;if(lo>=0)pits.push({i,low:lo,closed:R.f[lo]-z[lo]>2,spill:R.f[lo],ha:0,dist:0})});
+  const sinks=pits.filter(q=>q.closed).map(q=>q.low);if(sinks.length)R=flood(zr,n,[...G.outs,...sinks]);
+  const term=terminals(R,nn),sinkOf=new Map(pits.filter(q=>q.closed).map((q,k)=>[q.low,q]));
+  // clean cells whose path meets the disturbed zone
+  const hits=new Uint8Array(nn);for(const c of R.order){const r=R.recv[c];if(r!==c&&!D[c])hits[c]=D[r]?own[r]:hits[r]}
+  const can=c=>{const o=objs[hits[c]-1];return o&&(o.t==='pit'?p.divp:p.divd)};let CH=null;
+  let RM=null,tM=null,cut=0,cutAt=-1,dived=new Uint8Array(nn),drain=0,run=0;
+  for(let c=0;c<nn;c++)if(!D[c]&&hits[c])run+=ha;
+  if((p.divp||p.divd)&&run){RM=flood(z,n,G.outs,D);tM=terminals(RM,nn);for(let c=0;c<nn;c++)if(!D[c]&&hits[c]&&tM[c]>=0&&can(c)){dived[c]=1;const q=RM.f[c]-z[c]-Math.max(0,N.R.f[c]-z0[c]);if(q>cut){cut=q;cutAt=c}}
+    CH=channels(G,z,N,RM,tM,D,own,dived,hits,p)}
+  const lab=new Int16Array(nn),wC=new Float64Array(nn),wD=new Float64Array(nn),wL=new Float64Array(nn),after=N.cats.map(k=>({...k,now:0,dis:0}));let minor=0,minorD=0,dirty=0;
+  for(let c=0;c<nn;c++){const t=dived[c]?tM[c]:term[c],pit=!dived[c]&&sinkOf.get(t);
+    if(pit){lab[c]=-1-pit.i;pit.ha+=ha;if(D[c])pit.dist+=ha;continue}
+    lab[c]=N.claim[t];const k=after[lab[c]-1];if(k){k.now+=ha;if(D[c])k.dis+=ha}else{minor+=ha;if(D[c])minorD+=ha}
+    if(D[c]){wD[c]=ha;dirty+=ha}else if(dived[c])wC[c]=ha;else wL[c]=ha}
+  const accD=accum(R,wD),aL=accum(R,wL),aC=RM?accum(RM,wC):null,accC=aC?aL.map((v,c)=>v+aC[c]):aL;
+  // new ponding against dumps
+  const pool=new Uint8Array(nn),pools=[];for(let c=0;c<nn;c++)if(kind[c]!==1&&!dived[c]&&R.f[c]-z[c]-Math.max(0,N.R.f[c]-z0[c])>1)pool[c]=1;
+  for(let c=0;c<nn;c++)if(pool[c]===1){const q=[c];pool[c]=2;let v=0,md=0,at=c;while(q.length){const a=q.pop(),dd=R.f[a]-z[a];v+=dd*G.dx*G.dx;if(dd>md){md=dd;at=a}for(let d=0;d<8;d++){const x=a%n+DX8[d],y=(a/n|0)+DY8[d],m=y*n+x;if(x<0||y<0||x>=n||y>=n)continue;if(pool[m]===1){pool[m]=2;q.push(m)}}}if(v>2000)pools.push({v,md,at})}
+  pools.sort((a,b)=>b.v-a.v);
+  return{R,RM,tM,term,lab,D,own,ring,hits,dived,pits,after,minor,minorD,dirty,accD,accC,wD,wL,wC,CH,run,pools}}
+
+// Disturbed catchments: all ground draining to one pit sink or one exit point of the mine edge, before any diversion.
+function mineCats(N,Q,B,objs){const nn=N.acc.length,ha=N.ha,g=new Int16Array(nn),L=[],R=Q.R,by=new Map();
+  for(const c of R.order){const t=R.recv[c];if(Q.D[c]){if(t!==c&&g[t])g[c]=g[t];else{const pit=Q.pits.find(q=>q.closed&&q.low===c);L.push({at:c,pit:pit?pit.i:-1,mine:0,up:0,div:0,own:{}});g[c]=L.length}}else if(t!==c&&Q.hits[c])g[c]=g[t]}
+  for(let c=0;c<nn;c++)if(g[c]){const k=L[g[c]-1];if(Q.D[c]){k.mine+=ha;const o=Q.own[c];k.own[o]=(k.own[o]||0)+1}else{k.up+=ha;if(Q.dived[c])k.div+=ha}}
+  for(const k of L){k.ha=k.mine+k.up;k.obj=+Object.keys(k.own).sort((a,b)=>k.own[b]-k.own[a])[0]-1;k.out=k.pit>=0?0:N.claim[Q.term[k.at]]}
+  const big=L.map((k,i)=>[k,i+1]).filter(a=>a[0].pit>=0||a[0].ha>=1).sort((a,b)=>(b[0].pit>=0)-(a[0].pit>=0)||b[0].ha-a[0].ha).slice(0,20),map=new Int16Array(L.length+1).fill(99);big.forEach((a,i)=>map[a[1]]=i+1);const rest={mine:0,up:0,div:0,ha:0,n:0};L.forEach((k,i)=>{if(map[i+1]===99){rest.n++;for(const f of['mine','up','div','ha'])rest[f]+=k[f]}});
+  for(let c=0;c<nn;c++)if(g[c])g[c]=map[g[c]];return{lab:g,list:big.map(a=>a[0]),rest}}
+
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),fmt=(v,d=0)=>v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}),haF=v=>fmt(v,v<10?1:0);
+const CAT=['#79ad62','#7e93d4','#cbb248','#4eaea3','#b287c9','#a39a7d','#d68f79','#6699c2'],PC=['#8a63c4','#dba51c','#2f9e79','#c9704a','#7a8b2e','#b0568f','#a0803a','#6b6f76'];
+const STEPS=[['terrain','Terrain'],['natural','Natural'],['mine','Mine'],['disturbed','Disturbed']];
+const PAR={relief:['Relief',10,400,5,'m',0],nout:['River outlets to start with',1,20,1,'',0],br:['Brush radius',40,500,10,'m',2],bs:['Brush strength',.5,12,.5,'m',2],thr:['Stream starts at',2,60,1,'ha',1],minha:['Smallest catchment listed',1,60,1,'ha',1],
+ deep:['Flag closed basins deeper than',1,50,1,'m',1],mainha:['A main channel drains over',15,300,5,'ha',1],
+};
+const OB={l:['Length',60,1200,10,'m'],w:['Width',60,1200,10,'m'],h:['Depth below ground at centre',10,250,5,'m'],rot:['Rotation',0,180,5,'°'],bh:['Bench height',5,20,1,'m'],bw:['Berm width',5,40,1,'m'],fa:['Face angle',25,75,1,'°']};
+const newPit=(x,y)=>({t:'pit',x,y,l:480,w:260,rot:25,h:70,bh:10,bw:12,fa:55}),newDump=(x,y)=>({t:'dump',x,y,l:430,w:280,rot:110,h:45,bh:10,bw:18,fa:33});
+const defaults=()=>({step:'natural',preset:'hills',seed:7,strokes:[],objs:[newPit(.4,.42),newDump(.68,.56)],p:{relief:112,nout:9,br:160,bs:4,thr:12,minha:8,divp:false,divd:false,dgrade:.5,mainha:60,deep:20,sep:false,toe:true,toed:3,r24:150,cc:.5},ve:1.5,sub:false,shade:'z',shadeC:'none',dview:'mine'});
+let S=defaults(),G,z0,B,N,Q,P,DC,sel=0,brush='look',dem=null,demTxt='',base={},undo=[],redo=[],saved;
+function load(o){const d=defaults();S={...d,...o,p:{...d.p,...o.p}};}
+function start(hot){
+ let o=hot&&hot.S;if(!o)try{o=JSON.parse(localStorage.getItem('mcslite1')||'null')}catch(e){}
+ if(o&&PRESETS[o.preset]&&Array.isArray(o.objs))load(o);
+ if(!window.THREE||!THREE.OrbitControls){$('wait').textContent='The 3D library did not load. Check the connection and reload.';return}
+ try{initGL()}catch(e){$('wait').textContent='This browser cannot start WebGL, which the 3D view needs.';return}
+ initUI();setTimeout(()=>{ground();full();saved=JSON.stringify(S);$('wait').remove();view(false);syncUI()},30)}
+window.claude?.hot?.snapshot?.(()=>({S:S.preset==='dem'?null:S}));
+
+/* ---------- model updates ---------- */
+function ground(){const k=S.preset+S.seed+'|'+S.p.relief+'|'+S.p.nout;if(S.preset==='dem'&&dem)G=dem;else{if(base.k!==k)base={k,G:generate(S.preset,S.seed,S.p.relief,S.p.nout)};G=base.G}z0=Float32Array.from(G.z);for(const s of S.strokes)dab(z0,G,s)}
+function full(){N=withBasins(G,z0,S.p);mined();paint()}
+function mined(){B=build(G,z0,S.objs);Q=disturbed({...G,outs:N.G.outs.filter(c=>N.G===G||!B.kind[c])},z0,B,N,S.p,S.objs);DC=mineCats(N,Q,B,S.objs);results()}
+let job=-1,jt=0;function run(){clearTimeout(jt);if(job<0)return;const k=job;job=-1;try{if(k===0)ground();full()}finally{$('busy').hidden=true}}
+function commit(kind){ // kind 0 ground, 1 analysis, 2 nothing, 3 results only
+ if(kind<2){job=job<0?kind:Math.min(job,kind);$('busy').hidden=false;clearTimeout(jt);jt=setTimeout(run,45)}else if(kind===3)results();
+ const j=JSON.stringify(S);if(j!==saved){undo.push(saved);if(undo.length>40)undo.shift();redo=[];saved=j;keep()}hist()}
+function keep(){if(S.preset!=='dem')try{localStorage.setItem('mcslite1',saved)}catch(e){}}
+function hist(){$('undo').disabled=!undo.length;$('redo').disabled=!redo.length}
+function jump(a,b){if(!a.length)return;b.push(saved);saved=a.pop();const st=S.step;load(JSON.parse(saved));S.step=st;if(S.preset==='dem'&&!dem)S.preset='hills';sel=Math.min(sel,S.objs.length-1);job=0;$('busy').hidden=false;clearTimeout(jt);jt=setTimeout(run,45);syncUI();keep();hist()}
+
+/* ---------- 3D ---------- */
+const RAMP={z:['#3f7d5a','#8fb36a','#dcd58c','#d3a567','#a56f4e','#f1ebe4'],hand:['#1f5f9e','#5fb0c4','#bfe0b0','#f2dd8a','#d99b55','#8f5236']};
+let ren,scene,cam,ctl,mesh,skirt,geo,tex,cv,cx2,mat,ringL,need=false,zD;const PX=3;let TX=0;const PHONE=matchMedia('(max-width:860px) and (min-height:521px),(max-height:520px)'),TOUCH=matchMedia('(pointer:coarse)').matches;
+let fine=!(TOUCH&&Math.min(screen.width,screen.height)<820);try{const f=localStorage.getItem('mcslitefine');if(f)fine=f==='1'}catch(e){}GN=fine?451:301;
+function grid(){TX=(GN-1)*PX+1;cv.width=cv.height=TX;mesh.geometry.dispose();skirt.geometry.dispose();
+ const n=GN;geo=new THREE.BufferGeometry();const pos=new Float32Array(n*n*3),gr=new Float32Array(n*n*2),uv=new Float32Array(n*n*2),ix=new Uint32Array((n-1)*(n-1)*6);let k=0;
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){const c=y*n+x;uv[c*2]=(x*PX+.5)/TX;uv[c*2+1]=(y*PX+.5)/TX;if(x<n-1&&y<n-1){ix.set([c,c+n,c+1,c+1,c+n,c+n+1],k);k+=6}}
+ geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('grad',new THREE.BufferAttribute(gr,2));geo.setAttribute('val',new THREE.BufferAttribute(new Float32Array(n*n),1));geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));geo.setIndex(new THREE.BufferAttribute(ix,1));
+ const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(4*n*2*3),3));const si=[];for(let s=0;s<4;s++)for(let i=0;i<n-1;i++){const a=(s*n+i)*2;si.push(a,a+1,a+2,a+2,a+1,a+3)}sg.setIndex(si);
+ mesh.geometry=geo;skirt.geometry=sg}
+function initGL(){
+ ren=new THREE.WebGLRenderer({antialias:true,alpha:true});ren.setPixelRatio(Math.min(TOUCH?1.75:2,devicePixelRatio||1));ren.setClearColor(0,0);$('stage').prepend(ren.domElement);
+ scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(38,1,10,30000);
+ const el=ren.domElement;el.addEventListener('pointerdown',down);el.addEventListener('pointermove',move);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('pointerleave',e=>{if(!drag){if(e.pointerType!=='touch')$('probe').hidden=true;ringL.visible=false;draw()}});
+ ctl=new THREE.OrbitControls(cam,el);ctl.maxPolarAngle=1.5;ctl.addEventListener('change',()=>{draw();later()});
+ cv=document.createElement('canvas');cx2=cv.getContext('2d',{willReadFrequently:true});tex=new THREE.CanvasTexture(cv);tex.flipY=false;tex.anisotropy=ren.capabilities.getMaxAnisotropy();tex.premultiplyAlpha=true;
+ mat=new THREE.ShaderMaterial({uniforms:{map:{value:tex},ve:{value:1.5},ramp:{value:RAMP.z.map(h=>new THREE.Color(h))},lo:{value:0},hi:{value:100},ci:{value:10},tint:{value:1}},extensions:{derivatives:true},
+ vertexShader:`attribute vec2 grad;attribute float val;varying vec2 vU,vG;varying float vH,vV;void main(){vV=val;vU=uv;vG=grad;vH=position.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`uniform sampler2D map;uniform float ve,lo,hi,ci,tint;uniform vec3 ramp[6];varying vec2 vU,vG;varying float vH,vV;
+ float ln(float s,float w){float q=vH/s,d=fwidth(q)+1e-6;float f=abs(fract(q-.5)-.5)/d;return(1.-smoothstep(w-.5,w+.5,f))*(1.-smoothstep(.25,.6,d));}
+ void main(){vec3 n=normalize(vec3(-vG.x*ve*1.25,1.,-vG.y*ve*1.25));float s=max(0.,dot(n,normalize(vec3(-.6,.95,-.6))));s=.3+.86*s;float t=clamp((vV-lo)/(hi-lo),0.,1.)*5.;
+ vec3 hy=ramp[0];for(int i=1;i<6;i++)hy=mix(hy,ramp[i],clamp(t-float(i)+1.,0.,1.));vec3 col=mix(vec3(.90,.90,.88),hy,tint);
+ vec4 o=texture2D(map,vU);col=o.rgb+col*(1.-o.a);col*=s;float k=max(ln(ci,.2)*.36,ln(ci*5.,.4)*.55);col=mix(col,vec3(.16,.13,.10),k);gl_FragColor=vec4(col,1.);}`});
+ mesh=new THREE.Mesh(new THREE.BufferGeometry(),mat);mesh.frustumCulled=false;scene.add(mesh);
+ skirt=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({color:0x6d6259,side:THREE.DoubleSide}));skirt.frustumCulled=false;scene.add(skirt);
+ ringL=new THREE.LineLoop(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(192),3)),new THREE.LineBasicMaterial({color:0x111111,depthTest:false}));ringL.frustumCulled=false;ringL.visible=false;scene.add(ringL);
+ grid();el.addEventListener('webglcontextrestored',()=>{tex.needsUpdate=true;draw()});
+ const ro=new ResizeObserver(()=>{const w=$('stage').clientWidth,h=$('stage').clientHeight;if(!w||!h)return;const o=wideOf();ren.setSize(w,h);cam.aspect=w/h;cam.position.sub(ctl.target).multiplyScalar(wideOf()/o).add(ctl.target);cam.updateProjectionMatrix();draw();later()});ro.observe($('stage'))}
+// ---------- colour stretch, key and line scale
+let ltr=0;const catStep=()=>S.step==='natural'||S.step==='disturbed',shade=()=>catStep()?S.shadeC:S.shade;
+function setVal(){const a=geo.attributes.val.array,h=shade()==='hand'&&N&&N.ref;for(let c=0;c<a.length;c++)a[c]=h?zD[c]-z0[h[c]]:zD[c];geo.attributes.val.needsUpdate=true;stretch()}
+function later(){clearTimeout(ltr);ltr=setTimeout(stretch,120)}
+function stretch(){if(!zD)return;const m=shade();mat.uniforms.tint.value=m==='none'?0:1;$('kr').hidden=m==='none';
+ if(m!=='none'){cam.updateMatrixWorld();const M=new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).elements,a=geo.attributes.val.array,h=(GN-1)*G.dx/2,see=[],all=[];
+  for(let y=0;y<GN;y+=4)for(let x=0;x<GN;x+=4){const c=y*GN+x,X=x*G.dx-h,Y=zD[c]*S.ve,Z=y*G.dx-h,w=M[3]*X+M[7]*Y+M[11]*Z+M[15];all.push(a[c]);if(w>0&&Math.abs(M[0]*X+M[4]*Y+M[8]*Z+M[12])<w&&Math.abs(M[1]*X+M[5]*Y+M[9]*Z+M[13])<w)see.push(a[c])}
+  const v=Float32Array.from(see.length>60?see:all).sort();let lo=v[Math.floor(.02*(v.length-1))],hi=v[Math.ceil(.98*(v.length-1))];if(hi-lo<1){const q=(hi+lo)/2;lo=q-.5;hi=q+.5}
+  mat.uniforms.lo.value=lo;mat.uniforms.hi.value=hi;RAMP[m].forEach((q,i)=>mat.uniforms.ramp.value[i].set(q));const d=hi-lo<10?1:0;$('kt').textContent=m==='z'?'Elevation, m':'Height above stream, m';$('ramp').style.background='linear-gradient(90deg,'+RAMP[m].join()+')';$('rl').innerHTML=[lo,(lo+hi)/2,hi].map(q=>`<span>${fmt(q,d)}</span>`).join('')}
+ draw()}
+function scaleBar(){const W=$('stage').clientWidth,rt=new THREE.Vector3(1,0,0).applyQuaternion(cam.quaternion),a=ctl.target.clone().project(cam),b=ctl.target.clone().addScaledVector(rt,100).project(cam),px=Math.abs(b.x-a.x)*W/2/100;if(!(px>0))return;const mx=($('key').clientWidth-40)/px,e=10**Math.floor(Math.log10(mx)),m=[5,2,1].find(k=>k*e<=mx)*e,u=m>=1000?[1000,'km']:[1,'m'];$('sbar').style.width=m*px+'px';const f=v=>String(+(v/u[0]).toFixed(2));const at=(x,t)=>`<span style="position:absolute;left:${x}px;white-space:nowrap">${t}</span>`;$('sl').innerHTML=at(0,'0')+(m*px>84?at(m*px/2-8,f(m/2)):'')+at(m*px-(m*px>84?22:14),f(m)+' '+u[1])}
+function draw(){if(need)return;need=true;requestAnimationFrame(()=>{need=false;if(!zD)return;ren.render(scene,cam);place();scaleBar();const d=new THREE.Vector3();cam.getWorldDirection(d);const up=new THREE.Vector3(0,1,0).applyQuaternion(cam.quaternion);const hx=Math.abs(d.y)>.98?up.x:d.x,hz=Math.abs(d.y)>.98?up.z:d.z;$('needle').setAttribute('transform','rotate('+(-Math.atan2(hx,-hz)*180/Math.PI)+')')})}
+function surface(z){zD=z;const n=GN,dx=G.dx,h=(n-1)*dx/2,p=geo.attributes.position.array,g=geo.attributes.grad.array;let lo=1e9,hi=-1e9;for(let c=0;c<n*n;c++){const v=z[c];if(v<lo)lo=v;if(v>hi)hi=v;const x=c%n,y=c/n|0;p[c*3]=x*dx-h;p[c*3+1]=v;p[c*3+2]=y*dx-h;const a=x?c-1:c,b=x<n-1?c+1:c,e=y?c-n:c,f=y<n-1?c+n:c;g[c*2]=(z[b]-z[a])/((b-a)*dx);g[c*2+1]=(z[f]-z[e])/((f-e)/n*dx)}
+ geo.attributes.position.needsUpdate=geo.attributes.grad.needsUpdate=true;let l0=1e9,h0=-1e9;for(const v of z0){if(v<l0)l0=v;if(v>h0)h0=v}
+ setVal();const r=h0-l0;mat.uniforms.ci.value=r<60?2:r<300?10:r<900?25:50;
+ const s=skirt.geometry.attributes.position,bt=lo-Math.max(20,r*.25);let k=0;const P2=(x,y)=>{const c=y*n+x;s.setXYZ(k++,x*dx-h,z[c],y*dx-h);s.setXYZ(k++,x*dx-h,bt,y*dx-h)};for(let i=0;i<n;i++)P2(i,0);for(let i=0;i<n;i++)P2(i,n-1);for(let i=0;i<n;i++)P2(0,i);for(let i=0;i<n;i++)P2(n-1,i);s.needsUpdate=true;
+ mesh.scale.y=skirt.scale.y=S.ve;mat.uniforms.ve.value=S.ve;draw()}
+const wideOf=()=>Math.max(1,1.25/cam.aspect);
+let lastTop=false;function view(top){lastTop=top;const s=(GN-1)*G.dx,cy=z0[(GN*GN)>>1]*S.ve,wide=top?Math.max(1,1/cam.aspect):wideOf();cam.near=s/300;cam.far=s*12;cam.updateProjectionMatrix();ctl.target.set(0,cy,top?0:s*.06);if(top)cam.position.set(0,cy+s*1.62*wide,.5);else cam.position.set(-s*.36*wide,cy+s*1.08*wide,s*1.3*wide);ctl.minDistance=s*.08;ctl.maxDistance=s*5;ctl.update();draw()}
+
+/* ---------- painting the overlay ---------- */
+const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+let labels=[];
+const dcol=g=>g===99?'#8d8f8c':DC.list[g-1].pit>=0?['#c43b72','#a0305f','#e0709c'][(g-1)%3]:PC[(g-1-DC.list.filter(k=>k.pit>=0).length)%8];
+const dname=(k,i)=>k.pit>=0?oname(k.pit):oname(k.obj)+' '+String.fromCharCode(65+DC.list.slice(0,i).filter(q=>q.pit<0&&q.obj===k.obj).length);
+function paint(light){
+ const st=S.step,n=GN,nn=n*n,mine=st!=='terrain'&&st!=='natural';let z=mine?B.z:z0;
+ const bare=catStep()&&S.shadeC!=='none';$('shade').value=shade();
+ const col=new Uint8ClampedArray(nn*4),set=(c,h,a)=>{const q=hex(h);col[c*4]=q[0];col[c*4+1]=q[1];col[c*4+2]=q[2];col[c*4+3]=a*255},hatch=new Uint8Array(nn);let lab=null;labels=[];
+ const cc=i=>i>0?CAT[N.cats[i-1].col]:'#b9bbb8',PIT='#c43b72',DMP='#d08a2c',WAT='#2b8fd0';
+ if(st==='natural'){lab=S.sub?N.sub:N.lab;for(let c=0;c<nn;c++)set(c,S.sub?(lab[c]?CAT[N.subs[lab[c]-1].col]:'#b9bbb8'):cc(lab[c]),.72);
+  if(S.sub)N.subs.forEach((s,i)=>{if(s.ha>=S.p.thr*1.5||N.subs.length<14)labels.push({c:cen(lab,i+1),t:haF(s.ha)+' ha'})});else N.cats.slice(0,14).forEach(k=>labels.push({c:cen(lab,k.id),t:'C'+k.id+(k.closed?' closed':'')+' · '+haF(k.ha)+' ha'}))}
+ if(st==='mine'){for(let c=0;c<nn;c++)if(B.kind[c])set(c,B.kind[c]===1?PIT:DMP,B.own[c]===sel+1?.62:.38);S.objs.forEach((o,i)=>labels.push({c:at(o),t:oname(i),k:o.t}));blockLabels()}
+ if(st==='disturbed'&&S.dview==='mine'){lab=DC.lab;for(let c=0;c<nn;c++){const g=lab[c];if(!g)continue;set(c,dcol(g),Q.D[c]?.88:.5);if(Q.dived[c])hatch[c]=1}
+  DC.list.forEach((k,i)=>i<8&&(k.ha>=4||k.pit>=0||DC.list.length<4)&&labels.push({c:cen(lab,i+1,k.up>k.mine?c=>!Q.D[c]:null),t:`${dname(k,i)} · ${haF(k.ha)} ha`,k:k.pit>=0?'pit':'dump'}));blockLabels()}
+ else if(st==='disturbed'){lab=Q.lab;for(let c=0;c<nn;c++){if(lab[c]<0){set(c,PIT,B.kind[c]===1?.8:.5);if(!B.kind[c])hatch[c]=1}else if(Q.D[c])set(c,B.kind[c]===1?PIT:DMP,.8);else{set(c,cc(lab[c]),.72);if(Q.hits[c])hatch[c]=1}}
+  N.cats.slice(0,14).forEach(k=>{const a=Q.after[k.id-1];if(a.now>0)labels.push({c:cen(lab,k.id,c=>!Q.D[c]),t:'C'+k.id+' · '+haF(a.now)+' ha'})});S.objs.forEach((o,i)=>{const q=Q.pits.find(q=>q.i===i);labels.push({c:at(o),t:oname(i)+(q&&q.closed?' takes '+haF(q.ha)+' ha':''),k:o.t})});
+  blockLabels();if(Q.CH)[...Q.CH.list].filter(d=>d.cut>5).sort((a,b)=>b.cut-a.cut).slice(0,2).forEach(d=>labels.push({c:d.cutAt,t:'Channel cut '+fmt(d.cut)+' m deep',k:'warn'}));Q.pools.filter((q,i)=>i<1||q.md>S.p.deep).slice(0,5).forEach(q=>labels.push({c:q.at,t:'Water trapped, '+fmt(q.md)+' m deep',k:'warn'}))}
+ if(bare)for(let c=0;c<nn;c++)if(!(st==='disturbed'&&Q.D[c]))col[c*4+3]=0;
+ const deep=st==='mine'?[]:N.bas.deep.filter(b=>st!=='disturbed'||!B.kind[b.low]);if(deep.length){const ks=new Set(deep.map(b=>b.k));for(let c=0;c<nn;c++){if(ks.has(N.bas.id[c])&&!(st==='disturbed'&&Q.D[c])){set(c,'#2b8fd0',.8);hatch[c]=0}else if(st==='natural'&&ks.has(N.bas.own[c]))hatch[c]=1}
+  deep.forEach((b,i)=>labels.push({c:b.low,t:`${bname(N.bas.deep.indexOf(b))}: spills only after ${fmt(b.depth)} m rise`,k:'warn'}))}
+ // raster to texture
+ const im=cx2.createImageData(TX,TX),d=im.data,u=new Uint32Array(d.buffer),w=new Uint32Array(col.buffer);
+ for(let y=0;y<TX;y++){const r=((y+1)/PX|0)*n,o=y*TX;for(let x=0;x<TX;x++){const c=r+((x+1)/PX|0);let v=w[c];if(hatch[c]&&((x+y)%14)<4)v=(v&0xffffff)|0x40000000;u[o+x]=v}}
+ cx2.putImageData(im,0,0);cx2.lineCap=cx2.lineJoin='round';
+ const X=c=>(c%n)*PX+.5,Y=c=>(c/n|0)*PX+.5;
+ if(lab){cx2.beginPath();for(let y=0;y<n;y++)for(let x=0;x<n;x++){const c=y*n+x;if(x<n-1&&lab[c]!==lab[c+1]){cx2.moveTo(x*PX+2,y*PX-1);cx2.lineTo(x*PX+2,y*PX+2)}if(y<n-1&&lab[c]!==lab[c+n]){cx2.moveTo(x*PX-1,y*PX+2);cx2.lineTo(x*PX+2,y*PX+2)}}cx2.lineWidth=3;cx2.strokeStyle='rgba(25,25,25,.85)';cx2.stroke()}
+ const lines=(R,a,min,color,skip,k=1)=>{if(!R)return;for(let b=0;b<5;b++){const lo=min*4**b,hi=b===4?1e12:min*4**(b+1);cx2.beginPath();for(const c of R.order){const r=R.recv[c];if(r===c||a[c]<lo||a[c]>=hi||skip&&skip(c))continue;cx2.moveTo(X(c),Y(c));cx2.lineTo(X(r),Y(r))}cx2.lineWidth=(2+b*1.6)*k;cx2.strokeStyle=color;cx2.stroke()}};
+ const T=S.p.thr,BL='#1573b5';
+ if(st==='terrain'||st==='natural')lines(N.R,N.acc,T,BL);
+ if(st==='natural'||st==='terrain'||st==='disturbed'&&S.dview!=='mine')for(const k of N.cats){cx2.beginPath();cx2.arc(X(k.out),Y(k.out),11,0,7);cx2.fillStyle='#fff';cx2.fill();cx2.beginPath();cx2.arc(X(k.out),Y(k.out),7,0,7);cx2.fillStyle='#0b4f86';cx2.fill()}
+ if(st==='mine')lines(N.R,N.acc,T,BL,c=>B.kind[c]);
+ if(st==='disturbed'){const wet=c=>B.kind[c]===1;
+  if(Q.RM){const w2=new Float64Array(nn).fill(N.ha);lines(Q.RM,accum(Q.RM,w2),T,BL)}else lines(Q.R,Q.accC,T,BL,c=>B.kind[c]);
+  lines(Q.R,Q.accD,.8,'#c4560a',wet,1.15)}
+ if(st==='mine'||st==='disturbed')lines(N.R,N.acc,T,'#d2101e',c=>!B.kind[c],1.2);
+ if(st==='disturbed'){const C=Q.CH;if(C)for(const[w,col]of[[11,'#fff'],[6,'#12308f']]){cx2.beginPath();for(const c of Q.RM.order)if(C.chan[c]){const t=Q.RM.recv[c];if(t!==c&&C.chan[t]===C.chan[c]){cx2.moveTo(X(c),Y(c));cx2.lineTo(X(t),Y(t))}}cx2.lineWidth=w;cx2.strokeStyle=col;cx2.stroke()}}
+ if(st==='natural'){const e=new Uint8Array(nn);cx2.beginPath();for(let c=n;c<nn-n;c++)if(B.kind[c]&&(!B.kind[c+1]||!B.kind[c-1]||!B.kind[c+n]||!B.kind[c-n]))cx2.rect(X(c)-1,Y(c)-1,2,2);cx2.fillStyle='rgba(20,20,20,.75)';cx2.fill()}
+ for(const b of deep){cx2.beginPath();cx2.moveTo(X(b.low),Y(b.low));let c=b.low,g=0;while(c!==b.spill&&g++<2000){c=N.bas.recv[c];cx2.lineTo(X(c),Y(c))}cx2.setLineDash([9,7]);for(const[w,q]of[[7,'#fff'],[3.5,'#1b1d20']]){cx2.lineWidth=w;cx2.strokeStyle=q;cx2.stroke()}cx2.setLineDash([]);const x=X(b.spill),y=Y(b.spill);cx2.beginPath();cx2.moveTo(x,y-14);cx2.lineTo(x+13,y+9);cx2.lineTo(x-13,y+9);cx2.closePath();cx2.fillStyle='#ffd21f';cx2.fill();cx2.lineWidth=3;cx2.strokeStyle='#1b1d20';cx2.stroke()}
+ tex.needsUpdate=true;surface(z);mkLabels()}
+function blockLabels(){for(const b of blocked(G,N,B,S.objs,S.p))if(b.level===2)labels.push({c:b.inAt,t:'Main channel blocked, '+haF(b.inA)+' ha',k:'pit'})}
+const at=o=>Math.round(o.y*(GN-1))*GN+Math.round(o.x*(GN-1)),oname=i=>{const o=S.objs[i],k=S.objs.filter((q,j)=>q.t===o.t&&j<=i).length,m=S.objs.filter(q=>q.t===o.t).length;return(o.t==='pit'?'Pit':'Dump')+(m>1?' '+k:'')};
+function cen(lab,id,ok){let sx=0,sy=0,k=0;for(let c=0;c<lab.length;c++)if(lab[c]===id&&(!ok||ok(c))){sx+=c%GN;sy+=c/GN|0;k++}if(!k)return 0;sx/=k;sy/=k;let b=0,bd=1e9;for(let c=0;c<lab.length;c+=3)if(lab[c]===id&&(!ok||ok(c))){const d=(c%GN-sx)**2+((c/GN|0)-sy)**2;if(d<bd){bd=d;b=c}}return b}
+function mkLabels(){$('labels').innerHTML=labels.map(l=>`<b class="${l.k||''}">${l.t}</b>`).join('');[...$('labels').children].forEach((e,i)=>{labels[i].e=e;labels[i].w=e.offsetWidth})}
+const V=()=>new THREE.Vector3();
+function world(c,up=0){const h=(GN-1)*G.dx/2;return V().set(c%GN*G.dx-h,zD[c]*S.ve+up,(c/GN|0)*G.dx-h)}
+function place(){const w=$('stage').clientWidth,h=$('stage').clientHeight,used=[],ph=PHONE.matches;let shown=0;for(const l of labels){const v=world(l.c).project(cam),x=(v.x+1)/2*w;let y=(1-v.y)/2*h-0;const W=l.w||(l.w=l.e.offsetWidth),off=v.z>1||x<0||x>w||y<0||y>h||ph&&!l.k&&(shown>=7||used.some(u=>Math.abs(u[0]-x)<(u[2]+W)/2&&Math.abs(u[1]-y)<22));l.e.style.visibility=off?'hidden':'visible';if(off)continue;for(let t=0;t<8&&used.some(u=>Math.abs(u[0]-x)<(u[2]+W)/2+2&&Math.abs(u[1]-y)<23);t++)y-=12;shown++;used.push([x,y,W]);l.e.style.transform=`translate(${clamp(x-W/2,2,w-W-2)}px,${y-12}px)`}}
+
+/* ---------- pointer tools ---------- */
+let drag=null;
+function hit(e){const r=ren.domElement.getBoundingClientRect(),q=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),rc=new THREE.Raycaster();rc.setFromCamera(q,cam);const o=rc.ray.origin,d=rc.ray.direction,s=(GN-1)*G.dx,H=s/2;
+ const f=t=>{const x=(o.x+d.x*t+H)/G.dx,y=(o.z+d.z*t+H)/G.dx;if(x<0||y<0||x>GN-1||y>GN-1)return null;return o.y+d.y*t-zD[Math.round(y)*GN+Math.round(x)]*S.ve};
+ let p=null,st=G.dx*.8;const L=o.length()+s*1.5;for(let t=Math.max(0,o.length()-s*1.3);t<L;t+=st){const v=f(t);if(v===null){p=null;continue}if(v<=0){if(p===null)return null;let a=p,b=t;for(let i=0;i<8;i++){const m=(a+b)/2,g=f(m);if(g!==null&&g>0)a=m;else b=m}return{x:clamp((o.x+d.x*b+H)/s,0,1),y:clamp((o.z+d.z*b+H)/s,0,1)}}p=t}return null}
+const cellOf=h=>Math.round(h.y*(GN-1))*GN+Math.round(h.x*(GN-1));
+function ringAt(h){const a=ringL.geometry.attributes.position,s=(GN-1)*G.dx,r=S.p.br;for(let i=0;i<64;i++){const x=h.x*s+Math.cos(i/64*6.2832)*r,y=h.y*s+Math.sin(i/64*6.2832)*r,X=clamp(Math.round(x/G.dx),0,GN-1),Y=clamp(Math.round(y/G.dx),0,GN-1);a.setXYZ(i,X*G.dx-s/2,zD[Y*GN+X]*S.ve+3,Y*G.dx-s/2)}a.needsUpdate=true;ringL.visible=true;draw()}
+function down(e){run();if(e.button||drag||!zD)return;const h=hit(e);if(!h)return;const c=cellOf(h);
+ if(S.step==='terrain'&&brush!=='look')drag={k:'brush',last:null};
+ else if(S.step==='mine'&&B.own[c]){sel=B.own[c]-1;const o=S.objs[sel];drag={k:'obj',dx:o.x-h.x,dy:o.y-h.y};objUI();paint()}
+ if(!drag&&e.pointerType==='touch')tap={id:e.pointerId,x:e.clientX,y:e.clientY,c};
+ if(drag){ctl.enabled=false;drag.id=e.pointerId;ren.domElement.setPointerCapture(e.pointerId);if(drag.k==='brush')stroke(h)}}
+function stroke(h){if(drag.last&&Math.hypot(h.x-drag.last.x,h.y-drag.last.y)*(GN-1)*G.dx<S.p.br*.22)return;drag.last=h;const s=[brush,+h.x.toFixed(4),+h.y.toFixed(4),S.p.br,S.p.bs];S.strokes.push(s);dab(z0,G,s);surface(z0)}
+function move(e){if(!zD)return;if(drag&&e.pointerId!==drag.id)return;const h=hit(e);if(!h){if(e.pointerType!=='touch')$('probe').hidden=true;ringL.visible=false;return}const c=cellOf(h);
+ if(!drag){if(e.pointerType==='touch')return;probe(c);if(S.step==='terrain'&&brush!=='look')ringAt(h);ren.domElement.style.cursor=S.step==='mine'&&B.own[c]?'grab':S.step==='terrain'&&brush!=='look'?'crosshair':'default';return}
+ if(drag.k==='brush'){stroke(h);ringAt(h)}
+ if(drag.k==='obj'){const o=S.objs[sel];o.x=+clamp(h.x+drag.dx,.05,.95).toFixed(4);o.y=+clamp(h.y+drag.dy,.05,.95).toFixed(4);live()}
+}
+let tap=null,tt=0;function up(e){if(tap&&e.pointerId===tap.id){if(e.type==='pointerup'&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<9){probe(tap.c);clearTimeout(tt);tt=setTimeout(()=>$('probe').hidden=true,5000)}tap=null}if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;ctl.enabled=true;if(d.k==='brush')commit(1);else if(d.k==='obj'){commit(1)}else paint()}
+let lv=false;function live(){if(lv)return;lv=true;requestAnimationFrame(()=>{lv=false;B=build(G,z0,S.objs);if(S.step==='mine'){paint();mineOut()}})}
+function probe(c){const st=S.step,m=st!=='terrain'&&st!=='natural';let t=fmt(zD[c],1)+' m';if(st==='natural'||st==='terrain')t+=' · drains '+haF(N.acc[c])+' ha'+(N.lab[c]?' · C'+N.lab[c]:'');else if(st!=='mine'){const l=Q.lab[c];t+=' · '+(l<0?'to '+oname(-1-l):l?'to C'+l:'edge slope')+(Q.accD[c]>=.1&&l>=0?' · '+haF(Q.accD[c])+' ha dirty':'')}$('probe').textContent=t;$('probe').hidden=false}
+
+/* ---------- panel ---------- */
+function rangeHTML(id,a,v){return `<label class="row" for="${id}"><span>${a[0]}</span><output id="o_${id}">${show(v,a)}</output><input type="range" id="${id}" min="${a[1]}" max="${a[2]}" step="${a[3]}" value="${v}"></label>`}
+const show=(v,a)=>fmt(+v,a[3]<.1?2:a[3]<1?1:0)+(a[4]?(a[4]==='%'||a[4]==='°'?'':' ')+a[4]:'');
+function initUI(){
+ $('tabs').innerHTML=STEPS.map(([k,t])=>`<button role="tab" data-s="${k}">${t}</button>`).join('');$('tabs').onclick=e=>{const k=e.target.dataset.s;if(k)go(k)};
+ $('preset').innerHTML=Object.entries(PRESETS).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('')+'<option value="dem" disabled>Your DEM</option>';
+ for(const d of document.querySelectorAll('[data-r]')){const k=d.dataset.r,a=PAR[k];d.innerHTML=rangeHTML('p_'+k,a,S.p[k]);const i=$('p_'+k);i.oninput=()=>{S.p[k]=+i.value;$('o_p_'+k).textContent=show(i.value,a)};i.onchange=()=>{S.p[k]=+i.value;commit(a[5])}}
+ $('brushes').innerHTML=[['look','Look around'],['raise','Raise'],['lower','Lower'],['smooth','Smooth'],['flat','Flatten']].map(([k,t])=>`<button class="btn" data-b="${k}">${t}</button>`).join('');
+ $('brushes').onclick=e=>{if(e.target.dataset.b){brush=e.target.dataset.b;ringL.visible=false;syncUI();draw()}};
+ $('detail').innerHTML='<button class="btn" data-d="0">Main catchments</button><button class="btn" data-d="1">Sub-catchments</button>';$('detail').onclick=e=>{if(e.target.dataset.d){S.sub=e.target.dataset.d==='1';syncUI();results();paint();commit(2)}};
+ $('dview').innerHTML='<button class="btn" data-v="mine">Disturbed catchments</button><button class="btn" data-v="outlet">River outlets</button>';$('dview').onclick=e=>{if(e.target.dataset.v){S.dview=e.target.dataset.v;syncUI();paint();commit(2)}};
+ $('preset').onchange=e=>{if(e.target.value==='rand')return randomise();S.preset=e.target.value;S.p.relief=PRESETS[S.preset].relief;S.p.nout=PRESETS[S.preset].nout;reset()};
+ const randomise=()=>{S.preset='rand';S.seed=1+Math.floor(Math.random()*999999);S.p.relief=Math.round((30+270*Math.random()**1.5)/5)*5;S.p.nout=4+Math.floor(Math.random()*11);reset()};$('random').onclick=randomise;
+ $('reseed').onclick=()=>{if(S.preset==='dem')S.preset='hills';S.seed=1+Math.floor(Math.random()*99999);reset()};
+ $('demfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('demmsg').textContent='Reading the grid…';try{demTxt=await f.text();dem=parseAsc(demTxt);S.preset='dem';S.strokes=[];const s=(GN-1)*dem.dx;S.objs=[newPit(.4,.42),newDump(.68,.56)];const k=s/3000;for(const o of S.objs)if(k<1){o.l=Math.max(60,Math.round(o.l*k/10)*10);o.w=Math.max(60,Math.round(o.w*k/10)*10);o.h=Math.max(10,Math.round(o.h*k/5)*5)}S.step='terrain';commit(0);run();syncUI();view(false);$('demmsg').textContent='Loaded '+dem.note+'. The central '+fmt(s/1000,2)+' km square is resampled to '+fmt(dem.dx,1)+' m cells. It stays in this tab only and is gone after a reload.'}catch(x){$('demmsg').textContent=x.message}};
+ $('addpit').onclick=()=>add(newPit(.5,.5));$('adddump').onclick=()=>add(newDump(.5,.5));
+ $('divp').onchange=e=>{S.p.divp=S.p.divd=e.target.checked;commit(1)};$('sep').onchange=e=>{S.p.sep=e.target.checked;commit(1)};$('toe').onchange=e=>{S.p.toe=e.target.checked;commit(1)};
+ $('shade').onchange=e=>{S[catStep()?'shadeC':'shade']=e.target.value;paint();commit(2)};sheet();$('fine').value=fine?'1':'0';$('fine').onchange=e=>setFine(e.target.value==='1');const more=o=>{$('more').classList.toggle('on',o);$('layers').setAttribute('aria-expanded',o)};$('layers').onclick=()=>more(!$('more').classList.contains('on'));$('stage').addEventListener('pointerdown',e=>{if(!e.target.closest('#bar'))more(false)},true);
+ $('undo').onclick=()=>jump(undo,redo);$('redo').onclick=()=>jump(redo,undo);
+ $('v3').onclick=()=>view(false);$('vtop').onclick=()=>view(true);$('ve').oninput=e=>{S.ve=+e.target.value;$('veo').textContent=S.ve;surface(zD);};$('ve').onchange=()=>commit(2);
+ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(tsv());$('copy').textContent='Copied'}catch(e){$('copy').textContent='Copy was blocked'}setTimeout(()=>$('copy').textContent='Copy results',1600)};
+ addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?jump(redo,undo):jump(undo,redo)}});syncUI();hist()}
+function sheet(){const app=$('app'),p=$('panel'),g=$('grab'),lim=h=>clamp(h,122,app.clientHeight*.86),set=h=>p.style.setProperty('--ph',h+'px');let d=null;
+ g.onpointerdown=e=>{d={y:e.clientY,h:p.offsetHeight,m:false};g.setPointerCapture(e.pointerId)};g.onpointermove=e=>{if(!d)return;if(Math.abs(e.clientY-d.y)>4)d.m=true;if(d.m)set(lim(d.h+d.y-e.clientY))};g.onpointercancel=()=>d=null;
+ g.onpointerup=()=>{if(d&&d.m){d=null;g.dataset.m='1';setTimeout(()=>delete g.dataset.m,50)}d=null};
+ g.onclick=()=>{if(g.dataset.m)return;const H=app.clientHeight,h=p.offsetHeight/H;set(lim(h<.3?H*.5:h<.65?H*.82:122))}}
+function setFine(f){$('busy').hidden=false;setTimeout(()=>{run();$('busy').hidden=false;fine=f;GN=f?451:301;try{localStorage.setItem('mcslitefine',f?'1':'0')}catch(e){}base={};if(demTxt)dem=parseAsc(demTxt);grid();ground();full();view(lastTop);$('busy').hidden=true},45)}
+function reset(){S.strokes=[];commit(0);syncUI()}
+function add(o){if(S.objs.length>=8)return;S.objs.push(o);sel=S.objs.length-1;commit(1);objUI()}
+function go(k){run();S.step=k;syncUI();results();paint();$('body').scrollTop=0;commit(2)}
+function syncUI(){for(const b of $('tabs').children){const on=b.dataset.s===S.step;b.setAttribute('aria-selected',on);if(on)b.scrollIntoView({block:'nearest',inline:'nearest'})}for(const[k]of STEPS)$('s-'+k).classList.toggle('on',k===S.step);for(const b of $('brushes').children)b.setAttribute('aria-pressed',b.dataset.b===brush);for(const b of $('dview').children)b.setAttribute('aria-pressed',b.dataset.v===S.dview);for(const b of $('detail').children)b.setAttribute('aria-pressed',(b.dataset.d==='1')===!!S.sub);
+ for(const k in PAR){const i=$('p_'+k);if(i){i.value=S.p[k];$('o_p_'+k).textContent=show(S.p[k],PAR[k])}}$('p_relief').disabled=$('p_nout').disabled=S.preset==='dem';$('preset').value=S.preset;$('divp').checked=S.p.divp;$('toe').checked=S.p.toe;$('sep').checked=S.p.sep;$('ve').value=S.ve;$('veo').textContent=S.ve;if(G)objUI()}
+function objUI(){if(sel<0&&S.objs.length)sel=0;$('objlist').innerHTML=S.objs.map((o,i)=>`<button class="btn" data-o="${i}" aria-pressed="${i===sel}"><i class="sw" style="background:${o.t==='pit'?'#c43b72':'#d08a2c'}"></i>${oname(i)}</button>`).join('');$('objlist').onclick=e=>{const b=e.target.closest('[data-o]');if(b){sel=+b.dataset.o;objUI();paint()}};
+ const o=S.objs[sel];if(!o){$('objform').innerHTML='<p>Nothing placed yet. Add a pit or a dump.</p>';return}
+ const lab=k=>k==='h'&&o.t==='dump'?['Height above ground at centre',...OB.h.slice(1)]:k==='l'?[o.t==='pit'?'Floor length':'Crest length',...OB.l.slice(1)]:k==='w'?[o.t==='pit'?'Floor width':'Crest width',...OB.w.slice(1)]:OB[k];
+ $('objform').innerHTML=Object.keys(OB).map(k=>rangeHTML('q_'+k,lab(k),o[k])).join('')+`<div class="btns"><button class="btn" id="del">Remove ${oname(sel).toLowerCase()}</button></div>`;
+ for(const k in OB){const i=$('q_'+k);i.oninput=()=>{o[k]=+i.value;$('o_q_'+k).textContent=show(i.value,OB[k]);live()};i.onchange=()=>{commit(1)}}
+ $('del').onclick=()=>{S.objs.splice(sel,1);sel=Math.max(0,Math.min(sel,S.objs.length-1));commit(1);objUI()};
+}
+const Mm=v=>fmt(v/1e6,v<1e7?2:1),flag=(h,t)=>`<div class="flag"><b>${h}</b>${t}</div>`;
+function blockText(b,CL){const o=S.objs[b.i],nm=oname(b.i),pit=o.t==='pit',on=pit?S.p.divp:S.p.divd;if(!b.level)return'';const pc=b.cat?` (${fmt(b.share*100)}% of C${b.cat.id})`:'';
+ if(b.level===1)return flag(nm+' cuts a side stream',`It drains ${haF(b.inA)} ha${pc}. A diversion channel is normally enough.`);
+ const d=CL&&CL.filter(d=>d.objs.has(b.i+1)).sort((a,c)=>c.cut-a.cut)[0];let t=`${haF(b.inA)} ha of upstream catchment${pc} flows into the footprint, and ${fmt(b.len)} m of stream is ${pit?'mined out':'buried'}. `;
+ if(CL)t+=!on?'It has no diversion, so the whole stream '+(pit?'falls into the pit.':'backs up against the dump or mixes with its runoff.'):d?(d.cut>10?`The channel would need a ${fmt(d.cut)} m deep cut, which is probably not practical as an open channel. `:`The channel is possible on paper with a ${fmt(d.cut,1)} m cut, but treat it as a river diversion: `):'';
+ if(CL&&on&&d&&d.cut<=10)t+='flood design, bank protection, a closure plan and, where it is a river, a diversion permit (Izin Pengalihan Alur Sungai, Permen PU 4/2024). ';
+ t+=pit?' The orebody fixes the pit, so the choices are a diversion, a smaller pit that leaves the stream corridor, or mining in stages.':' Moving or reshaping the dump is usually safer than diverting a main channel. Water under the dump also threatens its stability.';
+ return flag(nm+' blocks a main channel',t+(pit?'':`<br><button class="btn" data-off="${b.i}" style="margin-top:8px">Move ${nm.toLowerCase()} off the channel</button>`))}
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-off]');if(!b)return;const i=+b.dataset.off,q=offChannel(G,z0,N,B,S.objs,i,S.p);if(!q){b.textContent='No clear spot found for this size';b.disabled=true;return}S.objs[i].x=q.x;S.objs[i].y=q.y;sel=i;commit(1);objUI()});
+function mineOut(){let h=S.objs.map((o,i)=>`<p>${oname(i)}: ${Mm(B.info[i].vol)} Mm³ ${o.t==='pit'?'dug out':'placed'}, covering ${haF(B.info[i].cells*N.ha)} ha.</p>`).join('');
+ S.objs.forEach((o,i)=>{if(B.info[i].edge)h+=flag(oname(i)+' reaches the model edge','It is clipped there, so its area and catchment are understated.');if(o.t==='pit'&&B.info[i].cells&&o.bh/Math.tan(o.fa*Math.PI/180)+o.bw<2*G.dx-.01&&i===sel)h+=`<p>One bench is ${fmt(o.bh/Math.tan(o.fa*Math.PI/180)+o.bw)} m wide on ${fmt(G.dx)} m cells, so benches look ragged. Volumes are averages.</p>`});h+=blocked(G,N,B,S.objs,S.p).map(b=>blockText(b,null)).join('');$('o-mine').innerHTML=h}
+const bname=i=>N.bas.deep.length>1?'Basin '+(i+1):'Basin';
+function basinOut(){const D=N.bas.deep,q=N.bas.rest;let h='';if(D.length){const a=D.reduce((a,b)=>a+b.area,0);h+=flag(`${haF(a)} ha may not reach a river`,`${D.length>1?D.length+' closed basins':'A closed basin'} must fill more than ${S.p.deep} m before spilling. ${S.p.sep?'This ground is counted as separate, closed catchment, so the outlet areas below leave it out.':'The outlet areas below include this ground, as if it were already full.'}`)+D.slice(0,8).map((b,i)=>`<div class="pond"><h4>${bname(i)}</h4><dl><dt>Water rise needed to spill</dt><dd>${fmt(b.depth,1)} m</dd><dt>Spill level</dt><dd>${fmt(b.level,1)} m</dd><dt>Ground draining into it</dt><dd>${haF(b.area)} ha</dd><dt>Volume to fill</dt><dd>${fmt(b.vol/1e6,2)} million m³</dd><dt>Runoff needed to fill it</dt><dd>${fmt(b.mm)} mm</dd><dt>Would spill toward</dt><dd>${b.cat?'C'+b.cat:'the edge'}</dd></dl></div>`).join('')+'<p>Runoff needed is the depth of runoff over the basin\'s own ground, with no seepage or evaporation. In reality it would take more. First check that the basin is real: a DEM error, a bridge or a dense canopy can look the same.</p>'}
+ if(q.n)h+=`<p>${fmt(q.n)} shallower depression${q.n>1?'s were':' was'} filled so water can pass, the deepest by ${fmt(q.max,1)} m.</p>`;$('o-basin').innerHTML=h}
+function results(){mineOut();basinOut();
+ $('o-natural').innerHTML=S.sub?`<div class="big"><div><b>${N.subs.length}</b>sub-catchments, one per stream reach</div><div><b>${fmt(N.stream/1000,1)}</b>km of stream</div></div><p>Both numbers depend on where a stream is assumed to start. Move the slider to see how much, and calibrate it to a mapped network.</p>`:
+ `<table><thead><tr><th>Outlet</th><th>Area, ha</th><th>Relief, m</th><th>Longest path, km</th><th>Tc, min</th></tr></thead><tbody>${N.cats.map(k=>`<tr><td><i class="sw" style="background:${CAT[k.col]}"></i>C${k.id}${k.closed?' closed':''}</td><td>${haF(k.ha)}</td><td>${fmt(k.relief)}</td><td>${fmt(k.L/1000,2)}</td><td>${fmt(k.tc*60)}</td></tr>`).join('')}</tbody></table>${N.minor>1?`<p>Smaller edge slopes: ${haF(N.minor)} ha.</p>`:''}<p>Total stream length ${fmt(N.stream/1000,1)} km.</p>`;
+ const pitHa=Q.pits.reduce((a,q)=>a+(q.closed?q.ha:0),0);let h=`<div class="big"><div><b>${haF(pitHa)} ha</b>now drains into the pit</div><div><b>${haF(Q.dirty)} ha</b>of disturbed ground drains to rivers</div></div><h3>Change at each river outlet</h3><table><thead><tr><th>Outlet</th><th>Before, ha</th><th>After, ha</th><th>Change</th><th>Disturbed share</th></tr></thead><tbody>${Q.after.map(k=>`<tr><td><i class="sw" style="background:${CAT[k.col]}"></i>C${k.id}</td><td>${haF(k.ha)}</td><td>${haF(k.now)}</td><td>${Math.abs(k.now-k.ha)<.05?'0':(k.now>k.ha?'+':'−')+fmt(Math.abs(k.now-k.ha)/k.ha*100,1)+'%'}</td><td>${fmt(k.now?k.dis/k.now*100:0,1)}%</td></tr>`).join('')}</tbody></table>`;
+ $('o-dc').innerHTML=DC.list.length?`<table><thead><tr><th>Catchment</th><th>Mined, ha</th><th>Upslope, ha</th><th>Total, ha</th><th>Drains to</th></tr></thead><tbody>${DC.list.map((k,i)=>`<tr><td><i class="sw" style="background:${dcol(i+1)}"></i>${dname(k,i)}</td><td>${fmt(k.mine,1)}</td><td>${fmt(k.up,1)}</td><td>${fmt(k.ha,1)}</td><td>${k.pit>=0?'sump':k.out?'C'+k.out:'edge'}</td></tr>`).join('')}${DC.rest.n?`<tr><td><i class="sw" style="background:#8d8f8c"></i>Small toe slopes</td><td>${fmt(DC.rest.mine,1)}</td><td>${fmt(DC.rest.up,1)}</td><td>${fmt(DC.rest.ha,1)}</td><td>rivers</td></tr>`:''}</tbody></table><p>${Q.CH?'Areas are before diversion. Channels now take away '+haF([...DC.list,DC.rest].reduce((a,k)=>a+k.div,0))+' ha of the upslope ground.':'No diversion is on, so all of this ground drains to the mine.'}</p>`:'<p>No mined ground yet.</p>';
+ const bl=blocked(G,N,B,S.objs,S.p),CL=Q.CH?Q.CH.list:[];if(CL.length){const d=[...CL].sort((a,b)=>b.cut-a.cut)[0];h+=flag('Diversion carries '+haF(CL.reduce((a,d)=>a+d.ha,0))+' ha',`The deepest cut to get it past the mine is ${fmt(d.cut,1)} m.`)}
+ h+=bl.map(b=>blockText(b,CL)).join('');
+ {let un=0;for(let c=0;c<Q.hits.length;c++)if(Q.hits[c]&&!Q.dived[c]&&!Q.D[c])un+=N.ha;if(un>.5)h+=flag(`${haF(un)} ha of clean ground still runs onto the mine`,'It adds to the catchment of the pit and dump. Turn on diversion to see it routed around.')}
+ Q.pools.slice(0,3).forEach(q=>h+=flag('Water is trapped against the mine',`${fmt(q.v)} m³ would pond, up to ${fmt(q.md,1)} m deep, before it spills.`));
+ {const m=new Map();for(let c=0;c<Q.lab.length;c++)if(!Q.lab[c]){const t=Q.dived[c]?Q.tM[c]:Q.term[c];m.set(t,(m.get(t)||0)+N.ha)}for(const[t,a]of m)if(a>=S.p.minha&&a>N.acc[t]*1.5)h+=flag('Mining creates a new outlet',`${haF(a)} ha now leaves the model where only ${haF(N.acc[t])} ha did before.`)}
+ Q.pits.filter(q=>!q.closed).forEach(q=>h+=flag(oname(q.i)+' drains by gravity','Its floor daylights on the slope, so pit water runs to the rivers instead of a sump.'));
+ $('o-disturbed').innerHTML=h;
+}
+function tsv(){const r=[['Closed basin','Rise to spill m','Spill level m','Area ha','Volume m3','Runoff to fill mm'],...N.bas.deep.map((b,i)=>[bname(i),b.depth.toFixed(1),b.level.toFixed(1),b.area.toFixed(1),b.vol.toFixed(0),b.mm.toFixed(0)]),[],['Disturbed catchment','Mined ha','Upslope ha','Total ha','Of which diverted ha'],...DC.list.map((k,i)=>[dname(k,i),...[k.mine,k.up,k.ha,k.div].map(v=>v.toFixed(1))]),['Small toe slopes',...[DC.rest.mine,DC.rest.up,DC.rest.ha,DC.rest.div].map(v=>v.toFixed(1))],[],['Outlet','Before ha','After ha','Disturbed ha'],...Q.after.map(k=>['C'+k.id,k.ha.toFixed(1),k.now.toFixed(1),k.dis.toFixed(1)]),[],['Setting','Value'],...Object.entries(S.p)];return r.map(a=>a.join('\t')).join('\n')}
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
+}
+</script></body></html>

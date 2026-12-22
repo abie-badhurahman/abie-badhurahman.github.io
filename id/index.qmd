@@ -36,5 +36,6 @@ Saya menangani persoalan lingkungan pertambangan di Indonesia: air asam tambang 
 - [Pengalaman](experience.qmd): jabatan, bidang kerja, pendidikan dan keahlian
 - [Riset](research/index.qmd): tema riset
 - [Publikasi](publications.qmd): artikel jurnal dan makalah konferensi
+- [Pemodelan](modelling/index.qmd): model interaktif yang berjalan di peramban
 - [Thoughts on Mining Environment](../thoughts/index.qmd): catatan dan opini saya (dalam bahasa Inggris; tombol ID menerjemahkannya secara otomatis)
 - [Mining with Moojaboo](../moojaboo/index.qmd): penjelasan pertambangan mingguan
