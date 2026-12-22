@@ -29,7 +29,7 @@ website:
       - href: thoughts/index.qmd
         text: Thoughts
       - href: moojaboo/index.qmd
-        text: Mining with Moojaboo
+        text: Moojaboo
     right:
       - icon: envelope
         href: mailto:abiebadhurahman@gmail.com
