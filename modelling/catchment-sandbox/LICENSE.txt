@@ -1,0 +1,20 @@
+Catchment sandbox lite
+Copyright (c) 2026 Abie Badhurahman - CoRE MEMC. All rights reserved.
+
+This notice covers the files in this folder (modelling/catchment-sandbox),
+except the third-party components listed in THIRD-PARTY-NOTICES.txt.
+
+You may open and use the sandbox in your browser, and use screenshots and
+results from it if you credit "Catchment sandbox lite, Abie Badhurahman,
+CoRE MEMC".
+
+Without prior written permission you may not copy, modify, redistribute, host
+or sell the code, in whole or in part, or remove this notice. Rights that
+GitHub's Terms of Service give to its users for public repositories, such as
+viewing and forking on GitHub, are not affected.
+
+The sandbox is provided "as is", without warranty of any kind. Its results are
+for learning and early screening. They are not a design, and the authors are
+not liable for decisions based on them.
+
+For permission: abiebadhurahman@gmail.com

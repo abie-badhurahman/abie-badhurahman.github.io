@@ -29,7 +29,7 @@
   if(isId){
     bEn.addEventListener("click",function(){location.href=toEn(path)+location.hash});
     // Indonesian labels; navbar links go to the Indonesian page where one exists
-    var LBL={"Home":"Beranda","Experience":"Pengalaman","Research":"Riset","Publications":"Publikasi","Thoughts":"Pemikiran"};
+    var LBL={"Home":"Beranda","Experience":"Pengalaman","Research":"Riset","Publications":"Publikasi","Modelling":"Pemodelan","Thoughts":"Pemikiran"};
     document.querySelectorAll("#quarto-header .nav-link, #quarto-header .navbar-brand").forEach(function(a){
       var t=a.querySelector(".menu-text");if(t&&LBL[t.textContent.trim()])t.textContent=LBL[t.textContent.trim()];
       var u=new URL(a.href,location.href);if(u.origin!==location.origin||u.pathname.indexOf("/id/")===0)return;

@@ -24,6 +24,8 @@ website:
         text: Research
       - href: publications.qmd
         text: Publications
+      - href: modelling/index.qmd
+        text: Modelling
       - href: thoughts/index.qmd
         text: Thoughts
       - href: moojaboo/index.qmd

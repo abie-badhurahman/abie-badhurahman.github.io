@@ -1,0 +1,42 @@
+---
+title: "Catchment sandbox lite"
+description: "Sandbox 3D untuk daerah tangkapan air alami dan terganggu tambang, dengan DEM sendiri atau medan buatan."
+image: ../../../modelling/catchment-sandbox/catchment-sandbox.jpg
+toc: true
+lang: id
+---
+
+Pit atau timbunan (*dump*) mengubah arah aliran air, bukan hanya bentuk lahan yang digali. Sandbox ini memperlihatkan perubahan itu dalam 3D, pada medan buatan atau data elevasi Anda sendiri.
+
+[Buka sandbox](/modelling/catchment-sandbox/app/index.html){.btn .btn-primary target="_blank" role="button"}
+
+[![](../../../modelling/catchment-sandbox/catchment-sandbox.jpg){fig-alt="Tampilan sandbox dengan batas daerah tangkapan air pit dan timbunan yang diberi warna pada blok medan 3D" width="100%"}](/modelling/catchment-sandbox/app/index.html){target="_blank"}
+
+Sandbox dapat dibuka di komputer maupun ponsel, dan tampilannya berbahasa Inggris. Di ponsel, model dimulai dengan sel 15 m yang lebih kasar agar cepat; pilih *Fine* di langkah *Terrain* sebelum mengutip angka apa pun.
+
+## Yang bisa dipelajari
+
+- **Daerah tangkapan alami:** bagaimana punggungan membagi air, dan di mana setiap daerah tangkapan bermuara.
+- **Daerah tangkapan terganggu:** seberapa luas lahan yang mengalir ke pit atau timbunan, termasuk lereng di atasnya.
+- **Alur sungai terpotong:** kapan pit atau timbunan menutup sungai utama, dan seberapa dalam galian saluran pengelaknya.
+- **Cekungan tertutup:** lahan yang baru mengalir ke sungai setelah muka air naik puluhan meter.
+
+## Cara memakai
+
+1. ***Terrain*:** pilih medan, tekan *Random terrain*, pahat dengan kuas, atau muat DEM berformat ESRI ASCII grid (`.asc`) dalam satuan meter.
+2. ***Natural*:** baca luas, beda tinggi, lintasan aliran terpanjang dan waktu konsentrasi setiap daerah tangkapan.
+3. ***Mine*:** tambahkan pit dan timbunan, geser di peta, lalu ubah ukurannya.
+4. ***Disturbed*:** bandingkan daerah tangkapan sebelum dan sesudah, serta nyalakan atau matikan saluran pengelak.
+
+## Metode dan batasan
+
+- Cekungan diisi dengan algoritma *priority-flood*, lalu aliran dirutekan dengan metode D8 (lereng tercuram). Pit tertutup tetap menjadi tampungan akhir air.
+- Sungai yang masuk dari luar blok tidak dihitung, sehingga DEM harus mencakup seluruh daerah tangkapan di hulu.
+- Air tanah, aliran karst, erosi dan kestabilan lereng tidak dimodelkan.
+- Medan buatan bukan lokasi nyata. Gunakan hasilnya untuk belajar dan penapisan awal, bukan untuk desain.
+
+DEM yang Anda muat diproses di peramban dan tidak diunggah.
+
+## Lisensi
+
+© 2026 Abie Badhurahman – CoRE MEMC. Hak cipta dilindungi. Lihat [lisensi](/modelling/catchment-sandbox/LICENSE.txt) dan [komponen pihak ketiga](/modelling/catchment-sandbox/THIRD-PARTY-NOTICES.txt) (dalam bahasa Inggris).

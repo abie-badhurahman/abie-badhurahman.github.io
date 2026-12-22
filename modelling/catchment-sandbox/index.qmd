@@ -1,0 +1,45 @@
+---
+title: "Catchment sandbox lite"
+description: "A 3D sandbox for natural and mine-disturbed catchments, with your own DEM or a generated landscape."
+image: catchment-sandbox.jpg
+toc: true
+resources:
+  - app/index.html
+  - LICENSE.txt
+  - THIRD-PARTY-NOTICES.txt
+---
+
+A pit or a dump changes where water goes, not only where the ground is dug. This sandbox shows that change in 3D, on a generated landscape or on your own elevation data.
+
+[Open the sandbox](app/index.html){.btn .btn-primary target="_blank" role="button"}
+
+[![](catchment-sandbox.jpg){fig-alt="The sandbox showing the catchments of a pit and a dump outlined in colour on a 3D terrain block" width="100%"}](app/index.html){target="_blank"}
+
+It works on a computer or a phone. Phones start with a coarser 15 m model for speed; choose *Fine* under *Terrain* before quoting any numbers.
+
+## What you can learn
+
+- **Natural catchments:** how ridges divide water, and where each catchment leaves the area.
+- **Disturbed catchments:** how much land drains to a pit or dump, including the slopes above it.
+- **Blocked channels:** when a pit or dump sits on a main stream, and what a diversion would have to cut through.
+- **Closed basins:** ground that reaches a river only after water has risen many metres.
+
+## How to use it
+
+1. **Terrain:** pick a landscape, press *Random terrain*, sculpt with the brushes, or load a DEM as an ESRI ASCII grid (`.asc`) in metres.
+2. **Natural:** read the area, relief, longest flow path and time of concentration of each catchment.
+3. **Mine:** add pits and dumps, drag them on the map and change their size.
+4. **Disturbed:** compare the catchments before and after, and switch the diversion on or off.
+
+## Method and limits
+
+- Depressions are filled with a priority-flood algorithm, then flow is routed with the D8 steepest-descent method. A closed pit stays a true sink.
+- Rivers that enter from outside the block are not counted, so a DEM must cover the whole upstream catchment.
+- Groundwater, karst drainage, erosion and slope stability are not modelled.
+- Generated landscapes are not real sites. Use the results for learning and early screening, not for design.
+
+A DEM you load is processed in your browser and is not uploaded.
+
+## Licence
+
+© 2026 Abie Badhurahman – CoRE MEMC. All rights reserved. See the [licence](LICENSE.txt) and [third-party notices](THIRD-PARTY-NOTICES.txt).
