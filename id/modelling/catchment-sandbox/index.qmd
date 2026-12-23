@@ -14,6 +14,15 @@ Pit atau timbunan (*dump*) mengubah arah aliran air, bukan hanya bentuk lahan ya
 
 Sandbox dapat dibuka di komputer maupun ponsel, dan tampilannya berbahasa Inggris. Di ponsel, model dimulai dengan sel 15 m yang lebih kasar agar cepat; pilih *Fine* di langkah *Terrain* sebelum mengutip angka apa pun.
 
+## Tonton dalam 30 detik
+
+```{=html}
+<video src="../../../modelling/catchment-sandbox/video/catchment-sandbox-lite-30s.mp4" poster="../../../modelling/catchment-sandbox/video/catchment-sandbox-lite-30s-poster.jpg" controls muted playsinline preload="none" width="1920" height="1080" style="width:100%;height:auto;border-radius:6px"
+  aria-label="Tur 30 detik sandbox: medan, daerah tangkapan alami, pit dan timbunan, daerah tangkapan terganggu, dan cekungan tertutup"><a href="../../../modelling/catchment-sandbox/video/catchment-sandbox-lite-30s.mp4">Unduh videonya</a></video>
+```
+
+Video ini tanpa suara. Angka luasnya berasal dari medan buatan, bukan lokasi nyata. Saluran pengelak yang tampil membutuhkan galian sedalam sekitar 19 m, jadi anggap sebagai ilustrasi, bukan desain yang layak.
+
 ## Yang bisa dipelajari
 
 - **Daerah tangkapan alami:** bagaimana punggungan membagi air, dan di mana setiap daerah tangkapan bermuara.

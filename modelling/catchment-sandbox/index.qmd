@@ -5,6 +5,7 @@ image: catchment-sandbox.jpg
 toc: true
 resources:
   - app/index.html
+  - video/
   - LICENSE.txt
   - THIRD-PARTY-NOTICES.txt
 ---
@@ -16,6 +17,15 @@ A pit or a dump changes where water goes, not only where the ground is dug. This
 [![](catchment-sandbox.jpg){fig-alt="The sandbox showing the catchments of a pit and a dump outlined in colour on a 3D terrain block" width="100%"}](app/index.html){target="_blank"}
 
 It works on a computer or a phone. Phones start with a coarser 15 m model for speed; choose *Fine* under *Terrain* before quoting any numbers.
+
+## Watch it in 30 seconds
+
+```{=html}
+<video src="video/catchment-sandbox-lite-30s.mp4" poster="video/catchment-sandbox-lite-30s-poster.jpg" controls muted playsinline preload="none" width="1920" height="1080" style="width:100%;height:auto;border-radius:6px"
+  aria-label="A 30-second tour of the sandbox: terrain, natural catchments, pit and dump, disturbed catchments and a closed basin"><a href="video/catchment-sandbox-lite-30s.mp4">Download the video</a></video>
+```
+
+The on-screen text is in Indonesian and there is no sound. The areas come from a generated landscape, not a real site. The diversion channel it shows would need a cut about 19 m deep, so read it as an illustration, not a workable design.
 
 ## What you can learn
 
