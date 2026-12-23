@@ -1,0 +1,89 @@
+---
+title: "Catchment flood sandbox: catatan teknis"
+description: "Persamaan, parameter bawaan dan batasan Catchment flood sandbox."
+toc: true
+lang: id
+---
+
+Catatan ini menjelaskan model di balik [Catchment flood sandbox](index.qmd). Semua nilai bawaan bersifat ilustratif dan belum dikalibrasi terhadap debit terukur.
+
+## Medan dan drainase
+
+Medan dibuat pada grid 112 × 112 sel berukuran 50 m. Batas daerah tangkapannya ditetapkan, lalu relief di dalamnya dibentuk dengan model sederhana pengikisan sungai dan rayapan lereng. Luas daerah tangkapan 16,1 km².
+
+Cekungan diisi dengan algoritma *priority-flood* dan aliran mengikuti lereng tercuram (D8). Sebuah sel menjadi alur sungai bila sedikitnya 70 sel (0,175 km²) mengalir melaluinya. Alur sungai dibagi menjadi ruas sepanjang maksimum 12 sel.
+
+## Hujan
+
+Setiap hujan turun merata di seluruh daerah tangkapan. Pola bawaan membagi tebal hujan $P$ selama durasi $D$ dengan hubungan Mononobe, dalam blok per jam yang disusun dengan puncak di tengah:
+
+$$P(t) = P\left(\frac{t}{D}\right)^{1/3}$$
+
+Tersedia juga pola seragam dan pola dengan puncak di awal. Satu sampai empat hujan dapat turun berurutan dengan jeda kering di antaranya.
+
+## Model tangki
+
+Setiap tutupan lahan punya susunan empat tangki sendiri yang dihitung setiap 10 menit. Untuk tangki teratas dengan simpanan $S$ (mm):
+
+$$q_1 = a_1 \max(0, S - h_1), \qquad q_2 = a_2 \max(0, S - h_2), \qquad f = a_0 S$$
+
+$q_1$ dan $q_2$ adalah aliran samping, dan $f$ adalah infiltrasi ke tangki kedua, semuanya dalam mm/jam.
+
+| Tutupan | h1 (mm) | h2 (mm) | a1 (1/jam) | a2 (1/jam) | a0 (1/jam) | k (m/s) |
+|---|---|---|---|---|---|---|
+| Hutan | 40 | 80 | 0,08 | 0,25 | 0,22 | 0,76 |
+| Kelapa sawit | 25 | 65 | 0,10 | 0,22 | 0,15 | 1,52 |
+| Reklamasi | 15 | 50 | 0,14 | 0,28 | 0,10 | 2,13 |
+| Ladang | 15 | 45 | 0,15 | 0,30 | 0,12 | 2,74 |
+| Sawah | 50 | 90 | 0,10 | 0,50 | 0,02 | 1,20 |
+| Permukiman | 4 | 20 | 0,35 | 0,60 | 0,02 | 6,19 |
+| Lahan terbuka | 5 | 22 | 0,30 | 0,55 | 0,03 | 3,05 |
+| Pit tambang | 3 | 15 | 0,40 | 0,65 | 0,01 | – |
+| Timbunan | 10 | 35 | 0,22 | 0,45 | 0,09 | 2,60 |
+
+Tiga tangki di bawahnya sama untuk semua tutupan lahan:
+
+| Tangki | Tinggi lubang samping (mm) | Aliran samping (1/jam) | Infiltrasi (1/jam) |
+|---|---|---|---|
+| Kedua | 10 | 0,03 | 0,02 |
+| Ketiga | 10 | 0,006 | 0,003 |
+| Keempat | 0 | 0,0008 | – |
+
+Pada awal simulasi, tangki pertama dan kedua terisi sesuai kebasahan yang dipilih, dihitung sebagai bagian dari tinggi lubang terendahnya. Tangki ketiga berisi 14 mm dan tangki keempat 90 mm.
+
+## Penelusuran aliran
+
+Kecepatan aliran permukaan adalah $v = k\sqrt{s}$, dengan $s$ kemiringan lereng, dibatasi 0,03–2,5 m/s. Kecepatan ini menentukan waktu tempuh limpasan dari setiap sel ke alur sungainya. Setiap ruas lalu bekerja sebagai reservoir linear implisit dengan waktu tunda
+
+$$K = \frac{L}{V}$$
+
+$L$ adalah panjang ruas dan $V$ adalah kecepatan gelombang banjir (bawaan 1,5 m/s).
+
+## Luas banjir
+
+Debit yang melebihi kapasitas alur menyebar ke dataran banjir. Kapasitas di outlet (bawaan 25 m³/s) diskalakan ke hulu dengan luas tangkapan berpangkat 0,8. Untuk setiap ruas, lengkung debit disusun dari nilai HAND sel-sel yang mengalir ke ruas itu:
+
+$$Q = \frac{1}{n} A R^{2/3} S_r^{1/2}, \qquad R = \frac{A}{P_w}$$
+
+$A$ adalah rata-rata penampang tergenang pada ruas, $P_w$ adalah luas genangan dibagi panjang ruas, $S_r$ adalah kemiringan ruas dan $n$ adalah kekasaran dataran banjir (bawaan 0,06). Muka air kemudian dihaluskan sepanjang alur. Sebuah sel dihitung tergenang bila airnya lebih dalam dari 5 cm.
+
+## Pit dan timbunan
+
+- Pit digali sampai lantai datar 30 m di bawah muka tanah asli terendah di dalamnya, dan kering pada awal simulasi. Limpasan di dalam pit terkumpul di sump dan hanya keluar lewat pompa (bawaan 0,5 m³/s untuk semua pit).
+- Timbunan naik sampai 45 m di atas rata-rata muka tanah di bawahnya. Limpasannya dihitung seperti tutupan lahan lain.
+- Keduanya tidak dapat dicat di atas alur dengan tangkapan lebih dari 350 sel (0,9 km²). Aliran yang lebih kecil dianggap dialihkan tanpa mengubah waktunya.
+
+## Pemeriksaan dan batasan
+
+Neraca air tangki tertutup: hujan dikurangi aliran keluar dan perubahan simpanan bernilai nol pada pengujian semua tutupan lahan. Neraca simpanan dan pemompaan pit juga tertutup.
+
+Pemeriksaan ini menunjukkan bahwa perhitungannya konsisten, bukan bahwa hasilnya sesuai dengan daerah tangkapan nyata. Khususnya:
+
+- Parameter untuk beberapa tutupan lahan tidak dapat ditentukan secara unik dari satu catatan debit.
+- Simpanan di dataran banjir tidak ikut dalam penelusuran aliran, sehingga puncak di hilir pada banjir besar kemungkinan terlalu tinggi.
+- Lama genangan kemungkinan terlalu singkat, karena genangan sisa dan pengeringan lambat tidak dihitung.
+- Tanpa evaporasi, hujan kedua yang berjeda panjang dimulai dalam kondisi terlalu basah.
+- Kebutuhan pemompaan pit terlalu rendah, karena air tanah tidak dihitung.
+- Sel 50 m tidak dapat menggambarkan alur kecil, parit atau kolam pengendap.
+
+© 2026 Abie Badhurahman – CoRE MEMC. Hak cipta dilindungi.

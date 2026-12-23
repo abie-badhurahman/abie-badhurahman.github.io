@@ -1,0 +1,53 @@
+---
+title: "Catchment flood sandbox"
+description: "Cat tutupan lahan, pit dan timbunan pada daerah tangkapan air 3D, lalu lihat hidrograf dan luas banjirnya berubah."
+image: ../../../modelling/catchment-flood-sandbox/catchment-flood-sandbox.jpg
+toc: true
+lang: id
+---
+
+Tutupan lahan menentukan berapa banyak hujan yang melimpas dan seberapa cepat air sampai ke sungai. Di sandbox ini Anda mengecat perubahan itu pada daerah tangkapan air 3D, lalu melihat hidrograf dan banjirnya ikut berubah.
+
+[Buka sandbox](/modelling/catchment-flood-sandbox/app/index.html){.btn .btn-primary target="_blank" role="button"}
+
+[![](../../../modelling/catchment-flood-sandbox/catchment-flood-sandbox.jpg){fig-alt="Daerah tangkapan air 3D berbatas magenta dengan hutan, kelapa sawit, sawah, pit tambang berisi air dan timbunan" width="100%"}](/modelling/catchment-flood-sandbox/app/index.html){target="_blank"}
+
+**Parameter tangki bersifat ilustratif dan belum dikalibrasi, dan medannya buatan.** Gunakan sandbox ini untuk menjelaskan mekanisme dan membandingkan skenario, bukan untuk desain atau peta bahaya banjir. Tampilan sandbox berbahasa Inggris.
+
+## Tonton dalam 30 detik
+
+```{=html}
+<video src="../../../modelling/catchment-flood-sandbox/video/catchment-flood-sandbox-30s.mp4" poster="../../../modelling/catchment-flood-sandbox/video/catchment-flood-sandbox-30s-poster.jpg" controls muted playsinline preload="none" width="1920" height="1080" style="width:100%;height:auto;border-radius:6px"
+  aria-label="Tur 30 detik sandbox: mengecat tutupan lahan, dua hujan beserta hidrografnya, waktu banjir tiba dan air yang tertahan di pit"><a href="../../../modelling/catchment-flood-sandbox/video/catchment-flood-sandbox-30s.mp4">Unduh videonya</a></video>
+```
+
+Video ini tanpa suara.
+
+## Yang bisa dijelajahi
+
+- **Tutupan lahan:** perbedaan debit puncak dan waktunya antara hutan, kelapa sawit, ladang, sawah, permukiman, lahan terbuka dan lahan reklamasi.
+- **Hujan beruntun:** mengapa hujan kedua yang sama besar menghasilkan puncak lebih tinggi ketika tanah masih basah.
+- **Luas banjir dari waktu ke waktu:** luas genangan di setiap langkah, kapan suatu tempat mulai tergenang dan berapa lama.
+- **Pit dan timbunan:** pit menahan limpasan sampai airnya dipompa, sehingga puncak yang rendah di outlet belum tentu berarti dampaknya kecil.
+
+## Cara memakai
+
+1. Pilih tutupan lahan, lalu seret pada daerah tangkapan untuk mengecat. Pakai *Rotate* atau dua jari untuk memutar tampilan.
+2. Atur jumlah hujan, tebal hujan dan jeda kering di antaranya.
+3. Tekan *Play*, atau seret pada grafik untuk berpindah waktu.
+4. Ganti tampilan peta: *Flood now* (genangan saat ini), *Arrival time* (waktu tiba) atau *Hours flooded* (lama tergenang).
+5. Tekan *Set as reference* untuk membandingkan perubahan berikutnya dengan tutupan saat ini.
+
+## Metode dan batasan
+
+Limpasan dihitung dengan model empat tangki untuk setiap tutupan lahan, lalu dirutekan per ruas sungai sampai ke outlet. Kedalaman banjir dihitung dengan persamaan Manning pada peta ketinggian di atas alur terdekat (*height above nearest drainage*, HAND). Persamaan dan semua parameter bawaan ada di [catatan teknis](method.qmd).
+
+- Parameternya belum dikalibrasi, sehingga urutan antartutupan lahan sebagian ditentukan oleh nilai yang dipilih.
+- Efek air balik dan momentum tidak dihitung, dan air di dataran banjir tidak memperlambat gelombang banjir.
+- Aliran di hulu pit atau timbunan dianggap sudah dialihkan. Air tanah, rembesan, erosi dan evaporasi tidak dimodelkan.
+
+Untuk menentukan batas daerah tangkapan dari DEM Anda sendiri, gunakan [Catchment sandbox lite](../catchment-sandbox/index.qmd).
+
+## Lisensi
+
+© 2026 Abie Badhurahman – CoRE MEMC. Hak cipta dilindungi. Lihat [lisensi](/modelling/catchment-flood-sandbox/LICENSE.txt), [komponen pihak ketiga](/modelling/catchment-flood-sandbox/THIRD-PARTY-NOTICES.txt) dan [berkas sitasi](/modelling/catchment-flood-sandbox/CITATION.cff) (dalam bahasa Inggris).

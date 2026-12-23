@@ -9,3 +9,9 @@ toc: false
 [![](catchment-sandbox/catchment-sandbox.jpg){fig-alt="3D terrain block with the catchments of a pit and a dump outlined in colour" width="100%" style="max-width:720px"}](catchment-sandbox/index.qmd)
 
 Shape a landscape, place a pit and a dump, and see how the catchments change. [Read more and open it](catchment-sandbox/index.qmd).
+
+## [Catchment flood sandbox](catchment-flood-sandbox/index.qmd)
+
+[![](catchment-flood-sandbox/catchment-flood-sandbox.jpg){fig-alt="3D catchment with land covers, a mine pit holding water and a waste dump" width="100%" style="max-width:720px"}](catchment-flood-sandbox/index.qmd)
+
+Paint land cover, pits and dumps, then run one or more storms and watch the hydrograph and the flood. [Read more and open it](catchment-flood-sandbox/index.qmd).

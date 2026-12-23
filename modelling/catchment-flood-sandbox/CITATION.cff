@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use results or screenshots from this sandbox, please cite it as below."
+title: "Catchment flood sandbox"
+type: software
+authors:
+  - family-names: Badhurahman
+    given-names: Abie
+    affiliation: "Center of Research Excellence in Mining Environment and Mine Closure (CoRE MEMC), FTTM ITB"
+date-released: 2026-12-23
+url: "https://abie-badhurahman.github.io/modelling/catchment-flood-sandbox/"
+repository-code: "https://github.com/abie-badhurahman/abie-badhurahman.github.io"

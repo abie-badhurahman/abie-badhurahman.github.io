@@ -1,0 +1,88 @@
+---
+title: "Catchment flood sandbox: technical note"
+description: "Equations, default parameters and limits of the catchment flood sandbox."
+toc: true
+---
+
+This note describes the model behind the [Catchment flood sandbox](index.qmd). All default values are illustrative and have not been calibrated against observed discharge.
+
+## Terrain and drainage
+
+The terrain is generated on a grid of 112 × 112 cells of 50 m. The outline of the catchment is imposed, and the relief inside it is shaped with a simple river-incision and hillslope-creep model. The catchment covers 16.1 km².
+
+Depressions are filled with a priority-flood algorithm and flow follows the steepest descent (D8). A cell is a channel when at least 70 cells (0.175 km²) drain through it. Channels are divided into reaches of up to 12 cells.
+
+## Rain
+
+Each storm falls evenly over the catchment. The default pattern spreads the storm depth $P$ over its duration $D$ with the Mononobe relation, in hourly blocks arranged around a central peak:
+
+$$P(t) = P\left(\frac{t}{D}\right)^{1/3}$$
+
+A uniform pattern and an early peak are also available. One to four storms can follow each other, separated by a dry gap.
+
+## Tank model
+
+Each land cover has its own column of four tanks, solved every 10 minutes. For the top tank, with storage $S$ in mm:
+
+$$q_1 = a_1 \max(0, S - h_1), \qquad q_2 = a_2 \max(0, S - h_2), \qquad f = a_0 S$$
+
+Here $q_1$ and $q_2$ are side outflows and $f$ is infiltration to the second tank, all in mm/h.
+
+| Cover | h1 (mm) | h2 (mm) | a1 (1/h) | a2 (1/h) | a0 (1/h) | k (m/s) |
+|---|---|---|---|---|---|---|
+| Forest | 40 | 80 | 0.08 | 0.25 | 0.22 | 0.76 |
+| Oil palm | 25 | 65 | 0.10 | 0.22 | 0.15 | 1.52 |
+| Reclaimed | 15 | 50 | 0.14 | 0.28 | 0.10 | 2.13 |
+| Cropland | 15 | 45 | 0.15 | 0.30 | 0.12 | 2.74 |
+| Paddy | 50 | 90 | 0.10 | 0.50 | 0.02 | 1.20 |
+| Settlement | 4 | 20 | 0.35 | 0.60 | 0.02 | 6.19 |
+| Cleared land | 5 | 22 | 0.30 | 0.55 | 0.03 | 3.05 |
+| Mine pit | 3 | 15 | 0.40 | 0.65 | 0.01 | – |
+| Waste dump | 10 | 35 | 0.22 | 0.45 | 0.09 | 2.60 |
+
+The three lower tanks are the same for every cover:
+
+| Tank | Side outlet height (mm) | Side outflow (1/h) | Infiltration (1/h) |
+|---|---|---|---|
+| Second | 10 | 0.03 | 0.02 |
+| Third | 10 | 0.006 | 0.003 |
+| Fourth | 0 | 0.0008 | – |
+
+At the start, the first and second tanks are filled to the chosen wetness, as a share of their lowest outlet height. The third holds 14 mm and the fourth 90 mm.
+
+## Routing
+
+Overland speed is $v = k\sqrt{s}$, where $s$ is the slope, limited to 0.03–2.5 m/s. It sets how long runoff from each cell takes to reach its channel. Each reach then acts as an implicit linear reservoir with a delay of
+
+$$K = \frac{L}{V}$$
+
+where $L$ is the reach length and $V$ is the flood wave speed (default 1.5 m/s).
+
+## Flood extent
+
+Discharge above channel capacity spreads over the floodplain. Capacity at the outlet (default 25 m³/s) is scaled upstream by drainage area to the power 0.8. For each reach, a rating curve is built from the HAND values of the cells that drain to it:
+
+$$Q = \frac{1}{n} A R^{2/3} S_r^{1/2}, \qquad R = \frac{A}{P_w}$$
+
+$A$ is the mean flooded cross-section of the reach, $P_w$ is flooded area divided by reach length, $S_r$ is the reach slope and $n$ is the floodplain roughness (default 0.06). Water levels are then smoothed along the channel. A cell counts as flooded when its water is deeper than 5 cm.
+
+## Pits and dumps
+
+- A pit is cut to a flat floor 30 m below the lowest original ground inside it, and starts dry. Runoff generated inside it collects in the sump and leaves only by pumping (default 0.5 m³/s for all pits together).
+- A dump is raised up to 45 m above the average ground beneath it. It sheds runoff like any other cover.
+- Neither can be painted on channels draining more than 350 cells (0.9 km²). Smaller streams are assumed to be diverted with no change in timing.
+
+## Checks and limits
+
+The tanks conserve water: rain, minus outflow, minus the change in storage, closes to zero in tests of every cover. Pit storage and pumping close in the same way.
+
+These checks show that the arithmetic is consistent. They do not show that the results match a real catchment. In particular:
+
+- Parameters for several land covers cannot be identified from a single discharge record.
+- Without floodplain storage in the routing, downstream peaks in large floods are probably too high.
+- Flood duration is probably too short, because ponding and slow drainage are missing.
+- Without evaporation, the second of two widely spaced storms starts too wet.
+- Pit pumping needs are too low, because groundwater inflow is missing.
+- Cells of 50 m cannot resolve channels, drains or settling ponds.
+
+© 2026 Abie Badhurahman – CoRE MEMC. All rights reserved.

@@ -10,3 +10,9 @@ lang: id
 [![](../../modelling/catchment-sandbox/catchment-sandbox.jpg){fig-alt="Blok medan 3D dengan batas daerah tangkapan air pit dan timbunan yang diberi warna" width="100%" style="max-width:720px"}](catchment-sandbox/index.qmd)
 
 Bentuk medannya, letakkan pit dan timbunan, lalu lihat bagaimana daerah tangkapan airnya berubah. [Baca selengkapnya dan buka](catchment-sandbox/index.qmd).
+
+## [Catchment flood sandbox](catchment-flood-sandbox/index.qmd)
+
+[![](../../modelling/catchment-flood-sandbox/catchment-flood-sandbox.jpg){fig-alt="Daerah tangkapan air 3D dengan tutupan lahan, pit tambang berisi air dan timbunan" width="100%" style="max-width:720px"}](catchment-flood-sandbox/index.qmd)
+
+Cat tutupan lahan, pit dan timbunan, lalu jalankan satu hujan atau lebih dan lihat hidrograf serta banjirnya. [Baca selengkapnya dan buka](catchment-flood-sandbox/index.qmd).

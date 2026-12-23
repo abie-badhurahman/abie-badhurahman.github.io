@@ -1,0 +1,58 @@
+---
+title: "Catchment flood sandbox"
+description: "Paint land cover, pits and dumps on a 3D catchment and see the hydrograph and flood extent change."
+image: catchment-flood-sandbox.jpg
+toc: true
+resources:
+  - app/index.html
+  - video/
+  - LICENSE.txt
+  - THIRD-PARTY-NOTICES.txt
+  - CITATION.cff
+---
+
+Land cover changes how much rain runs off and how fast it reaches the river. In this sandbox you paint that change on a 3D catchment and see the hydrograph and the flood respond.
+
+[Open the sandbox](app/index.html){.btn .btn-primary target="_blank" role="button"}
+
+[![](catchment-flood-sandbox.jpg){fig-alt="A 3D catchment outlined in magenta with forest, oil palm, paddy, a mine pit holding water and a waste dump" width="100%"}](app/index.html){target="_blank"}
+
+**The tank parameters are illustrative, not calibrated, and the terrain is generated.** Use the sandbox to explain mechanisms and compare scenarios, not for design or hazard mapping.
+
+## Watch it in 30 seconds
+
+```{=html}
+<video src="video/catchment-flood-sandbox-30s.mp4" poster="video/catchment-flood-sandbox-30s-poster.jpg" controls muted playsinline preload="none" width="1920" height="1080" style="width:100%;height:auto;border-radius:6px"
+  aria-label="A 30-second tour of the sandbox: painting land cover, two storms with a hydrograph, flood arrival time and water held in a mine pit"><a href="video/catchment-flood-sandbox-30s.mp4">Download the video</a></video>
+```
+
+The on-screen text is in Indonesian and there is no sound.
+
+## What you can explore
+
+- **Land cover:** how the peak and its timing differ between forest, oil palm, cropland, paddy, settlement, cleared land and reclaimed land.
+- **Successive storms:** why a second, equal storm gives a higher peak when the ground is still wet.
+- **Flood extent through time:** flooded area at each step, when each place first floods and for how long.
+- **Pits and dumps:** how a pit holds back runoff until it is pumped, so a low peak at the outlet does not mean a low impact.
+
+## How to use it
+
+1. Choose a land cover and drag on the catchment to paint it. Use *Rotate*, or two fingers, to turn the view.
+2. Set the number of storms, the rain depth and the dry gap between them.
+3. Press *Play*, or drag along a chart to move through time.
+4. Switch the map between *Flood now*, *Arrival time* and *Hours flooded*.
+5. Press *Set as reference* to compare your next change with the current cover.
+
+## Method and limits
+
+Runoff comes from a four-tank model for each land cover, routed reach by reach to the outlet. Flood depth comes from Manning's equation on a height-above-nearest-drainage (HAND) map. The [technical note](method.qmd) gives the equations and every default parameter.
+
+- The parameters are not calibrated, so the ranking of land covers partly reflects the values chosen.
+- There is no backwater or momentum, and water on the floodplain does not slow the flood wave.
+- Streams above a pit or dump are assumed to be diverted. Groundwater inflow, seepage, erosion and evaporation are not modelled.
+
+To delineate catchments on your own DEM, use the [Catchment sandbox lite](../catchment-sandbox/index.qmd).
+
+## Licence
+
+© 2026 Abie Badhurahman – CoRE MEMC. All rights reserved. See the [licence](LICENSE.txt), [third-party notices](THIRD-PARTY-NOTICES.txt) and [citation file](CITATION.cff).
