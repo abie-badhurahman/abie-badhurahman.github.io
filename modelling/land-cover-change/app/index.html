@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 Abie Badhurahman - CoRE MEMC. All rights reserved. See ../LICENSE.txt -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Catchment land cover change</title>
+<meta name="description" content="Change the land cover on a 3D catchment and see the hydrograph, soil storage and a live storage-flow flowchart respond. Tank model with illustrative parameters.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1a1f);--ink:light-dark(#10222b,#e9f1f3);--mut:light-dark(#4d626c,#a3b6be);--line:light-dark(#d2dde1,#2d3f47);--field:light-dark(#0c4a60,#0a3342);--water:light-dark(#2b8fd0,#4aa9e6);--m0:light-dark(#5d6b72,#aab9c0);--m1:light-dark(#b45309,#f2a65a);--m2:light-dark(#1d62c9,#7db2ff);--m3:light-dark(#0f7a4f,#5fd3a0);--m4:light-dark(#b3206b,#ff8cc0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:700;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(25px,3vw,34px);margin-bottom:12px}h3{font-size:20px}
+p{margin:0 0 12px;max-width:68ch}
+.band{padding:clamp(26px,4vw,52px) max(16px,calc((100vw - 1180px)/2))}
+button{font:inherit;font-weight:600;color:inherit;min-height:44px;border:1px solid currentColor;border-radius:8px;background:none;padding:0 18px;cursor:pointer}
+input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--m2)}
+:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#top{background:var(--field);color:#fff;padding-bottom:24px}#top>p{font-size:19px;margin-top:12px;max-width:66ch}
+#pic{width:100%;height:auto;display:block;margin-top:14px;border-radius:10px}#duo{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;margin-top:16px;align-items:stretch}#pal{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}#pal button{display:flex;align-items:center;gap:7px;padding:0 11px;font-size:15px;border-color:#ffffff55}#pal button[aria-pressed=true]{background:#fff;color:#10222b}#pal u{width:15px;height:15px;border-radius:4px}#tools{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:10px;font-size:15px}#tools label{flex:1 1 150px}#tools output{float:right;font-weight:600}#tools input{accent-color:#fff;height:28px}#tools button:disabled{opacity:.4}
+#c3{width:100%;height:clamp(340px,54vh,520px);border:0;display:block;border-radius:10px;background:#cfe6ee}#xs{display:flex;flex-direction:column;justify-content:flex-start;gap:22px}#pt{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}#pt caption{text-align:start;font-weight:600;font-size:17px;padding-bottom:4px}#pt th{font-weight:500;color:#d5e8ee;line-height:1.2;vertical-align:bottom}#pt th,#pt td{padding:4px 6px;text-align:end;border-bottom:1px solid #ffffff2b}#pt th:first-child,#pt td:first-child{text-align:start;white-space:nowrap;padding-left:4px}#pt td{padding-block:3px}@media(max-width:480px){#pt{font-size:14px}#pt th,#pt td{padding-inline:3px}}#pt tr.on td{background:#fff;color:#10222b;font-weight:600}#pt u{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px}
+#ly{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:end;margin-top:10px;font-size:15px}#ly select{display:block;font:inherit;font-size:16px;min-height:44px;border-radius:8px;border:0;padding:0 10px;margin-top:4px;background:#fff;color:#10222b}#lgd i{display:block;height:11px;border-radius:3px;margin-bottom:4px}#lgd div{display:flex;justify-content:space-between;gap:10px}
+@media(max-width:820px){#duo{grid-template-columns:minmax(0,1fr)}#c3{height:330px}}
+#pic text{font:600 26px Barlow,sans-serif;fill:#10222b}
+#ctl{display:flex;gap:14px;align-items:center;margin-top:14px}#ctl button{flex:none}#ctl input{accent-color:#fff;flex:1;width:0}#ctl output{flex:none;font-weight:600;font-variant-numeric:tabular-nums;min-width:8.5em}
+#lev{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 18px;margin-top:14px}#lev b{display:block;font-size:21px;font-variant-numeric:tabular-nums}#lev span{font-size:15px;color:#d5e8ee}
+@media(max-width:760px){#lev{grid-template-columns:repeat(3,minmax(0,1fr))}#pic text{font-size:32px}#ctl output{min-width:0}}
+</style>
+<header id="top" class="band">
+<h1>Change the land, see where the water goes</h1>
+<p>Pick a land cover and brush it onto the map. Each cover holds water differently, so the discharge, soil storage and flow paths respond at once.</p>
+<div id="duo"><div id="m3"><iframe id="c3" src="map.html" title="3D catchment map"></iframe><div id="ctl"><button id="play">Play</button><input type="range" id="t" min="0" max="100" value="0" aria-label="Simulation time"><output id="to"></output></div><div id="pal"></div><div id="tools"><label>Brush<output id="ro"></output><input type="range" id="rad" min="1" max="12" value="4"></label><button id="undo">Undo</button><button id="redo">Redo</button><button id="fill">Fill all</button></div><div id="ly"><label>Map colours<select id="layer"><option value="cover" selected>Land cover</option><option value="Q">Runoff now</option><option value="A">Upper soil</option><option value="B">Lower soil</option><option value="C">Groundwater</option></select></label><div id="lgd"></div></div></div>
+<div id="xs"><table id="pt"></table><svg id="pic" viewBox="0 0 1180 430" role="img" aria-label="Catchment cross-section with soil, groundwater, river and floodplain storage filling over time"></svg></div></div>
+<div id="lev"></div>
+</header>
+<style>
+#exp{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:22px 48px}
+svg.ch{width:100%;display:block;cursor:ew-resize;touch-action:pan-y}svg.ch text{font-size:14px;fill:var(--mut)}
+.sw{display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 10px;padding:9px 0;border-top:1px solid var(--line);cursor:pointer;min-height:44px;font-size:16px;line-height:1.4}.sw input{width:22px;height:22px;margin:2px 0;accent-color:var(--m2)}.sw b{display:block}.sw span span{color:var(--mut);font-size:15px}
+.set label{display:block;margin-top:10px;font-size:16px}.set output{float:right;font-weight:600}.set select{font:inherit;color:inherit;background:var(--bg);width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 10px;margin-top:4px}
+#key{font-size:15px;color:var(--mut);margin-bottom:6px}#key b{color:var(--m2)}
+@media(max-width:820px){#exp{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band"><h2 id="find"></h2>
+<div id="exp"><div>
+<p id="key"><b>Blue line: your map.</b> Dashed line: <span id="rn">all forest</span>. Discharge at the outlet, m³/s.</p>
+<svg id="hy" class="ch" height="280" role="img" aria-label="Hydrograph at the outlet"></svg>
+<div class="set"><label>Start from an example<select id="lc"><option value="">Choose an example</option><option value="awal">Mixed land cover (opening)</option><option value="forest">All forest</option><option value="palm">Forest converted to oil palm</option><option value="urban">Settlement in the valley</option></select></label><button id="setref" style="margin-top:10px">Set as reference</button>
+<label>Initial soil storage<output id="wo"></output><input type="range" id="w" min="0" max="100" step="5" value="50"></label>
+<label>Dry gap between storms<output id="go"></output><input type="range" id="gap" min="2" max="72" step="2" value="12"></label></div>
+</div><div><h3 style="margin-bottom:10px">Storage included in the model</h3><div id="sws"></div></div></div>
+</section>
+<style>#fl{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px 48px;align-items:start}#fc{width:100%;height:auto;display:block}#fc text{font:600 21px Barlow,sans-serif;fill:var(--ink)}
+#fr{list-style:none;margin:0;padding:0}#fr li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:2px 10px;padding:9px 0;border-top:1px solid var(--line);font-size:16px;line-height:1.35}#fr u{text-decoration:none;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:700;font-size:15px;display:grid;place-items:center}#fr b{font-variant-numeric:tabular-nums;white-space:nowrap}#fr span span{display:block;color:var(--mut);font-size:15px}#fr li.off{opacity:.5}
+@media(max-width:820px){#fl{grid-template-columns:minmax(0,1fr)}}</style>
+<section class="band" id="alur" style="border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:clamp(26px,4vw,52px)"><h2>Storage-flow flowchart</h2>
+<p id="ft"></p><div id="fl"><svg id="fc" viewBox="0 0 660 730" role="img" aria-label="Flowchart: rain fills the upper soil, then runs to the slope or drains to the lower soil and groundwater, then to the river and outlet"></svg><ol id="fr"></ol></div></section>
+<style>
+#ph{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin:18px 0 34px}#ph button{text-align:start;font-weight:400;font-size:16px;line-height:1.4;padding:14px;border-color:var(--line);display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;height:100%}#ph button[aria-pressed=true]{border-color:var(--m2);box-shadow:inset 0 0 0 1px var(--m2)}#ph b{display:block;font:700 20px/1.15 "Barlow Semi Condensed",sans-serif;margin-bottom:2px}#ph em{font-style:normal;color:var(--mut);font-size:14px;display:block;margin-bottom:6px}
+#two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 52px}.pk{display:grid;grid-template-columns:5.6em minmax(0,1fr) 3.4em;gap:10px;align-items:center;margin:10px 0}.pk div{display:flex;height:30px}.pk div i{height:30px}.pk b,.cv b{font-variant-numeric:tabular-nums;text-align:end}.kl{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px;color:var(--mut)}.kl i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px}
+.cv{display:grid;grid-template-columns:7.6em minmax(0,1fr) 3em;gap:2px 10px;align-items:center;font-size:15px;margin-bottom:9px}.cv i{display:block;height:9px;border-radius:2px;margin:2px 0}
+@media(max-width:900px){#ph{grid-template-columns:minmax(0,1fr);gap:10px}#two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" style="padding-top:0"><h2>Why does it respond like this?</h2>
+<p>Tap a stage. The map, cross-section and charts move to that hour.</p>
+<div id="ph"></div>
+<div id="two"><div><h3>What the two peaks are made of</h3><div id="pks"></div><p id="w1" style="margin-top:12px"></p></div><div><h3>Which covers feed the second peak</h3><div id="cvs" style="margin-top:10px"></div><p id="w2" style="margin-top:12px"></p></div></div></section>
+<style>
+#eff{background:var(--field);color:#fff}.eb{display:grid;grid-template-columns:minmax(0,17em) minmax(0,1fr) 5em;gap:4px 16px;align-items:center;margin-bottom:12px}.eb .t{position:relative;height:20px;background:#ffffff1c;border-radius:4px}.eb i{position:absolute;top:0;height:20px;border-radius:4px}.eb b{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:640px){.eb{grid-template-columns:minmax(0,1fr) 5em}.eb .t{grid-column:1/3;grid-row:2}}
+</style>
+<section id="eff" class="band"><h2>Which assumption changes the peak most?</h2>
+<p>Each row changes one assumption from the flood sandbox, using your map, initial storage and dry gap. The figure is the change in the second peak.</p><div id="ef" style="margin-top:20px"></div><p id="es" style="margin-top:14px"></p></section>
+<section class="band"><h2>Where the rain went</h2>
+<p>The total height is the initial storage plus the rain so far. All the water must sit in one of the colours. If it doesn't, the balance leaks.</p>
+<svg id="st" class="ch" height="320" role="img" aria-label="Water held in each store over time"></svg><p id="bal" style="font-size:15px;color:var(--mut);margin-top:10px"></p></section>
+<style>#lg th{text-align:start;font-weight:600;padding:8px 14px 8px 0;border-bottom:2px solid var(--ink)}#lg td{padding:12px 14px 12px 0;border-bottom:1px solid var(--line);vertical-align:top;font-size:16px}#lg table{border-collapse:collapse;width:100%}#lg td:first-child{font-weight:700}
+@media(max-width:760px){#lg thead{display:none}#lg tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}#lg td{display:block;border:0;padding:2px 0}#lg td[data-l]::before{content:attr(data-l) ": ";font-weight:600}#lg td:first-child{font-size:19px}}</style>
+<section id="lg" class="band" style="border-top:1px solid var(--line)"><h2>The logic of each store</h2>
+<table><thead><tr><th>Store</th><th>When it releases water</th><th>Assumption in Catchment flood sandbox</th><th>If it is wrong</th></tr></thead><tbody id="tb"></tbody></table></section>
+<style>
+#chk{background:var(--field);color:#fff}#chk ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 48px}#chk li{font-size:17px}#chk b{display:block;font-size:20px;line-height:1.25;margin-bottom:3px}#chk li p{color:#dcebf0;margin:0}
+@media(max-width:760px){#chk ol{grid-template-columns:minmax(0,1fr)}}
+#ref{font-size:15px;color:var(--mut)}#ref li{margin-bottom:7px}#ref ul{padding-left:20px;margin:0 0 18px}
+</style>
+<section id="chk" class="band">
+<h2>Before you trust the storage in a model</h2>
+<ol>
+<li><b>Test it on a second event</b><p>Choose a storm with different starting conditions. One matched peak doesn't prove that the storage is split correctly.</p></li>
+<li><b>Check the recession</b><p>The way discharge falls after the rain stops shows how the stores release water.</p></li>
+<li><b>Allow a warm-up period</b><p>Run the model before the period you assess, so that the initial storage S no longer decides the result.</p></li>
+<li><b>Don't settle for a closed balance</b><p>A zero balance proves that the arithmetic is consistent, not that the water is stored in the right place.</p></li>
+<li><b>Compare S with physical limits</b><p>Storing 300 mm in 50 cm of soil means 60% of its volume is water. That is more than the porosity of most soils.</p></li>
+<li><b>Report the assumptions</b><p>State the capacity, initial storage and drainage paths beside the peak discharge.</p></li>
+</ol>
+</section>
+<section id="ref" class="band"><h2 style="color:var(--ink);font-size:24px">How it is calculated</h2>
+<p>This page uses the same tank parameters as the Catchment flood sandbox for a 16.1 km² catchment, with the land cover areas you set. Location doesn't affect the discharge here, only area does. All cells with the same cover are assumed to hold the same amount of water, as in the sandbox. Flooding on the map is drawn from the outlet discharge, shared out by the drainage area of each reach. Slope routing (0.7 h) and river routing (1 h) are each reduced to one linear reservoir, so the discharge differs from the sandbox. There are two storms of 120 mm in 4 hours each, and the time step is 10 minutes.</p>
+<p>When switched on, the floodplain stores discharge above 25 m³/s and releases it once the river falls. Its capacity is assumed to be unlimited, so the drop in the peak is an upper bound, not an estimate. ET takes 4 mm/day from the upper soil. All values are illustrative and not calibrated.</p>
+<p>© 2026 Abie Badhurahman – CoRE MEMC. All rights reserved.</p></section>
+<script>
+{
+const $=i=>document.getElementById(i),DT=1/6,KM=16.1/3.6,n1=(v,d=1)=>v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const PAR={F:[40,80,.08,.25,.22],S:[25,65,.10,.22,.15],L:[15,45,.15,.30,.12],B:[5,22,.30,.55,.03],D:[10,35,.22,.45,.09],P:[3,15,.40,.65,.01],R:[15,50,.14,.28,.10],W:[50,90,.10,.50,.02],K:[4,20,.35,.60,.02]},KEY=['F','S','R','L','W','K','B','P','D'],NM=['Forest','Oil palm','Reclaimed','Cropland','Paddy','Settlement','Cleared land','Pit','Waste dump'],MAPK=['forest','mine','palm'];
+let MX={F:1},RX={F:1},rName='all forest';
+const SW=[
+ {k:'th',on:1,n:'Upper soil holds water before it spills',d:'Thresholds h1 and h2 in the top tank',e:'Upper soil without thresholds'},
+ {k:'pe',on:1,n:'Upper soil drains to the lower soil',d:'Infiltration from the top tank to the second tank',e:'No infiltration to the lower soil'},
+ {k:'ch',on:1,n:'River holds water for a while',d:'River routing',e:'No river storage'},
+ {k:'fp',on:0,n:'Floodplain stores overflow',d:'Not in the sandbox. Its capacity is assumed to be unlimited here',e:'Floodplain storage included'},
+ {k:'et',on:0,n:'Soil dries by ET',d:'Not in the sandbox',e:'ET of 4 mm/day included'}];
+const BASE=Object.fromEntries(SW.map(s=>[s.k,!!s.on]));
+let O={...BASE},W=50,gap=12,NT,rain,s2,cur,ref,bas,t=0,on=false,last=0;
+function setup(){s2=6+24+gap*6;NT=s2+24+108;rain=new Array(NT).fill(0);const c=[1,2,3,4].map(i=>120*(Math.cbrt(i/4)-Math.cbrt((i-1)/4))),h=[c[3],c[1],c[0],c[2]];for(const a of[6,s2])h.forEach((v,j)=>{for(let i=0;i<6;i++)rain[a+j*6+i]=v/6})}
+function sim(o,mx=MX){const cl=Object.entries(mx).map(([k,f])=>{const p=PAR[k],th=o.th?1:0;return{k,f,h1:p[0]*th,h2:p[1]*th,a1:p[2],a2:p[3],a0:o.pe?p[4]:0,A:W/100*p[0],B:W/100*10,C:14,D:90}});
+ const q0=.0004*0+4*.006+90*.0008,r={q:[],A:[],B:[],G:[],H:[],P:[],F:[],E:[],X:[],R:[],fx:{p:[],u:[],g:[],f:[],b:[],bi:[],d:[],h:[],c:[],fi:[],e:[]},hs:[],cs:[],cls:Object.fromEntries(cl.map(c=>[c.k,{A:[],B:[],C:[],D:[],Q:[]}])),cf:Object.fromEntries(cl.map(c=>[c.k,[]])),sl:[],pm:[]};const rt={};let Hs=q0*.7,Ch=o.ch?q0:0,Fp=0,Pt=0,E=0,X=0;const cap=25/KM,pump=.5/KM;
+ const route=(k,v,late=0,h0=0,c0=0)=>{const z=rt[k]||(rt[k]=[h0,c0]);z[0]+=v*DT;let q=z[0]/(.7+DT);z[0]-=q*DT;q+=late;if(o.ch){z[1]+=q*DT;q=z[1]/(1+DT);z[1]-=q*DT}return q*KM};
+ for(let i=0;i<NT;i++){let inn=0,slow=0;const x={u:0,g:0,f:0,b:0,bi:0,d:0};
+  for(const c of cl){c.A+=rain[i];if(o.et){const e=Math.min(c.A,4/24*DT);c.A-=e;E+=e*c.f}
+   const g=Math.max(0,c.A-c.h1)*c.a1,u=Math.max(0,c.A-c.h2)*c.a2,f=c.A*c.a0,s=Math.min(1,c.A/((g+u+f)*DT||1)),b=Math.max(0,c.B-10)*.03,bi=c.B*.02,d=Math.max(0,c.C-10)*.006,di=c.C*.003,z=c.D*.0008;
+   c.A-=(g+u+f)*s*DT;c.B+=(f*s-b-bi)*DT;c.C+=(bi-d-di)*DT;c.D+=(di-z)*DT;const y=((g+u)*s+b+d+z)*c.f;r.cls[c.k].Q.push((g+u)*s);x.u+=u*s*c.f;x.g+=g*s*c.f;x.f+=f*s*c.f;x.b+=b*c.f;x.bi+=bi*c.f;x.d+=(d+z)*c.f;if(c.k=='P'&&o.pt)Pt+=y*DT;else{inn+=y;slow+=(b+d+z)*c.f;r.cf[c.k].push(route(c.k,(g+u)*s*c.f))}}
+  const pm=Math.min(pump,Pt/DT);Pt-=pm*DT;r.sl.push(route('sl',slow,0,q0*.7,o.ch?q0:0));r.pm.push(route('pm',0,pm));Hs+=inn*DT;let q=Hs/(.7+DT);Hs-=q*DT;q+=pm;const hq=q;
+  if(o.ch){Ch+=q*DT;q=Ch/(1+DT);Ch-=q*DT}
+  r.R.push(q*KM);for(const c of cl)for(const k of'ABCD')r.cls[c.k][k].push(c[k]);
+  const q1=q;if(o.fp){if(q>cap){Fp+=(q-cap)*DT;q=cap}else{const l=Math.min(Fp/3,cap-q);Fp-=l*DT;q+=l}}
+  Object.assign(x,{p:rain[i]/DT,h:hq,c:q,fi:q1-q,e:E});for(const k in x)r.fx[k].push(x[k]);r.hs.push(Hs);r.cs.push(Ch);X+=q*DT;const S=k=>cl.reduce((a,c)=>a+c[k]*c.f,0);r.q.push(q*KM);r.A.push(S('A'));r.B.push(S('B'));r.G.push(S('C')+S('D'));r.H.push(Hs+Ch);r.P.push(Pt);r.F.push(Fp);r.E.push(E);r.X.push(X)}
+ r.s0=cl.reduce((a,c)=>a+(W/100*PAR[c.k][0]+W/100*10+104)*c.f,0)+q0*.7+(o.ch?q0:0);r.p1=Math.max(...r.q.slice(0,s2));r.p2=Math.max(...r.q.slice(s2));r.i2=r.q.indexOf(r.p2,s2);return r}
+const LAY=[['G','Groundwater','#1f4e8c'],['B','Lower soil','#3d86c6'],['A','Upper soil','#7cc3ea'],['P','Pit','#8a5fb0'],['H','Slope and river','#19a38c'],['F','Floodplain','#e08a2c'],['E','Lost to ET','#a3adb2'],['X','Out through the outlet','#c8375d']];
+let layer='cover',ready=false,spot=-1;
+function map3(){if(!ready)return;const i=t|0,lv=KEY.map(k=>{const c=cur.cls[k];return!c?0:layer=='A'?c.A[i]/PAR[k][1]:layer=='Q'?c.Q[i]/45:layer=='B'?c.B[i]/45:(c.C[i]-14)/30});$('c3').contentWindow.postMessage({to:'c3',lv,layer:layer=='cover'?'cover':'store',wet:layer=='Q'?[.62,.04,.2]:[.05,.33,.72],q:cur.R[i],lake:0,rain:rain[i]>0,t},'*');
+ $('lgd').innerHTML=layer=='cover'?'Colours match the buttons above':`<i style="background:linear-gradient(90deg,#e0bd8a,${layer=='Q'?'#9e0a33':'#0d54b8'})"></i><div><span>${layer=='C'?'Initial':layer=='Q'?'0':'Empty'}</span><span>${{Q:'45 mm/h or more',A:'At the upper outlet',B:'45 mm',C:'30 mm added'}[layer]}</span></div>`;
+}
+const cmd=(k,v)=>$('c3').contentWindow?.postMessage({to:'c3',cmd:k,v},'*');let brush=0,saved='',raf=0;
+addEventListener('message',e=>{const m=e.data;if(!m||m.from!='c3')return;
+ if(m.ready){ready=true;let s=saved;try{s=s||localStorage.getItem('cat-lahan')||''}catch(x){}cmd('rad',+$('rad').value);cmd('brush',brush);if(s.length==12544)cmd('load',s);map3()}
+ else if(m.mix){const o={};KEY.forEach((k,j)=>{if(m.mix[j])o[k]=m.mix[j]});MX=o;$('undo').disabled=!m.undo;$('redo').disabled=!m.redo;if(m.cov){saved=m.cov;try{localStorage.setItem('cat-lahan',saved)}catch(x){}}if(!raf)raf=requestAnimationFrame(()=>{raf=0;all()})}
+ else{spot=m.c;cover()}});
+const CC=['#2a7a45','#86ad35','#bccb74','#e6c659','#74cbb0','#dd5a4c','#a8714a','#8d8683','#a08a93'];
+function cover(){const i=t|0;$('pt').innerHTML='<caption>Storage and runoff now</caption><tr><th>Cover</th><th>Area</th><th>Upper soil, mm</th><th>Spills above</th><th>Runoff, mm/h</th></tr>'+KEY.map((k,j)=>MX[k]?`<tr class="${spot==j?'on':''}"><td><u style="background:${CC[j]}"></u>${NM[j]}</td><td>${n1(MX[k]*100,MX[k]<.1?1:0)}%</td><td>${n1(cur.cls[k].A[i],0)}</td><td>${O.th?PAR[k][0]:0}</td><td>${n1(cur.cls[k].Q[i],0)}</td></tr>`:'').join('')}
+function pic(){map3();cover();flow();const i=t|0,r=cur,mo=0,F=(v,m)=>Math.max(0,Math.min(1,v/m)),raw=v=>`${v}`;
+ // lapisan lereng: garis permukaan dari hulu (kiri) ke sungai (x=900) lalu naik lagi
+ const sf=x=>x<900?110+175*Math.pow(x/900,1.15):285-55*Math.pow((x-900)/280,1.4),xs=Array.from({length:60},(_,k)=>k*20),band=(a,b)=>'M'+xs.map(x=>x+' '+(sf(x)+a)).join('L')+'L'+xs.slice().reverse().map(x=>x+' '+(sf(x)+b)).join('L')+'Z';
+ const soil=(top,bot,c,w,f)=>`<path d="${band(top,bot)}" fill="${c}"/><path d="${band(bot-(bot-top)*f,bot)}" fill="${w}"/>`,mA=Object.entries(MX).reduce((a,[k,f])=>a+PAR[k][1]*f,0);
+ let s=`<rect width="1180" height="430" fill="#d8ecf2"/><path d="${band(0,430)}" fill="#6d5a48"/>`;
+ s+=soil(108,430-200,'#a08a72','#1f4e8c',F(r.G[i]-85,45))+soil(52,108,'#b79a78','#3d86c6',F(r.B[i],45))+soil(0,52,'#d0b48e','#7cc3ea',F(r.A[i],mA));
+ const fh=F(r.F[i],25)*30,ql=Math.min(1,r.q[i]/90)*22;if(r.F[i]>.02)s+=`<path d="M${800-fh*3} ${285-fh}H${1000+fh*3}L960 296H850Z" fill="#e08a2c" opacity=".85"/>`;
+ s+=`<path d="M868 268L882 318H924L938 268Z" fill="#d8ecf2"/><path d="M${882-(4+ql)*.28} ${314-ql*1.9}L882 318H924L${924+(4+ql)*.28} ${314-ql*1.9}Z" fill="#19a38c"/>`;
+ if(mo){const y0=sf(430)-6,f=F(r.P[i],30)*74;s+=`<path d="M352 ${sf(352)-2}L380 ${y0+40}H394L410 ${y0+84}H520L534 ${y0+44}H548L566 ${sf(566)-2}V${sf(566)-40}H352Z" fill="#d8ecf2"/><path d="M352 ${sf(352)}L380 ${y0+40}H394L410 ${y0+84}H520L534 ${y0+44}H548L566 ${sf(566)}" fill="none" stroke="#4a3b2e" stroke-width="3"/>`;
+  if(f>1){const w=f/44*15;s+=`<path d="M410 ${y0+84}H520L${520+Math.min(16,w)} ${y0+84-f}H${410-Math.min(17,w)}Z" fill="#8a5fb0"/>`}
+  s+=`<text x="465" y="${sf(465)-26}" text-anchor="middle">Pit</text>`}
+ for(let k=0,nt=Math.round((MX.F||0)*20);k<nt;k++){const x=335+k*28;if(x>850)break;s+=`<path d="M${x} ${sf(x)-46}l15 48h-30z" fill="#2a7a45"/>`}
+ if(rain[i]>0)for(let k=0;k<46;k++){const x=k*26+6,y=(k*37+t*22)%90;s+=`<path d="M${x} ${y}l-3 13" stroke="#3d7fae" stroke-width="2"/>`}
+ const T=(x,y,v,c='#10222b')=>`<text x="${x}" y="${y}" style="fill:${c}">${v}</text>`;s+=T(620,sf(620)+32,'Upper soil')+T(620,sf(620)+86,'Lower soil','#fff')+T(620,sf(620)+146,'Groundwater','#fff')+`<text x="903" y="352" text-anchor="middle" style="fill:#fff">River</text>`+(O.fp?`<text x="1020" y="215" text-anchor="middle">Floodplain</text>`:'');
+ $('pic').setAttribute('viewBox','320 0 860 430');$('pic').innerHTML=s;$('to').textContent='Hour '+n1(t*DT,0)+', '+n1(r.q[i])+' m³/s';$('t').value=t;
+ $('lev').innerHTML=[['Upper soil',r.A],['Lower soil',r.B],['Groundwater',r.G],['Slope and river',r.H],['Floodplain',r.F]].map(a=>`<div><b>${n1(a[1][i])} mm</b><span>${a[0]}</span></div>`).join('')}
+function axes(w,h,l,b,mx,st){const x=i=>l+(w-l-6)*i/(NT-1),y=v=>b-(b-10)*v/mx;let s='';for(let v=0;v<mx;v+=st)s+=`<path d="M${l} ${y(v)}H${w-6}" stroke="var(--line)"/><text x="${l-6}" y="${y(v)+5}" text-anchor="end">${v}</text>`;const hr=NT/6,ts=hr>66?24:hr>40?12:6;for(let i=0;i<hr;i+=ts)s+=`<text x="${x(i*6)}" y="${h-6}" text-anchor="${i?'middle':'start'}">${i||'0 h'}</text>`;return[x,y,s]}
+function chart(){let w=$('hy').clientWidth||600,h=280;const mx=Math.max(cur.p1,cur.p2,ref.p1,ref.p2)*1.4,[x,y,g]=axes(w,h,38,h-28,mx,mx>200?50:mx>80?25:10);let s=g;const line=q=>'M'+q.map((v,i)=>x(i).toFixed(1)+' '+y(v).toFixed(1)).join('L'),rm=Math.max(...rain)*4.4;
+ rain.forEach((v,i)=>{if(v)s+=`<rect x="${x(i)}" y="10" width="${Math.max(1,(w-44)/NT)}" height="${(h-38)*v/rm}" fill="var(--mut)" opacity=".45"/>`});
+ s+=`<path d="${line(cur.q)}" fill="none" stroke="var(--m2)" stroke-width="3"/><path d="${line(ref.q)}" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-dasharray="6 5"/><path d="M${x(t)} 10V${h-28}" stroke="var(--ink)"/>`;
+ $('hy').innerHTML=s;
+ w=$('st').clientWidth||900;h=320;const tot=cur.s0+240,[X,Yy,g2]=axes(w,h,42,h-28,tot*1.04,100);s=g2;let lo=new Array(NT).fill(0),lab='';
+ LAY.forEach(([k,n,c])=>{const hi=lo.map((v,i)=>v+cur[k][i]);if(Math.max(...cur[k])>.05){s+=`<path d="M${hi.map((v,i)=>X(i).toFixed(1)+' '+Yy(v).toFixed(1)).join('L')}L${lo.map((v,i)=>[i,v]).reverse().map(([i,v])=>X(i).toFixed(1)+' '+Yy(v).toFixed(1)).join('L')}Z" fill="${c}"/>`;const e=Math.round(NT*.93),d=Yy(lo[e])-Yy(hi[e]);if(d>17)lab+=`<text x="${X(NT-1)-8}" y="${(Yy(lo[e])+Yy(hi[e]))/2+5}" text-anchor="end" style="fill:${k=='A'||k=='F'||k=='E'?'#10222b':'#fff'};font-weight:600">${n}</text>`}lo=hi});
+ $('st').innerHTML=s+lab+`<path d="M${X(t)} 10V${h-28}" stroke="var(--ink)" stroke-width="1.5"/>`;
+ const i=NT-1,er=cur.s0+240-LAY.reduce((a,l)=>a+cur[l[0]][i],0);$('bal').innerHTML='At the end of the run: '+LAY.filter(l=>cur[l[0]][i]>.05).map(l=>`<span style="white-space:nowrap"><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${l[2]};margin-right:5px"></i>${l[1]} ${n1(cur[l[0]][i],0)} mm</span>`).join(', ')+`. Balance error ${n1(Math.abs(er),3)} mm.`}
+function text(){const d=(cur.p2/ref.p2-1)*100,none=Math.abs(d)<.5;
+ $('find').textContent=none?`Second peak ${n1(cur.p2,0)} m³/s, same as the reference`:`Second peak ${n1(cur.p2,0)} m³/s, ${n1(Math.abs(d),0)}% ${d>0?'above':'below'} the reference`;$('rn').textContent=rName;
+ $('wo').textContent=W+'% of the lower threshold';$('go').textContent=gap+' h';
+ const ef=SW.map(s=>({n:s.e,v:(sim({...BASE,[s.k]:!BASE[s.k]}).p2/bas.p2-1)*100})).sort((a,b)=>Math.abs(b.v)-Math.abs(a.v)),m=Math.max(5,...ef.map(e=>Math.abs(e.v)));
+ $('ef').innerHTML=ef.map(e=>`<div class="eb"><span>${e.n}</span><div class="t"><i style="width:${Math.abs(e.v)/m*50}%;${e.v>=0?'left:50%;background:#ff9d7a':'right:50%;background:#7cd3c0'}"></i></div><b>${Math.abs(e.v)<.5?'0%':(e.v>0?'+':'−')+n1(Math.abs(e.v),0)+'%'}</b></div>`).join('');
+ $('es').textContent=`For this map, the most influential assumption is: ${ef[0].n}. If you change more than one, the effects don't simply add up.`}
+let PH=[];
+function why(){const r=cur,i1=r.R.indexOf(Math.max(...r.R.slice(0,s2))),i2=r.R.indexOf(Math.max(...r.R.slice(s2)),s2),fast=i=>Object.values(r.cf).reduce((a,q)=>a+(q[i]||0),0),rr=i=>rain.slice(0,i+1).reduce((a,b)=>a+b,0),hr=i=>n1(i*DT,0),a0=r.A[0],a1=r.A[s2-1],pA=Math.max(...r.A.slice(0,s2));
+ PH=[[13,'Soil fills',`${n1(rr(13),0)} mm of rain has fallen, but discharge is only ${n1(r.q[13],1)} m³/s. Water is still filling the upper soil.`],
+ [21,'Heaviest rain',`Rain falls at 76 mm/h. Covers with low thresholds spill first and faster.`],
+ [i1,'First peak',`It reaches ${n1(r.R[i1],0)} m³/s about ${n1((i1-21)*DT,1)} h after the heaviest rain. The slope and river delay and flatten it.`],
+ [s2-1,'Dry gap',`The upper soil falls from ${n1(pA,0)} to ${n1(a1,0)} mm (it started at ${n1(a0,0)} mm). Some of that water moves to the lower soil, which now holds ${n1(r.B[s2-1],0)} mm.`],
+ [i2,'Second peak',`It reaches ${n1(r.R[i2],0)} m³/s. Fast runoff rides on top of slow flow from the lower soil.`]];
+ $('ph').innerHTML=PH.map((p,k)=>`<button data-k="${k}" aria-pressed="${(t|0)==p[0]}"><b>${p[1]}</b><em>Hour ${hr(p[0])}</em>${p[2]}</button>`).join('');
+ const m=Math.max(r.R[i1],r.R[i2]),pc=['#c8375d','#3d86c6','#8a5fb0'],bar=(n,i)=>`<div class="pk"><span>${n}</span><div>${[fast(i),r.sl[i],r.pm[i]].map((v,j)=>`<i style="width:${v/m*100}%;background:${pc[j]}"></i>`).join('')}</div><b>${n1(r.R[i],0)}</b></div>`;
+ $('pks').innerHTML=bar('First',i1)+bar('Second',i2)+`<div class="kl"><span><i style="background:${pc[0]}"></i>Fast runoff</span><span><i style="background:${pc[1]}"></i>Slow flow from below</span></div>`;
+ const df=fast(i2)-fast(i1),ds=r.sl[i2]-r.sl[i1],dt=r.R[i2]-r.R[i1],sg=v=>(v<0?'falls by ':'rises by ')+n1(Math.abs(v));
+ window.__chk=Math.max(...r.R.map((v,i)=>Math.abs(v-fast(i)-r.sl[i]-r.pm[i])));$('w1').textContent=`Between the two peaks, fast runoff ${sg(df)} m³/s and slow flow ${sg(ds)} m³/s. `+(dt<.5?'The second peak is no higher, because the stores have emptied enough.':ds>df?'So the second peak is higher mainly because the lower soil is still releasing the first storm.':'So the second peak is higher mainly because the upper soil starts fuller.');
+ const f=fast(i2),L=KEY.map((k,j)=>({k,j,a:(MX[k]||0)*100,p:r.cf[k]&&r.cf[k].length?r.cf[k][i2]/f*100:0})).filter(x=>x.a),mm=Math.max(...L.map(x=>Math.max(x.a,x.p)));
+ $('cvs').innerHTML=L.map(x=>`<div class="cv"><span>${NM[x.j]}</span><div><i style="width:${x.a/mm*100}%;background:var(--line)"></i><i style="width:${x.p/mm*100}%;background:#c8375d"></i></div><b>${n1(x.p,0)}%</b></div>`).join('')+'<div class="kl"><span><i style="background:var(--line)"></i>Share of area</span><span><i style="background:#c8375d"></i>Share of fast runoff</span></div>';
+ const T=L.filter(x=>x.a>=3).sort((x,y)=>y.p/y.a-x.p/x.a)[0],H=L.find(x=>x.k=='F');$('w2').textContent=L.length<2?`The whole catchment is ${NM[L[0].j].toLowerCase()}, so all the fast runoff comes from it.`:`${NM[T.j]} covers ${n1(T.a,0)}% of the area and gives ${n1(T.p,0)}% of the fast runoff.`+(H&&H!=T?` Forest covers ${n1(H.a,0)}% and gives ${n1(H.p,0)}%.`:'')}
+$('ph').onclick=e=>{const b=e.target.closest('button');if(b){stop();setT(PH[+b.dataset.k][0]);why()}};
+function flow(){const r=cur,i=t|0,v=k=>r.fx[k][i],et=O.et?4/24:0,I='var(--ink)',bl='var(--water)';
+ const box=(x,y,w,h,n,mm,f,c,off)=>`<g opacity="${off?.35:1}"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="var(--bg)"/><rect x="${x}" y="${y+h*(1-f)}" width="${w}" height="${h*f}" fill="${c}" opacity=".5"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="none" stroke="${I}" stroke-width="2.5" ${off?'stroke-dasharray="7 6"':''}/><text x="${x+w/2}" y="${y+h/2-4}" text-anchor="middle">${n}</text><text x="${x+w/2}" y="${y+h/2+22}" text-anchor="middle">${n1(mm,mm<10?1:0)} mm</text></g>`;
+ const ar=(k,x1,y1,x2,y2,q,off)=>{const w=q>.005?Math.min(18,2+q*.7):1.5,L=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/L,uy=(y2-y1)/L,h=8+w*.7,c=q>.005?bl:'var(--mut)',bx=x2-ux*h,by=y2-uy*h,mx=(x1+x2)/2,my=(y1+y2)/2;return `<g opacity="${off?.35:1}"><path d="M${x1} ${y1}L${bx} ${by}" stroke="${c}" stroke-width="${w}" ${q>.005?'':'stroke-dasharray="5 5"'}/><path d="M${x2} ${y2}L${bx-uy*h*.8} ${by+ux*h*.8}L${bx+uy*h*.8} ${by-ux*h*.8}Z" fill="${c}"/><circle cx="${mx}" cy="${my}" r="14" fill="${I}"/><text x="${mx}" y="${my+7}" text-anchor="middle" style="fill:var(--bg);font-size:19px">${k}</text></g>`};
+ const F=(a,m)=>Math.max(0,Math.min(1,a/m)),mA=Object.entries(MX).reduce((a,[k,f])=>a+PAR[k][1]*f,0);
+ $('fc').innerHTML=`<text x="190" y="22" text-anchor="middle">Rain</text>`+ar(1,190,32,190,88,v('p'))+ar(10,64,88,64,26,et,!O.et)+`<text x="64" y="20" text-anchor="middle" opacity="${O.et?1:.4}">ET</text>`
+ +ar(2,290,108,440,108,v('u'))+ar(3,290,158,440,158,v('g'))+ar(4,190,180,190,250,v('f'),!O.pe)+ar(5,290,296,440,296,v('b'))+ar(6,190,340,190,410,v('bi'))+ar(7,290,455,440,455,v('d'))+ar(8,530,500,530,570,v('h'))+ar(9,530,658,530,712,v('c'))+ar(11,440,614,290,614,Math.abs(v('fi')),!O.fp)
+ +box(40,90,250,90,'Upper soil',r.A[i],F(r.A[i],mA),'#7cc3ea')+box(40,252,250,88,'Lower soil',r.B[i],F(r.B[i],90),'#3d86c6')+box(40,412,250,88,'Groundwater',r.G[i],F(r.G[i]-85,60),'#1f4e8c')+box(440,90,180,410,'Slope',r.hs[i],F(r.hs[i],14),'#19a38c')+box(440,572,180,86,'River',r.cs[i],F(r.cs[i],16),'#19a38c',!O.ch)+box(40,572,250,86,'Floodplain',r.F[i],F(r.F[i],15),'#e08a2c',!O.fp)+`<text x="552" y="722">Outlet</text>`;
+ const big=[['u','surface runoff'],['g','near-surface flow'],['b','flow from the lower soil'],['d','flow from groundwater']].sort((a,b)=>v(b[0])-v(a[0]))[0],sum=v('u')+v('g')+v('b')+v('d');
+ $('ft').textContent=`At hour ${n1(t*DT,0)}, the largest path to the river is ${big[1]}: ${n1(v(big[0])/sum*100,0)}% of the water leaving the soil towards the river. Arrow width follows the size of the flow.`;
+ const H1=Object.entries(MX).reduce((a,[k,f])=>a+PAR[k][0]*f,0);
+ $('fr').innerHTML=[[1,'Rain','Falls evenly over the catchment',v('p')],[2,'Surface runoff',O.th?'Only when the upper soil is above h2 (average '+n1(mA,0)+' mm)':'Threshold switched off',v('u')],[3,'Near-surface flow',O.th?'Only when the upper soil is above h1 (average '+n1(H1,0)+' mm)':'Threshold switched off',v('g')],[4,'Infiltration','a0 × upper soil storage',v('f'),!O.pe],[5,'Flow from the lower soil','Only when it holds more than 10 mm',v('b')],[6,'Percolation','2% of lower soil storage per hour',v('bi')],[7,'Baseflow','Very slow, almost always present',v('d')],[8,'Slope to river','Slope storage divided by 0.7 h',v('h')],[9,'River to outlet',O.ch?'River storage divided by 1 h':'No river storage',v('c')],[10,'Evapotranspiration','Taken from the upper soil',et,!O.et],[11,v('fi')<0?'Floodplain back to river':'Overflow to floodplain',v('fi')<0?'After discharge falls below 25 m³/s':'Only when discharge exceeds 25 m³/s',Math.abs(v('fi')),!O.fp]].map(a=>`<li class="${a[4]?'off':''}"><u>${a[0]}</u><span>${a[1]}<span>${a[4]?'Not included. Switch it on in the storage list.':a[2]}</span></span><b>${n1(a[3],a[3]<1?2:1)} mm/h</b></li>`).join('')}
+const all=()=>{setup();cur=sim(O);ref=sim(BASE,RX);bas=sim(BASE);$('t').max=NT-1;t=Math.min(t,NT-1);pic();chart();text();why()},setT=v=>{t=v;pic();chart()},stop=()=>{on=false;$('play').textContent='Play'};
+$('sws').innerHTML=SW.map(s=>`<label class="sw"><input type="checkbox" id="s_${s.k}" ${s.on?'checked':''}><span><b>${s.n}</b><span>${s.d}</span></span></label>`).join('')+'<button id="rs" style="margin-top:14px">Back to the sandbox assumptions</button>';
+SW.forEach(s=>$('s_'+s.k).onchange=e=>{O[s.k]=e.target.checked;all()});$('rs').onclick=()=>{O={...BASE};SW.forEach(s=>$('s_'+s.k).checked=O[s.k]);all()};
+$('layer').onchange=e=>{layer=e.target.value;map3()};$('lc').onchange=e=>{if(e.target.value)cmd('preset',e.target.value);e.target.value=''};$('w').oninput=e=>{W=+e.target.value;all()};$('gap').oninput=e=>{gap=+e.target.value;all()};
+$('tb').innerHTML=[['Upper soil','Once it is above its threshold','A different threshold for each cover: forest 40 mm, cleared land 5 mm','Small storms look harmless, or always spill'],['Lower soil','Slowly, once above 10 mm','The same for every land cover','The recession is too fast or too slow'],['Groundwater','Very slowly. It keeps filling after the rain stops','Starts at 104 mm','Baseflow is off'],['River','Continuously, over hours','A linear reservoir for each reach','Flood arrival time is off'],['Floodplain','After the river falls','Drawn, but does not reduce the discharge','Downstream peaks are too high']].map(r=>`<tr><td>${r[0]}</td><td data-l="Releases water">${r[1]}</td><td data-l="Sandbox assumption">${r[2]}</td><td data-l="If wrong">${r[3]}</td></tr>`).join('');
+$('t').oninput=e=>{stop();setT(+e.target.value)};
+function tick(n){if(!on)return;t+=Math.min(100,n-last)/1000*NT/18;last=n;if(t>=NT-1){t=NT-1;stop()}setT(t);if(on)requestAnimationFrame(tick)}
+$('play').onclick=()=>{on=!on;if(on&&t>=NT-1)t=0;$('play').textContent=on?'Pause':'Play';if(on){last=performance.now();requestAnimationFrame(tick)}};
+for(const id of['hy','st']){const f=e=>{const b=$(id).getBoundingClientRect();stop();setT(Math.max(0,Math.min(NT-1,(e.clientX-b.left-40)/(b.width-46)*(NT-1))))};$(id).addEventListener('pointerdown',f);$(id).addEventListener('pointermove',e=>{if(e.buttons)f(e)})}
+setup();t=s2+15;all();const ro=new ResizeObserver(chart);ro.observe($('hy'));
+window.claude?.hot?.snapshot?.(()=>({O,W,gap,t,saved,RX,rName}));window.claude?.hot?.ready?.(d=>{if(!d||!d.O)return;saved=d.saved||'';if(saved&&ready)cmd('load',saved);RX=d.RX||RX;rName=d.rName||rName;O={...BASE,...d.O};W=d.W;gap=d.gap;t=d.t;$('w').value=W;$('gap').value=gap;SW.forEach(s=>$('s_'+s.k).checked=O[s.k]);all()});
+
+$('pal').innerHTML=NM.slice(0,7).map((n,k)=>`<button data-b="${k}" aria-pressed="${k==0}"><u style="background:${CC[k]}"></u>${n}</button>`).join('');
+$('pal').onclick=e=>{const b=e.target.closest('button');if(!b)return;brush=+b.dataset.b;for(const q of $('pal').children)q.setAttribute('aria-pressed',q==b);cmd('brush',brush)};
+$('rad').oninput=e=>{$('ro').textContent=e.target.value*50+' m';cmd('rad',+e.target.value)};$('ro').textContent='200 m';
+for(const k of['undo','redo','fill'])$(k).onclick=()=>cmd(k);
+$('setref').onclick=()=>{RX={...MX};rName='your saved map';all()};
+
+}
+</script>
+</body>
+</html>

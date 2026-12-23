@@ -1,0 +1,56 @@
+---
+title: "Catchment land cover change"
+description: "Change the land cover on a 3D catchment and follow the water through a live storage-flow flowchart."
+image: land-cover-change.jpg
+toc: true
+resources:
+  - app/
+  - video/
+  - LICENSE.txt
+  - THIRD-PARTY-NOTICES.txt
+  - CITATION.cff
+---
+
+Rain does not become discharge at once. It first fills the soil, the groundwater and the river. This tool lets you change the land cover on a 3D catchment and see where the water goes at every hour of two storms.
+
+[Open the tool](app/index.html){.btn .btn-primary target="_blank" role="button"}
+
+[![](land-cover-change.jpg){fig-alt="The tool with a 3D catchment covered in forest, oil palm, paddy, cropland and cleared land beside a table of storage and runoff" width="100%"}](app/index.html){target="_blank"}
+
+**The tank parameters are illustrative, not calibrated, and the terrain is generated.** Differences between land covers come partly from the values chosen. Treat them as a way to explain the model, not as evidence about a real catchment.
+
+## Watch it in 30 seconds
+
+```{=html}
+<video src="video/land-cover-change-30s.mp4" poster="video/land-cover-change-30s-poster.jpg" controls muted playsinline preload="none" width="1920" height="1080" style="width:100%;height:auto;border-radius:6px"
+  aria-label="A 30-second tour: changing land cover, two storms with a hydrograph, and the storage-flow flowchart"><a href="video/land-cover-change-30s.mp4">Download the video</a></video>
+```
+
+The on-screen text is in Indonesian and there is no sound.
+
+## What you can explore
+
+- **Land cover:** seven covers, from forest to cleared land, each with its own thresholds and infiltration.
+- **Storage-flow flowchart:** boxes fill and arrows thicken with the storm, with the rule and the value in mm/h for each flow.
+- **Why the catchment responds this way:** which covers feed the peak, and how much of it is fast runoff or slow flow from the lower soil.
+- **Storage assumptions:** switch soil thresholds, infiltration, river storage, floodplain storage or evapotranspiration on and off, and compare the peak.
+
+## How to use it
+
+1. Choose a land cover and drag on the map. Use *Move map*, or two fingers, to turn the view.
+2. Press *Play*, or drag along a chart, to move through the two storms.
+3. Change the map colours to see runoff or the water held in each layer.
+4. Press *Set as reference* to compare your next map with the current one.
+
+## Method and limits
+
+The tool uses the same tank parameters as the [Catchment flood sandbox](../catchment-flood-sandbox/index.qmd), described in its [technical note](../catchment-flood-sandbox/method.qmd). Here the slope and the river are each reduced to one linear reservoir.
+
+- Discharge depends on how much of each cover there is, not on where it is. For the effect of location, use the Catchment flood sandbox.
+- All cells with the same cover hold the same amount of water, on ridges and valley floors alike.
+- When floodplain storage is on, its capacity is unlimited, so the drop in the peak is an upper bound.
+- There are no pits, dumps, erosion or groundwater exchange between cells.
+
+## Licence
+
+© 2026 Abie Badhurahman – CoRE MEMC. All rights reserved. See the [licence](LICENSE.txt), [third-party notices](THIRD-PARTY-NOTICES.txt) and [citation file](CITATION.cff).

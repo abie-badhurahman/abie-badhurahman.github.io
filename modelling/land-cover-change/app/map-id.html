@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 Abie Badhurahman - CoRE MEMC. All rights reserved. See ../LICENSE.txt -->
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Catchment 3D</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191c);--ink:light-dark(#11211f,#e8f0ee);--mut:light-dark(#51625f,#9fb2ae);--line:light-dark(#d3dddb,#2c3b3e);--soft:light-dark(#eef4f3,#1a272a);--water:light-dark(#0868b8,#5cb4f5);--sky1:light-dark(#a9d8e6,#14303b);--sky2:light-dark(#eaf6f5,#1f454e);--bad:light-dark(#b3261e,#ff9a8f);--good:light-dark(#1c6b3c,#7fd39c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}h2{font-size:19px;line-height:1.2;margin:0 0 8px;font-weight:700}
+p{margin:0 0 10px;max-width:68ch}
+button,select,input{font:inherit;color:inherit}
+button,select{min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:0 13px;font-weight:500;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+input[type=range]{width:100%;height:32px;accent-color:var(--water);margin:0;display:block}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>#app{display:block!important;height:100%}#stage{height:100%!important;min-height:0!important}#stage header,#lay,#pal,#side,#reset{display:none!important}#zoom button,#modes button[aria-pressed=false]{color:#10222b;background:#ffffffe0;border:0}</style></head>
+<body>
+<style>
+#app{display:grid;grid-template-columns:minmax(0,1fr)}
+#stage{position:relative;height:46vh;min-height:300px;background:linear-gradient(var(--sky1),var(--sky2));overflow:hidden}
+#gl{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;cursor:crosshair}
+#stage header{text-shadow:0 0 6px var(--sky2),0 0 6px var(--sky2),0 0 12px var(--sky2);position:absolute;left:16px;top:12px;right:16px;pointer-events:none}
+#copy{font-size:13px}#clock{font-size:15px;font-weight:500}
+#msg{position:absolute;inset:auto 16px 45%;text-align:center;font-weight:600}
+#modes{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}
+#reset{position:absolute;right:10px;top:10px}
+#lay{display:grid;grid-template-columns:142px minmax(0,1fr);gap:12px;align-items:center;padding:8px 12px 0}#lay select{width:100%;padding:0 8px}
+#leg{font-size:13px;line-height:1.35}#leg i{display:block;height:9px;border-radius:3px;margin:3px 0}#leg div{display:flex;justify-content:space-between}
+#zoom{position:absolute;left:10px;bottom:10px;display:flex;gap:6px}
+#zoom button{width:44px;padding:0;font-size:20px}
+#pal{display:flex;gap:6px;padding:8px 12px;overflow-x:auto;border-bottom:1px solid var(--line)}
+#pal button{flex:none;display:flex;align-items:center;gap:7px;padding:0 11px}
+#pal i{width:18px;height:18px;border-radius:5px;border:1px solid #0003}
+#side section{padding:14px 16px;border-bottom:1px solid var(--line)}
+@media(min-width:900px){
+#app{grid-template-columns:minmax(0,1fr) 430px;grid-template-rows:minmax(0,1fr) auto;height:100%}
+#stage{height:auto;grid-column:1;grid-row:1}#lay{grid-column:1;grid-row:1;place-self:start end;margin:62px 10px 0 0;width:150px;grid-template-columns:minmax(0,1fr);gap:6px;padding:0;z-index:1}#leg{background:var(--bg);border-radius:8px;padding:6px 9px}#pal{grid-column:1;grid-row:2;border:0;flex-wrap:wrap}
+#side{grid-column:2;grid-row:1/3;overflow-y:auto;border-left:1px solid var(--line)}h1{font-size:32px}}
+</style>
+<main id="app">
+<div id="stage">
+<canvas id="gl" aria-label="Catchment 3D. Seret untuk mengubah tutupan lahan."></canvas>
+<header><h1>Catchment sandbox</h1><div id="clock"></div><div id="copy">© 2026 Abie Badhurahman – CoRE MEMC</div></header>
+<button id="reset">Reset</button>
+<div id="msg">Building the terrain…</div>
+<div id="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
+<div id="modes"><button id="mPaint" aria-pressed="true">Ubah</button><button id="mTurn" aria-pressed="false">Geser peta</button></div>
+</div>
+<div id="lay"><select id="layer" aria-label="Flood layer on the map"><option value="now">Flood now</option><option value="first">Arrival time</option><option value="hours">Hours flooded</option></select><div id="leg"></div></div>
+<div id="pal" role="group" aria-label="Land cover brush"></div>
+<div id="side">
+<style>
+#ext{height:140px}#chart,#ext{width:100%}#chart{height:210px}#chart,#ext{display:block;touch-action:pan-y;cursor:ew-resize}
+#chart text,#ext text{font-size:13px;fill:var(--mut)}
+.time{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
+#kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}
+#kpi b{display:block;font-size:26px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums}
+#kpi b{overflow-wrap:anywhere}#kpi span{font-size:14px;color:var(--mut);display:block}#kpi em{font-style:normal;font-size:14px;font-weight:600}
+.up{color:var(--bad)}.down{color:var(--good)}
+</style>
+<style>#key,.key{display:flex;flex-wrap:wrap;gap:0 14px;font-size:14px}#key b,.key b{color:var(--water)}#key span,.key span{color:var(--mut)}</style>
+<section>
+<div id="key"></div><svg id="chart" role="img" aria-label="Rainfall and discharge at the outlet over the simulated period"></svg>
+<div class="time"><div class="row" style="margin:0"><button id="play">Play</button><button id="spd" aria-label="Playback speed">1×</button></div><input type="range" id="t" min="0" max="215" value="60" aria-label="Time in the storm"></div>
+<h2 style="margin-top:14px">Flood extent through time</h2><div id="key2" class="key"></div><svg id="ext" role="img" aria-label="Flooded area through time"></svg>
+</section>
+<section id="kpi" aria-live="off"></section>
+<style>
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.ctl{display:grid;gap:8px}.ctl label{display:block;font-size:15px}.ctl output{float:right;font-weight:600;font-variant-numeric:tabular-nums}
+.ctl select{width:100%;margin-top:3px}
+.bar{display:grid;grid-template-columns:104px minmax(0,1fr) 48px;gap:8px;align-items:center;font-size:14px;line-height:1.9}
+.bar div{height:10px;border-radius:3px}.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+</style>
+<section>
+<h2>Land cover</h2>
+<div class="row"><button id="undo">Undo</button><button id="redo">Redo</button><button id="fill">Fill all</button><button id="bnd" aria-pressed="true">Boundary</button><button id="setref">Set as reference</button></div>
+<div class="ctl"><label>Brush radius<output id="bro"></output><input type="range" id="br" min="1" max="12" value="4"></label>
+<label>Start from a scenario<select id="preset"><option value="">Choose…</option><option value="mixed">Mixed catchment with a mine</option><option value="forest">All forest</option><option value="mine">Mining expansion</option><option value="post">Mine reclaimed</option><option value="urban">Urbanised valley floor</option><option value="palm">Oil palm conversion</option></select></label></div>
+<div id="bars" style="margin-top:12px"></div>
+</section>
+<section>
+<h2>Storm and channel</h2>
+<div class="ctl">
+<label>Number of storms<output id="Mo"></output><input type="range" id="M" min="1" max="4" value="2"></label>
+<label>Dry gap between storms<output id="Go"></output><input type="range" id="G" min="1" max="12" value="5"></label>
+<label>Later storms, relative to the first<output id="Fo"></output><input type="range" id="F" min="25" max="200" step="25" value="100"></label>
+<label>Rain depth, first storm<output id="Po"></output><input type="range" id="P" min="10" max="300" step="5" value="120"></label>
+<label>Duration of each storm<output id="Do"></output><input type="range" id="D" min="1" max="12" value="4"></label>
+<label>Rain pattern<select id="pat"><option value="abm">Central peak (hourly Mononobe blocks)</option><option value="uni">Uniform</option><option value="early">Peak at the start</option></select></label>
+<label>Initial soil wetness<output id="Wo"></output><input type="range" id="W" min="0" max="100" step="5" value="50"></label>
+<label>Channel capacity at outlet<output id="Co"></output><input type="range" id="C" min="0" max="100" step="1" value="25"></label>
+<label>Flood wave speed in channels<output id="Vo"></output><input type="range" id="V" min="0.5" max="3" step="0.1" value="1.5"></label>
+<label>Pumping from mine pits, all pits together<output id="Uo"></output><input type="range" id="U" min="0" max="5" step="0.1" value="0.5"></label>
+<label>Floodplain Manning n<output id="No"></output><input type="range" id="Nn" min="0.03" max="0.15" step="0.01" value="0.06"></label>
+</div></section>
+<style>
+#tank{width:100%;height:auto;display:block;max-width:400px}#tank text{font-size:13px;fill:var(--ink)}
+table{border-collapse:collapse;font-size:14px;width:100%}th{font-weight:600;text-align:left;padding:4px 3px}td{padding:2px 3px}
+td input{width:56px;min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:0 5px;font-size:16px}
+</style>
+<section><h2>Inside the tanks: <span id="tn"></span></h2><svg id="tank" viewBox="0 0 400 330" role="img" aria-label="Water levels in the four tanks at the current time"></svg></section>
+<section><h2>Top-tank parameters</h2>
+<p>These are illustrative values, not calibrated. Heights in mm, coefficients per hour.</p>
+<div class="scroll"><table><thead><tr><th>Cover</th><th>h1</th><th>h2</th><th>a1</th><th>a2</th><th>a0</th></tr></thead><tbody id="par"></tbody></table></div>
+<div class="row" style="margin-top:10px"><button id="parReset">Restore defaults</button></div>
+<p>h1, h2: lower and upper outlet heights. a1, a2: their side outflow. a0: infiltration to the second tank. The lower three tanks are the same for every cover.</p></section>
+<section><h2>How it works, and where it breaks</h2>
+<p><b>Runoff.</b> Each cover has its own column of four tanks, stepped every 10 minutes. Its runoff is delayed by each cell's travel time to the outlet, so where you paint matters as well as how much. Overland speed is k√slope and depends on cover. Each river reach then passes its flow downstream through a linear reservoir whose delay is reach length divided by flood wave speed.</p>
+<p><b>Flood.</b> Every reach has its own hydrograph, so the flood starts in the headwaters and moves downstream. Discharge above channel capacity becomes a water depth, using Manning's equation on the height-above-nearest-drainage (HAND) map. The light bands on the water show flow direction only, not velocity. The map can also show when each cell first floods and how long it stays under water (deeper than 5 cm).</p>
+<p><b>Pits and dumps.</b> A pit is cut to a flat floor 30 m below its lowest original ground and starts dry. Rain that runs off inside it collects in the sump and reaches the river only by pumping. A dump is raised 45 m above its average ground and sheds runoff like any other cover. Neither can be painted on rivers draining more than 0.9 km². Streams from upslope are assumed to be diverted around them at no delay, and groundwater inflow is ignored.</p>
+<p><b>Limits.</b> The terrain is synthetic, and its divide was imposed rather than delineated from a DEM. Flood water has no backwater or momentum, and water spread over the floodplain does not slow the wave. Evaporation is ignored, also between storms, and rain falls evenly in hourly blocks. Use it to compare scenarios and explain mechanisms, not to size structures or map real hazard.</p><p><b>Copyright.</b> © 2026 Abie Badhurahman – CoRE MEMC. All rights reserved. Built with three.js (MIT licence) and the Barlow typeface (SIL Open Font License).</p></section>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const N=112,DX=50,M=N*N,DT=1/6,VX=1.7/DX; // cells, m, h, vertical scale
+let NT=216; // steps, grows with the number of storms
+const COV=[
+ {n:'Forest',c:'#2a7a45',k:.76,p:[40,80,.08,.25,.22]},
+ {n:'Oil palm',c:'#86ad35',k:1.52,p:[25,65,.10,.22,.15]},
+ {n:'Reclaimed',c:'#bccb74',k:2.13,p:[15,50,.14,.28,.10]},
+ {n:'Cropland',c:'#e6c659',k:2.74,p:[15,45,.15,.30,.12]},
+ {n:'Paddy',c:'#74cbb0',k:1.2,p:[50,90,.10,.50,.02]},
+ {n:'Settlement',c:'#dd5a4c',k:6.19,p:[4,20,.35,.60,.02]},
+ {n:'Cleared land',c:'#a8714a',k:3.05,p:[5,22,.30,.55,.03]},
+ {n:'Mine pit',c:'#68625f',k:3.05,p:[3,15,.40,.65,.01]},
+ {n:'Waste dump',c:'#a08a93',k:2.6,p:[10,35,.22,.45,.09]}];
+const PIT=7,DUMP=8,NC=COV.length,MAIN=350; // pits and dumps keep off rivers draining over 350 cells (0.9 km2)
+const LOW={hb:10,b1:.03,b0:.02,hc:10,c1:.006,c0:.003,d1:.0008};
+const DEF=COV.map(c=>c.p.slice());
+let par=DEF.map(a=>a.slice());
+
+/* ---------- terrain ---------- */
+let sd=7;const rnd=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296};
+const lat=Array.from({length:1024},rnd),h2=(x,y)=>lat[((x*73+y*179)%1024+1024)%1024];
+const noise=(x,y)=>{const a=Math.floor(x),b=Math.floor(y),s=t=>t*t*(3-2*t),u=s(x-a),v=s(y-b);return (h2(a,b)*(1-u)+h2(a+1,b)*u)*(1-v)+(h2(a,b+1)*(1-u)+h2(a+1,b+1)*u)*v};
+const fbm=(x,y)=>noise(x,y)*.55+noise(x*2.1+9,y*2.1)*.28+noise(x*4.3,y*4.3+5)*.17;
+const OUT=(N-1)*N+(N>>1);
+const NB=[[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,-1],[-1,1],[1,1]];
+const z=new Float64Array(M),rcv=new Int32Array(M),len=new Float32Array(M),acc=new Float32Array(M);
+let ord;
+const edge=i=>{const x=i%N,y=(i/N)|0;return x==0||y==0||x==N-1||y==N-1};
+// natural catchment outline: broadly widening upstream, but skewed, lobed and irregular
+const fan=new Uint8Array(M);
+for(let i=0;i<M;i++){const x=i%N,y=(i/N)|0,v=(N-1-y)/(N-1),top=.93,t=v<top?Math.pow(v/top,1.25):1,g=Math.min(1,v*3.5);
+ const u=(x-(N>>1))/N+g*(.075*Math.sin(v*5.2)-.02),side=u>0?.41:.35;
+ const w=side*Math.pow(Math.max(0,Math.sin(Math.PI*t)),.62)+g*((fbm(x/17+(u>0?31:3),y/17+8)-.5)*.42+(fbm(x/6+50,y/6)-.5)*.1);
+ if(t<1&&Math.abs(u)<Math.max(w,.028)&&x>3&&x<N-4&&y>3)fan[i]=1}
+{ // keep one connected piece without holes
+ const fill=(st,ok)=>{const m=new Uint8Array(M);for(const i of st)m[i]=1;while(st.length){const i=st.pop(),x=i%N,y=(i/N)|0;for(const[a,b]of NB.slice(0,4)){const X=x+a,Y=y+b,j=Y*N+X;if(X>=0&&Y>=0&&X<N&&Y<N&&!m[j]&&ok(j)){m[j]=1;st.push(j)}}}return m};
+ const a=fill([OUT],j=>fan[j]),b=fill([0,N-1],j=>!a[j]);for(let i=0;i<M;i++)fan[i]=b[i]?0:1}
+function flow(){ // priority flood with small gradient, then D8, inside the fan only
+ const open=i=>i==OUT;
+ const hp=[],seen=new Uint8Array(M);
+ const push=i=>{let k=hp.length;hp.push(i);while(k){const p=(k-1)>>1;if(z[hp[p]]<=z[i])break;hp[k]=hp[p];k=p}hp[k]=i};
+ const pop=()=>{const r=hp[0],l=hp.pop();if(hp.length){let k=0;for(;;){let c=2*k+1;if(c>=hp.length)break;if(c+1<hp.length&&z[hp[c+1]]<z[hp[c]])c++;if(z[hp[c]]>=z[l])break;hp[k]=hp[c];k=c}hp[k]=l}return r};
+ for(let i=0;i<M;i++)if(open(i)){seen[i]=1;push(i)}
+ while(hp.length){const i=pop(),x=i%N,y=(i/N)|0;for(const[a,b]of NB){const X=x+a,Y=y+b;if(X<0||Y<0||X>=N||Y>=N)continue;const j=Y*N+X;if(seen[j]||!fan[j])continue;seen[j]=1;if(z[j]<=z[i]+.02)z[j]=z[i]+.02;push(j)}}
+ ord=Array.from({length:M},(_,i)=>i).sort((a,b)=>z[a]-z[b]);
+ for(let i=0;i<M;i++){rcv[i]=i;len[i]=DX;acc[i]=1;if(open(i)||!fan[i])continue;let best=0;const x=i%N,y=(i/N)|0;NB.forEach(([a,b],q)=>{const X=x+a,Y=y+b;if(X<0||Y<0||X>=N||Y>=N||!fan[Y*N+X])return;const L=q<4?DX:DX*Math.SQRT2,s=(z[i]-z[Y*N+X])/L;if(s>best){best=s;rcv[i]=Y*N+X;len[i]=L}})}
+ for(let k=M-1;k>=0;k--){const i=ord[k];if(rcv[i]!=i)acc[rcv[i]]+=acc[i]}
+}
+for(let i=0;i<M;i++){const x=i%N,y=(i/N)|0;z[i]=60+fbm(x/22,y/22)*60+(N-y)*.8}
+z[OUT]=20;
+for(let s=0;s<70;s++){flow();for(const i of ord){if(i==OUT||!fan[i])continue;const f=.09*Math.sqrt(acc[i])*(DX/len[i])*.22;z[i]=(z[i]+2.6+fbm((i%N)/9,((i/N)|0)/9)*2+f*z[rcv[i]])/(1+f)}
+ // hillslope creep
+ const c=z.slice();for(let i=0;i<M;i++)if(fan[i]&&!edge(i))for(const j of[i-1,i+1,i-N,i+N])if(fan[j])z[i]+=.09*(c[j]-c[i])}
+flow();
+const inC=new Uint8Array(M),CH=70; // 0.175 km2 channel threshold
+const drain=new Int32Array(M),hand=new Float32Array(M),dist=new Float32Array(M);
+function derive(){inC.fill(0);drain.fill(-1);
+ for(const i of ord){if(i==OUT||(rcv[i]!=i&&inC[rcv[i]]))inC[i]=1;if(!inC[i])continue;
+  if(acc[i]>=CH||i==OUT){drain[i]=i;dist[i]=0}else{drain[i]=drain[rcv[i]];dist[i]=dist[rcv[i]]+len[i]}hand[i]=z[i]-z[drain[i]]}}
+derive();
+{ // carve valley floors: lower the land close to larger streams
+ const zz=z.slice();for(let i=0;i<M;i++)if(inC[i]&&i!=OUT){const w=70+7.5*Math.sqrt(acc[drain[i]]),d=Math.min(1,dist[i]/w),s=.05+.95*d*d*(3-2*d);zz[i]=z[drain[i]]+hand[i]*s+dist[i]*.003}z.set(zz);
+ // distance to the divide on both sides, then a raised rim and neighbouring land falling away from it
+ const near=new Int32Array(M).fill(-1),d=new Float32Array(M),rim=[];for(let i=0;i<M;i++){if(!fan[i])continue;const x=i%N,y=(i/N)|0;if(NB.slice(0,4).some(([a,b])=>{const X=x+a,Y=y+b;return X>=0&&Y>=0&&X<N&&Y<N&&!fan[Y*N+X]}))rim.push(i)}
+ for(let i=0;i<M;i++){let b=1e9;const x=i%N,y=(i/N)|0;for(const j of rim){const q=(x-j%N)**2+(y-((j/N)|0))**2;if(q<b){b=q;near[i]=j}}d[i]=Math.sqrt(b)}
+ for(const i of rim)hand[i]=Math.max(0,z[i]-z[drain[i]]);const lift=i=>34*Math.min(1,hand[near[i]]/45)*Math.exp(-d[i]/3.2);
+ const z1=z.slice(),lo=z[OUT];for(let i=0;i<M;i++)if(fan[i])z1[i]+=lift(i)*Math.min(1,hand[i]/30);
+ for(let i=0;i<M;i++)if(!fan[i]){let a=0,n=0;const x=i%N,y=(i/N)|0;for(const j of rim){const q=(x-j%N)**2+(y-((j/N)|0))**2;if(q<(d[i]+5)**2){a+=z1[j];n++}}
+  const e=fbm(x/8,y/8),zd=a/n;z1[i]=lo+14+Math.max(0,zd-lo-14)*Math.exp(-d[i]/17)*(1-(e-.3)*Math.min(1,d[i]/8)*.9)+e*26*Math.min(1,d[i]/6)}
+ z.set(z1)}
+flow();derive();
+const cells=[];for(let i=0;i<M;i++)if(inC[i])cells.push(i);
+const up=ord.filter(i=>inC[i]),KM2=DX*DX/1e6,AREA=cells.length*KM2;
+const slope=i=>Math.max(.002,(z[i]-z[rcv[i]])/len[i]);
+
+/* ---------- reaches and HAND rating curves ---------- */
+const reach=new Int16Array(M).fill(-1),R=[];
+{const don=new Uint8Array(M);for(const i of up)if(drain[i]==i&&i!=OUT)don[rcv[i]]++;
+ for(const i of up){if(drain[i]!=i)continue;const r=i==OUT?-1:reach[rcv[i]];if(r<0||don[rcv[i]]>1||R[r].c.length>=12){reach[i]=R.length;R.push({c:[i],end:i})}else{reach[i]=r;R[r].c.push(i)}}
+ for(const r of R){r.L=r.c.reduce((s,i)=>s+len[i],0);const top=r.c[r.c.length-1],b=rcv[r.end];r.S=Math.max(.002,(z[top]-z[b])/r.L);r.h=[]}
+ for(const i of cells)R[reach[drain[i]]].h.push(hand[i]);
+ for(const r of R){r.q=[0];for(let k=1;k<=100;k++){const h=k*.15;let V=0,n=0;for(const a of r.h)if(a<h){V+=h-a;n++}const A=V*DX*DX/r.L,P=n*DX*DX/r.L;r.q.push(A*Math.pow(A/P,2/3)*Math.sqrt(r.S))}}}
+const stageOf=(r,q)=>{if(q<=0)return 0;const a=r.q;let k=1;while(k<100&&a[k]<q)k++;return .15*(k-1+Math.min(1,(q-a[k-1])/(a[k]-a[k-1]||1)))};
+
+for(const r of R)r.cap=Math.pow(acc[r.end]/acc[OUT],.8);
+
+/* ---------- land cover ---------- */
+let cov=new Uint8Array(M);
+const maxz=Math.max(...cells.map(i=>z[i])),minz=z[OUT];
+const noMine=i=>drain[i]==i&&acc[i]>=MAIN;
+function distTo(stop){const d=new Float32Array(M),r2=Math.SQRT2;for(let i=0;i<M;i++)d[i]=stop(i)?0:999; // two-pass chamfer distance, in cells
+ for(let i=N+1;i<M;i++)d[i]=Math.min(d[i],d[i-1]+1,d[i-N]+1,d[i-N-1]+r2,d[i-N+1]+r2);for(let i=M-N-2;i>=0;i--)d[i]=Math.min(d[i],d[i+1]+1,d[i+N]+1,d[i+N+1]+r2,d[i+N-1]+r2);return d}
+const SITES=[];{const d=distTo(i=>!inC[i]||noMine(i));for(let k=0;k<4;k++){let b=-1,bv=0;for(const i of cells){let v=d[i];for(const q of SITES)v=Math.min(v,Math.hypot(i%N-q.x,((i/N)|0)-q.y)-q.r);if(v>bv){bv=v;b=i}}SITES.push({x:b%N,y:(b/N)|0,r:Math.min(12,bv)})}
+ // the dump sits beside the first pit
+ const a=SITES[0];const t=SITES.slice(1).sort((p,q)=>Math.hypot(p.x-a.x,p.y-a.y)-Math.hypot(q.x-a.x,q.y-a.y));SITES.splice(1,3,...t)}
+function preset(k){const c=new Uint8Array(M);
+ for(const i of cells){const x=i%N/N,y=((i/N)|0)/N,h=(z[i]-minz)/(maxz-minz),n=fbm(x*9,y*9),big=acc[drain[i]]>500,low=hand[i]<9&&big;let v=0;
+  if(k!='forest'){
+   if(h<.8+n*.2-.1&&x>.52)v=1; if(h<.56+n*.3-.15)v=n>.5?3:1; if(low)v=4; if(low&&y>.74||hand[i]<16&&big&&y>.86)v=5;
+   if(k!='urban'&&k!='palm')SITES.forEach((q,j)=>{const e=Math.hypot(x*N-q.x,y*N-q.y)+(n-.5)*5,f=e/q.r;if(f>1)return;
+    const m=k=='mine'?[PIT,DUMP,PIT,DUMP][j]:k=='mixed'?[PIT,DUMP,2,-1][j]:[PIT,2,2,2][j];if(m<0)return;
+    v=m==PIT?(f<.8?PIT:k=='post'?2:6):m==DUMP?(f<.85?DUMP:6):2});
+   if(k=='urban'&&(hand[i]<22&&big||h<.3))v=5; if(k=='palm'&&!low&&h<.75)v=1}
+  c[i]=v>=PIT&&noMine(i)?0:v}return c}
+
+/* ---------- pit and dump landforms (drawn on top of the original drainage) ---------- */
+const zt=z.slice();let pits=[],shaped=false;
+function shape(){const has=cells.some(i=>cov[i]>=PIT);if(!has&&!shaped)return false;shaped=has;zt.set(z);pits=[];if(!has)return true;
+ const seen=new Uint8Array(M);let tot=0;
+ for(const t of[PIT,DUMP]){const d=distTo(i=>cov[i]!=t);for(const s0 of cells){if(cov[s0]!=t||seen[s0])continue;const st=[s0],g=[];seen[s0]=1;while(st.length){const i=st.pop();g.push(i);for(const j of[i-1,i+1,i-N,i+N])if(cov[j]==t&&inC[j]&&!seen[j]){seen[j]=1;st.push(j)}}
+  if(t==PIT){const fl=g.reduce((a,i)=>Math.min(a,z[i]),1e9)-30;for(const i of g)zt[i]=Math.min(z[i],Math.max(fl,z[i]-26*d[i]));g.sort((a,b)=>zt[a]-zt[b]);pits.push(g);tot+=g.length}
+  else{const top=g.reduce((a,i)=>a+z[i],0)/g.length+45;for(const i of g)zt[i]=Math.max(z[i],Math.min(top,z[i]+15*d[i]))}}}
+ for(const g of pits)g.share=g.length/tot;return true}
+function lake(g,V){let v=V/(DX*DX),k=1;if(v<=0)return -1e9;for(;k<g.length;k++){const w=(zt[g[k]]-zt[g[k-1]])*k;if(v<w)break;v-=w}return zt[g[k-1]]+v/k}
+
+/* ---------- hydrology ---------- */
+const S={P:120,D:4,pat:'abm',W:50,C:25,Nn:.06,M:2,G:5,F:100,V:1.5,U:.5};
+let rain,tk,starts,total;
+function storm(){const n=S.D,q=[]; // hourly blocks
+ if(S.pat=='uni')for(let i=0;i<n;i++)q.push(S.P/n);
+ else{const d=[];for(let i=0;i<n;i++)d.push(S.P*(Math.cbrt((i+1)/n)-Math.cbrt(i/n))); // Mononobe: P(t)~t^(1/3)
+  if(S.pat=='early')q.push(...d);else d.forEach((v,i)=>i%2?q.unshift(v):q.push(v))}
+ NT=Math.max(36,1+S.M*S.D+(S.M-1)*S.G+22)*6;rain=new Array(NT).fill(0);starts=[];
+ for(let k=0;k<S.M;k++){const a=(1+k*(S.D+S.G))*6;starts.push(a);q.forEach((v,h)=>{for(let j=0;j<6;j++)rain[a+h*6+j]=v*DT*(k?S.F/100:1)})}
+ total=rain.reduce((a,b)=>a+b,0);$('t').max=NT-1;if(time>NT-1)setClock(NT-1)}
+function tanks(){tk=par.map(p=>{const[h1,hh,a1,a2,a0]=p,L=LOW,o={q:[],s:[],f:[]};let A=S.W/100*h1,B=S.W/100*L.hb,C=L.hc+4,D=90;
+ o.q0=(C-L.hc)*L.c1+D*L.d1;
+ for(let t=0;t<NT;t++){A+=rain[t];const g=Math.max(0,A-h1)*a1,u=Math.max(0,A-hh)*a2,i=A*a0,sc=Math.min(1,A/((g+u+i)*DT||1));
+  const b=Math.max(0,B-L.hb)*L.b1,bi=B*L.b0,c=Math.max(0,C-L.hc)*L.c1,ci=C*L.c0,d=D*L.d1;
+  A-=(g+u+i)*sc*DT;B+=(i*sc-b-bi)*DT;C+=(bi-c-ci)*DT;D+=(ci-d)*DT;
+  o.q.push((g+u)*sc+b+c+d);o.s.push([A,B,C,D]);o.f.push([u*sc,g*sc,b,c,d])}
+ o.sum=o.q.reduce((s,v)=>s+v-o.q0,0)*DT;return o})}
+const tt=new Float32Array(M),par0=R.map(r=>r.end==OUT?-1:reach[rcv[r.end]]);
+function simulate(c){const B=48,K=NC*B,H=new Uint16Array(R.length*K),cnt=new Array(NC).fill(0),pk0=new Float32Array(R.length),U=DX*DX/3.6e6; // mm/h per cell to m3/s
+ for(const i of up){if(drain[i]==i)tt[i]=0;else tt[i]=tt[rcv[i]]+len[i]/Math.min(2.5,Math.max(.03,COV[c[i]].k*Math.sqrt(slope(i))))/3600;cnt[c[i]]++;if(c[i]==PIT){pk0[reach[drain[i]]]++;continue}H[reach[drain[i]]*K+c[i]*B+Math.min(B-1,Math.round(tt[i]/DT))]++}
+ // pits: rain that runs off inside collects in the sump and leaves only by pumping
+ const held=new Float32Array(NT),out=new Float32Array(NT);let sm=0;for(let t=0;t<NT;t++){sm+=cnt[PIT]*U*tk[PIT].q[t]*DT*3600;const o=Math.min(sm,S.U*DT*3600);sm-=o;held[t]=sm;out[t]=o/DT/3600}
+ // each reach: hillslope inflow plus upstream reaches, then an implicit linear reservoir with delay L/V
+ const qs=R.map(()=>new Float32Array(NT)),b0=new Float64Array(R.length);
+ for(let k=R.length-1;k>=0;k--){const Q=qs[k];
+  for(let v=0;v<NC;v++){const q=tk[v].q,q0=tk[v].q0;for(let b=0;b<B;b++){const n=H[k*K+v*B+b]*U;if(!n)continue;b0[k]+=n*q0;for(let t=0;t<b;t++)Q[t]+=n*q0;for(let t=b;t<NT;t++)Q[t]+=n*q[t-b]}}
+  if(pk0[k]){const f=pk0[k]/cnt[PIT];for(let t=0;t<NT;t++)Q[t]+=f*out[t]}
+  let y=b0[k];const a=DT/(R[k].L/S.V/3600+DT);for(let t=0;t<NT;t++){y+=a*(Q[t]-y);Q[t]=y}
+  const p=par0[k];if(p>=0){b0[p]+=b0[k];const P=qs[p];for(let t=0;t<NT;t++)P[t]+=Q[t]}}
+ const Q=qs[0],pk=qs.map(q=>q.reduce((a,b)=>Math.max(a,b),0));let tp=0,V=0;for(let t=0;t<NT;t++){if(Q[t]>Q[tp])tp=t;V+=(Q[t]-b0[0])*DT*3600}
+ const s={Q,tp,qs,cnt,held,out,rc:V/(total/1000*AREA*1e6)},d=depths(k=>pk[k],c);let n=0,m=0;for(const i of cells)if(d[i]>.05){n++;if(c[i]==5)m++}s.fl=n*DX*DX/1e4;s.fs=m*DX*DX/1e4;return s}
+const dep=new Float32Array(M),stg=new Float32Array(M);
+function depths(q,c){R.forEach((r,k)=>{const h=stageOf(r,(q(k)-S.C*r.cap)*S.Nn);for(const i of r.c)stg[i]=h});
+ for(let p=0;p<5;p++)for(const i of up)if(drain[i]==i&&i!=OUT)stg[i]=(stg[i]+stg[rcv[i]])/2;
+ for(const i of cells){const h=stg[drain[i]];dep[i]=h>0&&c[i]<PIT?h-hand[i]:-9}return dep}
+
+// flooded area at every step, plus first arrival and duration for each cell
+function extent(s,c){const a=new Float32Array(NT),b=new Float32Array(NT),first=new Float32Array(M).fill(-1),hours=new Float32Array(M),h=DX*DX/1e4;
+ for(let t=0;t<NT;t++){if(R.every((r,k)=>s.qs[k][t]<=S.C*r.cap))continue;const d=depths(k=>s.qs[k][t],c);for(const i of cells)if(d[i]>.05){a[t]+=h;if(c[i]==5)b[t]+=h;if(first[i]<0)first[i]=t*DT;hours[i]+=DT}}
+ let tp=0;for(let t=0;t<NT;t++)if(a[t]>a[tp])tp=t;return {a,b,first,hours,tp}}
+
+/* ---------- state ---------- */
+let act='',ref,refName='all forest',cur,refSim,time=60,tf=60,brush=PIT,rad=4,mode='paint',und=[],red=[],playing=false,dirty=true;
+const pack=()=>({v:4,cov:Array.from(cov).join(''),ref:Array.from(ref).join(''),refName,par,S,time,brush,rad});
+const unpack=s=>{const a=new Uint8Array(M);if(s.length!=M)throw 0;for(let i=0;i<M;i++)a[i]=Math.min(NC-1,+s[i]||0);return a};
+let sv;const save=()=>{return;clearTimeout(sv);sv=setTimeout(()=>{try{}catch(e){}},500)};
+
+/* ---------- 3D ---------- */
+const uT={value:0};
+let gl,scene,cam,terr,water,ring,rainL,trees,palms,houses,col,view={a:.5,e:.8,r:178,x:0,y:0};
+const X=i=>i%N-(N-1)/2,Zp=i=>((i/N)|0)-(N-1)/2,Y=i=>(zt[i]-minz)*VX;
+const slot=new Int32Array(M);cells.forEach((i,k)=>slot[i]=k);
+const jit=cells.map(()=>[rnd()-.5,rnd()-.5,.7+rnd()*.6,rnd()*3]);
+function hgt(x,y){x+=(N-1)/2;y+=(N-1)/2;const a=Math.floor(x),b=Math.floor(y);if(a<0||b<0||a>=N-1||b>=N-1)return -99;const u=x-a,v=y-b,i=b*N+a;return ((zt[i]*(1-u)+zt[i+1]*u)*(1-v)+(zt[i+N]*(1-u)+zt[i+N+1]*u)*v-minz)*VX}
+function overlay(){const c=document.createElement('canvas'),s=c.width=c.height=1568,g=c.getContext('2d'),k=s/(N-1);
+ g.lineCap=g.lineJoin='round';const px=i=>[(i%N)*k,((i/N)|0)*k];
+ g.strokeStyle='#1677c4';for(const i of up){if(drain[i]!=i||i==OUT)continue;const a=px(i),b=px(rcv[i]),d=px(rcv[rcv[i]]);g.lineWidth=2.5+.17*Math.sqrt(acc[i]);g.beginPath();g.moveTo((a[0]+b[0])/2,(a[1]+b[1])/2);g.quadraticCurveTo(b[0],b[1],(b[0]+d[0])/2,(b[1]+d[1])/2);g.stroke()}
+ const t=new THREE.CanvasTexture(c);t.flipY=false;t.anisotropy=4;return t}
+function divide(){ // raised line along the catchment divide, smoothed from the cell edges
+ const V=new Map(),E=[],vt=(x,y)=>{const k=x+','+y;if(!V.has(k))V.set(k,{x,y,n:[]});return V.get(k)};
+ for(const i of cells){const x=i%N,y=(i/N)|0;[[-1,0,0,0,0,1],[1,0,1,0,1,1],[0,-1,0,0,1,0],[0,1,0,1,1,1]].forEach(([a,b,p,q,u,v])=>{const X1=x+a,Y1=y+b;if(X1>=0&&Y1>=0&&X1<N&&Y1<N&&inC[Y1*N+X1])return;const A=vt(x+p,y+q),B=vt(x+u,y+v);A.n.push(B);B.n.push(A);E.push([A,B])})}
+ for(let k=0;k<4;k++){for(const v of V.values()){v.u=v.x/2+v.n.reduce((s,o)=>s+o.x,0)/v.n.length/2;v.w=v.y/2+v.n.reduce((s,o)=>s+o.y,0)/v.n.length/2}for(const v of V.values()){v.x=v.u;v.y=v.w}}
+ const lim=(N-1)/2-.02,P=[],cl=v=>Math.max(-lim,Math.min(lim,v-N/2));
+ for(const v of V.values()){v.X=cl(v.x);v.Z=cl(v.y);v.H=hgt(v.X,v.Z)}
+ for(const[A,B]of E){const a=[A.X,A.H-.3,A.Z],b=[B.X,B.H-.3,B.Z],c=[B.X,B.H+2.3,B.Z],d=[A.X,A.H+2.3,A.Z];P.push(...a,...b,...c,...a,...c,...d)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));return new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xd6006c,side:2}))}
+let fence,mineA;
+function build(){
+ gl=new THREE.WebGLRenderer({canvas:$('gl'),antialias:true,alpha:true});gl.setPixelRatio(Math.min(2,devicePixelRatio));
+ scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(38,1,1,800);
+ scene.add(new THREE.HemisphereLight(0xffffff,0x8a8a78,.62));const sun=new THREE.DirectionalLight(0xfff6e2,.72);sun.position.set(-90,75,-60);scene.add(sun);
+ const pos=new Float32Array(M*3),uv=new Float32Array(M*2),idx=[];col=new Float32Array(M*3);
+ for(let i=0;i<M;i++){pos.set([X(i),Y(i),Zp(i)],i*3);uv.set([(i%N)/(N-1),((i/N)|0)/(N-1)],i*2)}
+ for(let y=0;y<N-1;y++)for(let x=0;x<N-1;x++){const i=y*N+x;idx.push(i,i+N,i+1,i+1,i+N,i+N+1)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setAttribute('aM',mineA=new THREE.BufferAttribute(new Float32Array(M),1));g.setIndex(idx);g.computeVertexNormals();
+ const m=new THREE.MeshLambertMaterial({vertexColors:true});
+ m.onBeforeCompile=s=>{s.uniforms.ov={value:overlay()};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float aM;varying vec2 vU;varying float vH;varying float vM;').replace('#include <begin_vertex>','#include <begin_vertex>\nvU=uv;vM=aM;vH=position.y;');
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vU;varying float vH;varying float vM;uniform sampler2D ov;').replace('#include <color_fragment>','#include <color_fragment>\nfloat cc=vH/'+(20*VX).toFixed(4)+';float cl=abs(fract(cc-.5)-.5)/max(fwidth(cc),1e-4);diffuseColor.rgb*=mix(.76,1.,clamp(cl,0.,1.));float bn=fract(cc*2.);diffuseColor.rgb*=1.-.28*vM*smoothstep(.5,.62,bn)*(1.-smoothstep(.9,1.,bn));vec4 o=texture2D(ov,vU);o.a*=1.-vM;diffuseColor.rgb=mix(diffuseColor.rgb,o.rgb,o.a);')};
+ terr=new THREE.Mesh(g,m);scene.add(terr);
+ const wp=[],b=-7,wall=(i,j)=>{const A=[X(i),Y(i),Zp(i)],B=[X(j),Y(j),Zp(j)],C=[X(j),b,Zp(j)],D=[X(i),b,Zp(i)];wp.push(...A,...D,...B,...B,...D,...C)};
+ for(let k=0;k<N-1;k++){wall(k+1,k);wall((N-1)*N+k,(N-1)*N+k+1);wall(k*N,(k+1)*N);wall((k+1)*N+N-1,k*N+N-1)}
+ const wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.Float32BufferAttribute(wp,3));wg.computeVertexNormals();scene.add(new THREE.Mesh(wg,new THREE.MeshLambertMaterial({color:0xb08f6d,side:2})));
+ const g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.BufferAttribute(pos.slice(),3));g2.setAttribute('color',new THREE.BufferAttribute(new Float32Array(M*3),3));g2.setIndex(idx);
+ let dO=new Float32Array(M);for(const i of up)dO[i]=i==OUT?0:dO[rcv[i]]+len[i]/DX;
+ for(let p=0;p<3;p++){const c=dO.slice();for(const i of cells)if(!edge(i)){let a=0,n=0;for(const j of[i,i-1,i+1,i-N,i+N])if(inC[j]){a+=c[j];n++}dO[i]=a/n}}
+ g2.setAttribute('aM',mineA);g2.setAttribute('dO',new THREE.BufferAttribute(dO,1));
+ const wm=new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.86,depthWrite:false});
+ wm.onBeforeCompile=s=>{s.uniforms.uT=uT;s.uniforms.uS=uS;s.vertexShader='attribute float dO;attribute float aM;varying float vM;varying float vO;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvO=dO;vM=aM;');s.fragmentShader='varying float vO;varying float vM;uniform float uT;uniform float uS;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat f=fract(vO/3.5+uT);diffuseColor.rgb+=uS*step(vColor.r,.45)*(1.-vM)*.24*smoothstep(.55,.8,f)*(1.-smoothstep(.8,1.,f));')};
+ water=new THREE.Mesh(g2,wm);water.frustumCulled=false;scene.add(water);
+ const inst=(geo,c)=>{const q=new THREE.InstancedMesh(geo,new THREE.MeshLambertMaterial({color:c}),cells.length);q.frustumCulled=false;scene.add(q);return q};
+ trees=inst(new THREE.ConeGeometry(.5,1.7,5).translate(0,.8,0),0x2c7d48);palms=inst(new THREE.IcosahedronGeometry(.42,0).translate(0,.45,0),0x7fa334);houses=inst(new THREE.BoxGeometry(.62,.62,.5).translate(0,.3,0),0xfff1e6);
+ ring=new THREE.LineLoop(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(192),3)),new THREE.LineBasicMaterial({color:0x111111,depthTest:false}));ring.visible=false;ring.frustumCulled=false;scene.add(ring);
+ fence=divide();scene.add(fence);
+ const rp=[];for(let k=0;k<420;k++){const x=(Math.random()-.5)*N,y=Math.random()*60,w=(Math.random()-.5)*N;rp.push(x,y,w,x+.3,y+2.6,w)}
+ rainL=new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(rp,3)),new THREE.LineBasicMaterial({color:0x3d7fae,transparent:true,opacity:.55}));rainL.visible=false;scene.add(rainL);
+ view.x=cells.reduce((s,i)=>s+X(i),0)/cells.length;view.y=cells.reduce((s,i)=>s+Zp(i),0)/cells.length+6;
+ new ResizeObserver(size).observe($('stage'));size()}
+function size(){const w=$('stage').clientWidth,h=$('stage').clientHeight;gl.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();dirty=true}
+const RGB=COV.map(c=>new THREE.Color(c.c)),mtx=new THREE.Matrix4(),qt=new THREE.Quaternion(),ax=new THREE.Vector3(0,1,0),v1=new THREE.Vector3(),v2=new THREE.Vector3();
+function paintMesh(list){if(shape()){list=cells;const p=terr.geometry.attributes.position;for(let i=0;i<M;i++){p.array[i*3+1]=Y(i);mineA.array[i]=cov[i]>=PIT?1:0}p.needsUpdate=mineA.needsUpdate=true;terr.geometry.computeVertexNormals()}
+ if(list==cells)for(let i=0;i<M;i++)if(!inC[i])col.set([.8,.81,.76],i*3);for(const i of list){const c=cov[i],k=slot[i],r=RGB[c],n=.93+.14*h2(i%N,(i/N)|0);col.set([r.r*n,r.g*n,r.b*n],i*3);
+  const ch=drain[i]==i,[a,b,s,w]=jit[k],x=X(i)+a*.7,y=Zp(i)+b*.7;
+  [[trees,c==0,1],[palms,c==1||c==2&&k%3==0,c==1?1:.6],[houses,c==5&&k%5!=0,1]].forEach(([q,on,f])=>{const e=on&&!ch?s*f:0;mtx.compose(v1.set(x,Math.max(0,hgt(x,y)),y),qt.setFromAxisAngle(ax,w),v2.set(e,e,e));q.setMatrixAt(k,mtx)})}
+ terr.geometry.attributes.color.needsUpdate=true;for(const q of[trees,palms,houses])q.instanceMatrix.needsUpdate=true;dirty=true}
+let nowHa=0,ext=null,extRef=null,layer='now',lim=[0,1];const uS={value:1};
+const RAMP={first:[[.48,.0,.32],[.9,.33,.3],[1,.86,.45]],hours:[[.99,.88,.55],[.9,.36,.35],[.36,.03,.36]]};
+const ramp=v=>{v=Math.max(0,Math.min(1,v))*2;const q=RAMP[layer],k=Math.min(1,v|0),u=v-k;return q[k].map((a,j)=>a+(q[k+1][j]-a)*u)};
+function legend(){const el=$('leg');if(layer=='now'){el.innerHTML='<div style="justify-content:start;gap:6px"><i style="width:12px;height:12px;margin:3px 0;background:#4a9fe0"></i>Water</div><div style="justify-content:start;gap:6px"><i style="width:12px;height:12px;margin:3px 0;background:#ccc2e6"></i>Already flooded</div>';return}
+ if(!ext||!ext.a[ext.tp]){el.textContent='No flooding in this run';return}
+ let a=1e9,b=0;for(const i of cells){const v=ext[layer][i];if(ext.first[i]>=0){a=Math.min(a,v);b=Math.max(b,v)}}lim=layer=='first'?[a,b]:[0,b];
+ el.innerHTML=`${layer=='first'?'First flooded, hour of run':'Total hours under water'}<i style="background:linear-gradient(90deg,${RAMP[layer].map(c=>`rgb(${c.map(v=>v*255|0)})`)})"></i><div><span>${f1(lim[0])}</span><span>${f1(lim[1])} h</span></div>`}
+function extChart(){const el=$('ext'),w=el.clientWidth||360,h=140,l=38,rr=8,t0=20,b=h-22;if(!ext||!extRef||ext.a.length!=NT||extRef.a.length!=NT){return}
+ const mx=Math.max(10,ext.a[ext.tp],extRef.a[extRef.tp])*1.12,x=t=>l+(w-l-rr)*t/(NT-1),y=q=>b-(b-t0)*q/mx,path=Q=>'M'+Array.from(Q,(q,t)=>x(t).toFixed(1)+' '+y(q).toFixed(1)).join('L'),st=[5,10,20,25,50,100,200,250,500,1000].find(s=>mx/s<=3.5)||2000,hrs=NT/6,ts=hrs>72?24:hrs>40?12:6;let s='';
+ for(let q=0;q<mx;q+=st)s+=`<line x1="${l}" x2="${w-rr}" y1="${y(q)}" y2="${y(q)}" stroke="var(--line)"/><text x="${l-5}" y="${y(q)+4}" text-anchor="end">${q}</text>`;
+ for(let t=0;t<=hrs;t+=ts)s+=`<text x="${x(Math.min(NT-1,t*6))}" y="${h-5}" text-anchor="${t>hrs-3?'end':'middle'}">${t} h</text>`;
+ const base=`L${x(NT-1)} ${b}L${l} ${b}Z`;s+=`<path d="${path(ext.a)+base}" fill="var(--water)" opacity=".3"/><path d="${path(ext.b)+base}" fill="var(--bad)" opacity=".75"/><path d="${path(extRef.a)}" fill="none" stroke="var(--mut)" stroke-width="2" stroke-dasharray="5 4"/><path d="${path(ext.a)}" fill="none" stroke="var(--water)" stroke-width="2.5"/>`;
+ if(ext.a[ext.tp])s+=`<text x="${Math.max(l+60,Math.min(w-70,x(ext.tp)))}" y="${y(ext.a[ext.tp])-6}" text-anchor="middle" style="fill:var(--water);font-weight:600">${ext.a[ext.tp].toFixed(0)} ha at ${hm(ext.tp)}</text>`;
+ s+=`<line x1="${x(time)}" x2="${x(time)}" y1="${t0}" y2="${b}" stroke="var(--ink)" stroke-width="1.5"/><circle cx="${x(time)}" cy="${y(ext.a[time])}" r="5" fill="var(--water)" stroke="var(--bg)" stroke-width="2"/>`;el.innerHTML=s;
+ $('key2').innerHTML=`<b>Flooded now: ${ext.a[time].toFixed(0)} ha</b><span style="color:var(--bad)">Settlement: ${ext.b[time].toFixed(0)} ha</span><span>Reference, dashed</span>`}
+let et,refOld=true;
+function later(all){refOld=refOld||!!all;clearTimeout(et);et=setTimeout(()=>{ext=extent(cur,cov);if(refOld){extRef=extent(refSim,ref);refOld=false}legend();wet();extChart()},act=='paint'?250:60)}
+
+const start0=()=>{const c=preset('palm');for(const i of cells){const x=i%N,y=i/N|0;[[0,6],[1,3]].forEach(([k,v])=>{const q=SITES[k];if(c[i]!=4&&c[i]!=5&&Math.hypot(x-q.x,y-q.y)<q.r*.9+(h2(x,y)-.5)*3)c[i]=v})}return c};
+const post=full=>{const n=new Array(9).fill(0);for(const i of cells)n[cov[i]]++;const m={from:'c3',mix:n.map(v=>v/cells.length),undo:und.length,redo:red.length};if(full)m.cov=pack().cov;parent.postMessage(m,'*')};
+function cmd(m){const k=m.cmd;if(k=='brush')brush=m.v;else if(k=='rad')rad=m.v;else if(k=='undo')$('undo').click();else if(k=='redo')$('redo').click();else if(k=='fill')$('fill').click();else if(k=='preset'){push();swap(m.v=='awal'?start0():preset(m.v))}else if(k=='load'){try{const a=unpack(m.v);for(let i=0;i<M;i++)if(a[i]>6)a[i]=0;swap(a)}catch(e){}}if(k!='brush'&&k!='rad')post(1);else setMode('paint')}
+const M3={lv:new Array(9).fill(0),layer:'cover',q:0,lake:0,rain:false,key:'',wet:[.05,.33,.72]},DRY=[.88,.74,.54],WET=[.05,.33,.72];let frac=null;
+function wet(){if(!cur)return;if(!frac)frac=R.map(r=>acc[r.end]/acc[OUT]);const d=depths(k=>M3.q*frac[k],cov);for(const g of pits){const l=lake(g,M3.lake*g.share);for(const i of g)d[i]=l-zt[i]}
+ const p=water.geometry.attributes.position,c=water.geometry.attributes.color;for(let i=0;i<M;i++){const e=Math.max(edge(i)?-.2:-4,inC[i]?d[i]:-9),k=Math.min(1,Math.max(0,e)/4);p.array[i*3+1]=Y(i)+e*VX+(e>0?.06:0);c.array.set([.34-.3*k,.68-.38*k,.9-.25*k],i*3)}
+ p.needsUpdate=c.needsUpdate=true;rainL.visible=M3.rain;dirty=true}
+function tint(){const on=M3.layer!='cover';trees.visible=palms.visible=houses.visible=!on;for(const i of cells){if(on){const f=Math.max(0,Math.min(1,M3.lv[cov[i]]));col.set(DRY.map((v,j)=>v+(M3.wet[j]-v)*f),i*3)}else{const r=RGB[cov[i]];col.set([r.r,r.g,r.b],i*3)}}terr.geometry.attributes.color.needsUpdate=true;dirty=true}
+addEventListener('message',e=>{const m=e.data;if(!m||m.to!='c3'||!cur)return;if(m.cmd){cmd(m);return}Object.assign(M3,{lv:m.lv,layer:m.layer,wet:m.wet,q:m.q,lake:m.lake,rain:m.rain});uT.value=m.t*.05;tint();wet()});
+function setClock(t){time=t;tf=t}
+function frame(){const v=view,c=Math.cos(v.e);cam.position.set(v.x+v.r*c*Math.sin(v.a),v.r*Math.sin(v.e)+4,v.y+v.r*c*Math.cos(v.a));cam.lookAt(v.x,4,v.y)}
+let last=0;let speed=1;const stop=()=>{playing=false;$('play').textContent='Play'};
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function loop(t){requestAnimationFrame(loop);const dt=Math.min(100,t-last);last=t;
+ if(playing){tf+=dt/1000*12*speed;if(!calm)uT.value=(uT.value+dt*.0011)%1000;
+  if(tf>=NT-1){stop();setTime(NT-1)}else if(Math.floor(tf)!=time){time=Math.floor(tf);$('t').value=time;wet();chart();extChart();tankSvg();clock()}else wet()
+  if(false){const p=rainL.geometry.attributes.position;for(let k=0;k<p.array.length;k+=6){let y=p.array[k+1]-dt*.06;if(y<0)y+=60;p.array[k+1]=y;p.array[k+4]=y+2.6}p.needsUpdate=true;dirty=true}}
+ if(dirty){dirty=false;frame();gl.render(scene,cam)}}
+
+/* ---------- panels ---------- */
+const hm=t=>{const m=Math.round(t*DT*60);return (m/60|0)+' h '+String(m%60).padStart(2,'0')+' min'},f1=v=>v>=100?Math.round(v)+'':v.toFixed(1);
+function chart(){const el=$('chart'),w=el.clientWidth||360,h=210,l=38,r=8,t0=10,b=h-24,mx=Math.max(cur.Q[cur.tp],refSim.Q[refSim.tp],S.C)*1.45,rm=Math.max(...rain)*3.4;
+ const x=t=>l+(w-l-r)*t/(NT-1),y=q=>b-(b-t0)*q/mx,path=Q=>'M'+Array.from(Q,(q,t)=>x(t).toFixed(1)+' '+y(q).toFixed(1)).join('L');
+ const st=[1,2,5,10,20,25,50,100,200,250,500,1000].find(s=>mx/s<=4.5)||2000;let s='';
+ for(let q=0;q<mx;q+=st)s+=`<line x1="${l}" x2="${w-r}" y1="${y(q)}" y2="${y(q)}" stroke="var(--line)"/><text x="${l-5}" y="${y(q)+4}" text-anchor="end">${q}</text>`;
+ const hrs=NT/6,ts=hrs>72?24:hrs>40?12:6;for(let t=0;t<=hrs;t+=ts)s+=`<text x="${x(Math.min(NT-1,t*6))}" y="${h-6}" text-anchor="${t>hrs-3?'end':'middle'}">${t} h</text>`;
+ const bw=Math.max(1.2,(w-l-r)/NT-.4);rain.forEach((v,t)=>{if(v)s+=`<rect x="${x(t)}" y="${t0}" width="${bw}" height="${(b-t0)*v/rm}" fill="var(--mut)" opacity=".6"/>`});
+ s+=`<path d="${path(cur.Q)}L${x(NT-1)} ${b}L${l} ${b}Z" fill="var(--water)" opacity=".16"/><path d="${path(refSim.Q)}" fill="none" stroke="var(--mut)" stroke-width="2" stroke-dasharray="5 4"/><path d="${path(cur.Q)}" fill="none" stroke="var(--water)" stroke-width="3"/>`;
+ if(S.C){s+=`<line x1="${l}" x2="${w-r}" y1="${y(S.C)}" y2="${y(S.C)}" stroke="var(--bad)" stroke-dasharray="2 4"/>`}
+ let lp=-99;starts.forEach((a,k)=>{let p=a;for(let t=a;t<(starts[k+1]||NT);t++)if(cur.Q[t]>cur.Q[p])p=t;if(x(p)-lp>30){lp=x(p);s+=`<text x="${lp}" y="${y(cur.Q[p])-9}" text-anchor="middle" style="fill:var(--water);font-weight:600">${f1(cur.Q[p])}</text>`}});
+ $('key').innerHTML=`<b>Painted cover, m³/s</b><span>Reference (${refName}), dashed</span><span>Rain from top, peak ${Math.round(Math.max(...rain)/DT)} mm/h</span>${S.C?'<span style="color:var(--bad)">Channel capacity, dotted</span>':''}`;
+ s+=`<line x1="${x(time)}" x2="${x(time)}" y1="${t0}" y2="${b}" stroke="var(--ink)" stroke-width="1.5"/><circle cx="${x(time)}" cy="${y(cur.Q[time])}" r="5" fill="var(--water)" stroke="var(--bg)" stroke-width="2"/>`;
+ el.innerHTML=s}
+const big=v=>(v<1e4?Math.round(v):Math.round(v/1e3)*1e3).toLocaleString('en-US')+' m³';
+function kpis(){const pc=(a,b)=>{const d=b?(a/b-1)*100:0;return Math.abs(d)<.5?'<em>same as reference</em>':`<em class="${d>0?'up':'down'}">${d>0?'+':'−'}${Math.abs(d).toFixed(0)}% vs reference</em>`},df=(a,b,u)=>Math.abs(a-b)<.5?'<em>same as reference</em>':`<em class="${a>b?'up':'down'}">${a>b?'+':'−'}${Math.abs(a-b).toFixed(0)} ${u} vs reference</em>`,dm=Math.round((cur.tp-refSim.tp)*10);
+ $('kpi').innerHTML=[['Peak discharge',f1(cur.Q[cur.tp])+' m³/s',pc(cur.Q[cur.tp],refSim.Q[refSim.tp])],['Time of peak',hm(cur.tp),dm?`<em class="${dm<0?'up':'down'}">${Math.abs(dm)} min ${dm<0?'earlier':'later'}</em>`:'<em>same as reference</em>'],['Rain leaving in '+NT/6+' h',(cur.rc*100).toFixed(0)+'%',df(cur.rc*100,refSim.rc*100,'points')],['Area flooded at any time',cur.fl.toFixed(0)+' ha',df(cur.fl,refSim.fl,'ha')+`<span>${cur.fs.toFixed(0)} ha of it settlement</span>`],...(cur.cnt[PIT]?[['Most water held in pits',big(Math.max(...cur.held)),''],['Pumped from pits',big(cur.out.reduce((a,b)=>a+b,0)*DT*3600),'']]:[])].map(k=>`<div><span>${k[0]}</span><b>${k[1]}</b>${k[2]}</div>`).join('')}
+function bars(){const n=cells.length;$('bars').innerHTML=COV.map((c,i)=>`<div class="bar"><span>${c.n}</span><div style="width:${Math.max(.5,cur.cnt[i]/n*100)}%;background:${c.c}"></div><span>${(cur.cnt[i]/n*100).toFixed(0)}%</span></div>`).join('')}
+function tankSvg(){const s=tk[brush].s[time],f=tk[brush].f[time],p=par[brush],cap=[Math.max(p[1]*1.5,Math.max(...tk[brush].s.map(a=>a[0]))),Math.max(40,...tk[brush].s.map(a=>a[1])),40,120],H=[92,60,52,52],nm=['Surface','Intermediate','Sub-base','Base'];let y=24,o=`<text x="60" y="14">Rain ${(rain[time]/DT).toFixed(0)} mm/h</text>`;$('tn').textContent=COV[brush].n.toLowerCase();
+ s.forEach((v,k)=>{const h=H[k],l=Math.min(1,v/cap[k])*h;o+=`<rect x="60" y="${y+h-l}" width="150" height="${l}" fill="var(--water)" opacity=".55"/><path d="M60 ${y}V${y+h}H210V${y}" fill="none" stroke="var(--ink)" stroke-width="2"/><text x="135" y="${y+h-8}" text-anchor="middle">${nm[k]} ${v.toFixed(0)} mm</text>`;
+  const out=(hh,q)=>{const Yy=y+h-Math.min(1,hh/cap[k])*h,w=Math.min(9,1+q*.5);o+=`<path d="M210 ${Yy}H${q>.005?250:222}" stroke="var(--water)" stroke-width="${w}"/><text x="258" y="${Yy+4}">${q<.1?q.toFixed(2):q.toFixed(1)} mm/h</text>`};
+  if(k==0){out(p[1],f[0]);out(p[0],f[1])}else out([0,LOW.hb,LOW.hc,2][k],f[k+1]);
+  if(k<3)o+=`<path d="M135 ${y+h}v11m-4-5l4 5l4-5" stroke="var(--ink)" fill="none"/>`;y+=h+13});$('tank').innerHTML=o}
+function clock(){$('clock').textContent=`${hm(time)}, ${f1(cur.Q[time])} m³/s, ${nowHa.toFixed(0)} ha flooded`}
+function setTime(t){setClock(Math.max(0,Math.min(NT-1,t|0)));$('t').value=time;wet();chart();extChart();tankSvg();clock()}
+function run(all){setTimeout(()=>{tint();post(0)});if(all){storm();tanks();refSim=simulate(ref)}cur=simulate(cov);if(all)ext=null;wet();chart();kpis();bars();tankSvg();clock();$('undo').disabled=!und.length;$('redo').disabled=!red.length;save()}
+function outs(){$('Mo').textContent=S.M;$('Go').textContent=S.G+' h';$('Fo').textContent=S.F+'%';$('Vo').textContent=S.V.toFixed(1)+' m/s';$('Uo').textContent=S.U.toFixed(1)+' m³/s';$('G').disabled=$('F').disabled=S.M<2;$('Po').textContent=S.P+' mm';$('Do').textContent=S.D+' h';$('Wo').textContent=S.W+'%';$('Co').textContent=S.C+' m³/s';$('No').textContent=S.Nn.toFixed(2);$('bro').textContent=rad*DX+' m'}
+function palette(){$('pal').innerHTML=COV.map((c,i)=>`<button data-b="${i}" aria-pressed="${i==brush}"><i style="background:${c.c}"></i>${c.n}</button>`).join('')}
+function ptable(){$('par').innerHTML=COV.map((c,i)=>`<tr><td>${c.n}</td>${par[i].map((v,j)=>`<td><input type="number" id="p${i}_${j}" value="${v}" min="0" step="${j<2?1:.01}" aria-label="${c.n} ${['h1','h2','a1','a2','a0'][j]}"></td>`).join('')}</tr>`).join('')}
+const push=()=>{und.push(cov.slice());if(und.length>40)und.shift();red=[]};
+const swap=c=>{cov=c;paintMesh(cells);run()};
+
+/* ---------- pointer ---------- */
+function pick(e){const b=$('gl').getBoundingClientRect(),v=new THREE.Vector3((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2,.5);frame();cam.updateMatrixWorld();v.unproject(cam).sub(cam.position).normalize();const p=cam.position.clone();for(let k=0;k<900;k++){p.addScaledVector(v,.4);const h=hgt(p.x,p.z);if(h>-90&&p.y<=h)return p;if(p.y<-8)return}}
+function showRing(p){ring.visible=!!p&&mode=='paint';if(p){const a=ring.geometry.attributes.position;for(let k=0;k<64;k++){const t=k/64*6.2832,x=p.x+Math.cos(t)*rad,y=p.z+Math.sin(t)*rad;a.setXYZ(k,x,Math.max(0,hgt(x,y))+.2,y)}a.needsUpdate=true}dirty=true}
+let todo=null,chg=false;
+function dab(p){if(!p)return;const cx=p.x+(N-1)/2,cy=p.z+(N-1)/2,l=[];for(let y=Math.max(0,Math.ceil(cy-rad));y<=Math.min(N-1,cy+rad);y++)for(let x=Math.max(0,Math.ceil(cx-rad));x<=Math.min(N-1,cx+rad);x++){const i=y*N+x;if(inC[i]&&cov[i]!=brush&&!(brush>=PIT&&noMine(i))&&Math.hypot(x-cx,y-cy)<=rad){cov[i]=brush;l.push(i)}}
+ if(l.length){chg=true;paintMesh(l);if(!todo)todo=requestAnimationFrame(()=>{todo=null;run()})}}
+const pts=new Map();let prev,before,pinch;
+const orbit=(dx,dy)=>{view.a-=dx*.006;view.e=Math.max(.15,Math.min(1.5,view.e+dy*.005));dirty=true},zoom=f=>{view.r=Math.max(45,Math.min(260,view.r*f));dirty=true};
+const G=$('gl');
+G.addEventListener('contextmenu',e=>e.preventDefault());
+G.addEventListener('pointerdown',e=>{G.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);prev=[e.clientX,e.clientY];
+ if(pts.size==2){if(act=='paint'&&chg){cov=before;paintMesh(cells);run()}chg=false;act='pinch';pinch=null;ring.visible=false;return}
+ act=mode=='paint'&&e.button==0&&!e.shiftKey?'paint':'turn';if(act=='paint'){before=cov.slice();chg=false;const p=pick(e);showRing(p);dab(p)}});
+G.addEventListener('pointermove',e=>{if(pts.has(e.pointerId))pts.set(e.pointerId,[e.clientX,e.clientY]);
+ if(act=='pinch'){const[a,b]=[...pts.values()];if(!b)return;const n=[Math.hypot(a[0]-b[0],a[1]-b[1]),(a[0]+b[0])/2,(a[1]+b[1])/2];if(pinch){zoom(pinch[0]/n[0]);orbit(n[1]-pinch[1],n[2]-pinch[2])}pinch=n;return}
+ if(act=='turn'){orbit(e.clientX-prev[0],e.clientY-prev[1]);prev=[e.clientX,e.clientY];return}
+ if(act=='paint'||e.pointerType=='mouse'&&mode=='paint'){const p=pick(e);showRing(p);if(act=='paint')dab(p)}});
+const down={};G.addEventListener('pointerdown',e=>{down.x=e.clientX;down.y=e.clientY});G.addEventListener('pointerup',e=>{if(Math.hypot(e.clientX-down.x,e.clientY-down.y)<6){const p=pick(e);if(p){const i=Math.round(p.z+(N-1)/2)*N+Math.round(p.x+(N-1)/2);if(inC[i])parent.postMessage({from:'c3',c:cov[i]},'*')}}});
+const end=e=>{setTimeout(()=>post(1));pts.delete(e.pointerId);if(act=='paint'&&chg){und.push(before);if(und.length>40)und.shift();red=[];run()}chg=false;if(!pts.size)act='';else if(act=='pinch')act='idle';if(e.pointerType!='mouse'){ring.visible=false;dirty=true}};
+G.addEventListener('pointerup',end);G.addEventListener('pointercancel',end);G.addEventListener('pointerleave',()=>{ring.visible=false;dirty=true});
+G.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.001))},{passive:false});
+$('zin').onclick=()=>zoom(.8);$('zout').onclick=()=>zoom(1.25);
+const setMode=m=>{mode=m;$('mPaint').setAttribute('aria-pressed',m=='paint');$('mTurn').setAttribute('aria-pressed',m!='paint');G.style.cursor=m=='paint'?'crosshair':'grab';G.style.touchAction=m=='paint'?'none':'pan-y'};
+$('mPaint').onclick=()=>setMode('paint');$('mTurn').onclick=()=>setMode('turn');
+$('pal').onclick=e=>{const b=e.target.closest('button');if(!b)return;brush=+b.dataset.b;for(const q of $('pal').children)q.setAttribute('aria-pressed',q==b);setMode('paint');tankSvg();save()};
+$('undo').onclick=()=>{if(und.length){red.push(cov);swap(und.pop())}};$('redo').onclick=()=>{if(red.length){und.push(cov);swap(red.pop())}};
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=='z'&&e.target.tagName!='INPUT'){e.preventDefault();$(e.shiftKey?'redo':'undo').click()}});
+$('fill').onclick=()=>{push();const c=cov.slice();for(const i of cells)if(brush<PIT||!noMine(i))c[i]=brush;swap(c)};
+$('setref').onclick=()=>{ref=cov.slice();refName='saved cover';run(true)};
+$('preset').onchange=e=>{if(!e.target.value)return;push();swap(preset(e.target.value));e.target.value=''};
+$('br').oninput=e=>{rad=+e.target.value;outs();save()};
+for(const k of['P','D','W','C','Nn','M','G','F','V','U'])$(k).oninput=e=>{S[k]=+e.target.value;outs();run(true)};
+$('pat').onchange=e=>{S.pat=e.target.value;run(true)};
+$('par').oninput=e=>{const m=/^p(\d)_(\d)$/.exec(e.target.id),v=parseFloat(e.target.value);if(m&&v>=0){par[m[1]][m[2]]=m[2]>1?Math.min(3,v):Math.min(1000,v);run(true)}};
+$('parReset').onclick=()=>{par=DEF.map(a=>a.slice());ptable();run(true)};
+$('t').oninput=e=>{stop();setTime(+e.target.value)};
+$('spd').onclick=()=>{speed=speed==1?2:speed==2?4:speed==4?.5:1;$('spd').textContent=(speed==.5?'½':speed)+'×'};
+$('play').onclick=()=>{playing=!playing;if(playing&&time>=NT-1)setTime(0);$('play').textContent=playing?'Pause':'Play'};
+const scrub=e=>{const b=e.currentTarget.getBoundingClientRect();stop();setTime(Math.round((e.clientX-b.left-38)/(b.width-46)*(NT-1)))};
+for(const c of[$('chart'),$('ext')]){c.addEventListener('pointerdown',e=>{c.setPointerCapture(e.pointerId);scrub(e)});c.addEventListener('pointermove',e=>{if(e.buttons)scrub(e)})}
+$('layer').onchange=e=>{layer=e.target.value;legend();wet()};legend();
+
+$('bnd').onclick=()=>{fence.visible=!fence.visible;$('bnd').setAttribute('aria-pressed',fence.visible);dirty=true};
+/* ---------- reset to the opening state ---------- */
+let goPeak=false;
+const S0={...S},home={...view};let kept0=null,rt;
+function sync(){for(const k of['P','D','W','C','Nn','M','G','F','V','U','pat'])$(k).value=S[k];$('br').value=rad;outs();palette();ptable()}
+const resetDone=()=>{kept0=null;clearTimeout(rt);$('reset').textContent='Reset'};
+$('reset').onclick=()=>{stop();
+ if(kept0){const k=kept0;resetDone();cov=k.cov;ref=k.ref;refName=k.refName;par=k.par;Object.assign(S,k.S);time=k.time;brush=k.brush;rad=k.rad;und=k.und;red=k.red;Object.assign(view,k.view)}
+ else{kept0={cov,ref,refName,par,S:{...S},time,brush,rad,und,red,view:{...view}};rt=setTimeout(resetDone,8000);$('reset').textContent='Undo reset';
+  cov=preset('mixed');ref=preset('forest');refName='all forest';par=DEF.map(a=>a.slice());Object.assign(S,S0);brush=PIT;rad=4;und=[];red=[];Object.assign(view,home,{x:view.x,y:view.y});layer='now';$('layer').value=layer;fence.visible=true;$('bnd').setAttribute('aria-pressed',true);time=0;goPeak=true}
+ setMode('paint');sync();storm();tanks();refSim=simulate(ref);setClock(goPeak?simulate(cov).tp:Math.min(time,NT-1));goPeak=false;$('t').value=time;paintMesh(cells);run()};
+for(const t of['pointerdown','input'])addEventListener(t,e=>{if(kept0&&e.target.id!='reset')resetDone()},true);
+
+/* ---------- start ---------- */
+function start(d){cov=start0();brush=0;ref=preset('forest');let kept=false;
+ if(!d||d.v!=4)try{d=null}catch(e){}
+ try{if(d&&d.v==4){const a=unpack(d.cov),b=unpack(d.ref);cov=a;ref=b;refName=d.refName=='all forest'?'all forest':'saved cover';if(d.par?.length==NC&&d.par.every(r=>r.length==5&&r.every(Number.isFinite)))par=d.par;for(const k in S)if(typeof d.S?.[k]==typeof S[k])S[k]=d.S[k];brush=d.brush%NC|0;rad=d.rad||4;time=d.time|0;kept=true}}catch(e){}
+ sync();
+ try{build()}catch(e){$('msg').textContent='This browser could not start 3D graphics (WebGL).';throw e}
+ paintMesh(cells);storm();tanks();refSim=simulate(ref);cur=simulate(cov);setClock(kept?Math.max(0,Math.min(time,NT-1)):calm?cur.tp:0);setMode('paint');M3.layer='cover';view.r=innerWidth<500?168:172;$('t').value=time;run(true);
+ $('msg').remove();new ResizeObserver(()=>{chart();extChart()}).observe($('side'));requestAnimationFrame(loop);parent.postMessage({from:'c3',ready:1},'*');post(1)}
+window.claude?.hot?.snapshot?.(pack);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>

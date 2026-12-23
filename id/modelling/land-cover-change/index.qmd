@@ -1,0 +1,51 @@
+---
+title: "Ubah tutupan lahan catchment"
+description: "Ubah tutupan lahan pada catchment 3D dan ikuti airnya lewat diagram alur simpanan-aliran."
+image: ../../../modelling/land-cover-change/land-cover-change.jpg
+toc: true
+lang: id
+---
+
+Hujan tidak langsung menjadi debit. Air lebih dulu mengisi tanah, air tanah dan sungai. Dengan alat ini Anda mengubah tutupan lahan pada catchment 3D, lalu melihat ke mana airnya pergi pada setiap jam selama dua hujan.
+
+[Buka alatnya](/modelling/land-cover-change/app/id.html){.btn .btn-primary target="_blank" role="button"}
+
+[![](../../../modelling/land-cover-change/land-cover-change.jpg){fig-alt="Catchment 3D dengan hutan, kelapa sawit, sawah, ladang dan lahan terbuka di samping tabel simpanan dan limpasan" width="100%"}](/modelling/land-cover-change/app/id.html){target="_blank"}
+
+**Parameter tangki bersifat ilustratif dan belum dikalibrasi, dan medannya buatan.** Perbedaan antartutupan lahan sebagian berasal dari nilai yang dipilih. Gunakan alat ini untuk menjelaskan cara kerja model, bukan sebagai bukti tentang catchment nyata.
+
+## Tonton dalam 30 detik
+
+```{=html}
+<video src="../../../modelling/land-cover-change/video/land-cover-change-30s.mp4" poster="../../../modelling/land-cover-change/video/land-cover-change-30s-poster.jpg" controls muted playsinline preload="none" width="1920" height="1080" style="width:100%;height:auto;border-radius:6px"
+  aria-label="Tur 30 detik: mengubah tutupan lahan, dua hujan beserta hidrografnya, dan diagram alur simpanan-aliran"><a href="../../../modelling/land-cover-change/video/land-cover-change-30s.mp4">Unduh videonya</a></video>
+```
+
+Video ini tanpa suara.
+
+## Yang bisa dijelajahi
+
+- **Tutupan lahan:** tujuh tutupan, dari hutan sampai lahan terbuka, masing-masing dengan ambang dan infiltrasinya sendiri.
+- **Diagram alur simpanan-aliran:** kotak terisi dan panah menebal mengikuti hujan, lengkap dengan aturan dan nilai setiap aliran dalam mm/jam.
+- **Mengapa responsnya seperti itu:** tutupan mana yang menyumbang puncak, dan berapa bagian yang berupa limpasan cepat atau aliran lambat dari tanah bawah.
+- **Asumsi simpanan:** nyalakan atau matikan ambang tanah, infiltrasi, simpanan sungai, dataran banjir atau evapotranspirasi, lalu bandingkan puncaknya.
+
+## Cara memakai
+
+1. Pilih tutupan lahan, lalu sapukan di peta. Pakai *Geser peta* atau dua jari untuk memutar tampilan.
+2. Tekan *Mulai*, atau seret pada grafik, untuk bergerak sepanjang dua hujan.
+3. Ganti warna peta untuk melihat limpasan atau isi air di setiap lapisan.
+4. Tekan *Jadikan pembanding* untuk membandingkan peta berikutnya dengan peta saat ini.
+
+## Metode dan batasan
+
+Parameter tangkinya sama dengan [Catchment flood sandbox](../catchment-flood-sandbox/index.qmd) dan dijelaskan di [catatan teknisnya](../catchment-flood-sandbox/method.qmd). Di sini lereng dan sungai masing-masing disederhanakan menjadi satu reservoir linear.
+
+- Debit bergantung pada luas setiap tutupan, bukan letaknya. Untuk pengaruh letak, gunakan Catchment flood sandbox.
+- Semua sel dengan tutupan yang sama dianggap berisi air sama banyak, baik di punggungan maupun di dasar lembah.
+- Bila simpanan dataran banjir dinyalakan, kapasitasnya tak terbatas, sehingga penurunan puncaknya adalah batas atas.
+- Pit, timbunan, erosi dan aliran air tanah antarsel tidak dimodelkan.
+
+## Lisensi
+
+© 2026 Abie Badhurahman – CoRE MEMC. Hak cipta dilindungi. Lihat [lisensi](/modelling/land-cover-change/LICENSE.txt), [komponen pihak ketiga](/modelling/land-cover-change/THIRD-PARTY-NOTICES.txt) dan [berkas sitasi](/modelling/land-cover-change/CITATION.cff) (dalam bahasa Inggris).

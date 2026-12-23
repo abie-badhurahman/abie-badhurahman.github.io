@@ -15,3 +15,9 @@ Shape a landscape, place a pit and a dump, and see how the catchments change. [R
 [![](catchment-flood-sandbox/catchment-flood-sandbox.jpg){fig-alt="3D catchment with land covers, a mine pit holding water and a waste dump" width="100%" style="max-width:720px"}](catchment-flood-sandbox/index.qmd)
 
 Paint land cover, pits and dumps, then run one or more storms and watch the hydrograph and the flood. [Read more and open it](catchment-flood-sandbox/index.qmd).
+
+## [Catchment land cover change](land-cover-change/index.qmd)
+
+[![](land-cover-change/land-cover-change.jpg){fig-alt="3D catchment with land covers beside a table of storage and runoff" width="100%" style="max-width:720px"}](land-cover-change/index.qmd)
+
+Change the land cover and follow the water through a live storage-flow flowchart. [Read more and open it](land-cover-change/index.qmd).
