@@ -19,11 +19,11 @@ Kinetic tests on mine waste run for months, but acid drainage lasts for decades.
 
 **The parameters are illustrative, not calibrated.** The rim diffusivity controls the long-term result and its default is a placeholder, so no year shown here is a prediction for a real site.
 
-## Watch it in 77 seconds
+## Watch it in 86 seconds
 
 ```{=html}
-<video src="./video/pyrite-oxidation-77s.mp4" poster="./video/pyrite-oxidation-77s-poster.jpg" controls muted playsinline preload="none" width="1920" height="1080" style="width:100%;height:auto;border-radius:6px"
-  aria-label="A 77-second tour: the three rate laws in 3D, how they agree in a short test and then split apart, grain sizes, and the limits of the model"><a href="./video/pyrite-oxidation-77s.mp4">Download the video</a></video>
+<video src="./video/pyrite-oxidation-86s.mp4" poster="./video/pyrite-oxidation-86s-poster.jpg" controls muted playsinline preload="none" width="1920" height="1080" style="width:100%;height:auto;border-radius:6px"
+  aria-label="An 86-second tour: the crystal forms of pyrite, the three rate laws in 3D, how they agree in a short test and then split apart, grain sizes, and the limits of the model"><a href="./video/pyrite-oxidation-86s.mp4">Download the video</a></video>
 ```
 
 The video has no sound.

@@ -14,11 +14,11 @@ Uji kinetik batuan tambang berjalan beberapa bulan, sedangkan air asam tambang b
 
 **Parameternya ilustratif dan belum dikalibrasi.** Difusivitas lapisan oksida menentukan hasil jangka panjang, sedangkan nilai bawaannya hanya nilai sementara. Jadi, angka tahun di sini bukan prediksi untuk lokasi nyata.
 
-## Tonton dalam 77 detik
+## Tonton dalam 86 detik
 
 ```{=html}
-<video src="../../../modelling/pyrite-oxidation/video/pyrite-oxidation-77s.mp4" poster="../../../modelling/pyrite-oxidation/video/pyrite-oxidation-77s-poster.jpg" controls muted playsinline preload="none" width="1920" height="1080" style="width:100%;height:auto;border-radius:6px"
-  aria-label="Tur 77 detik: tiga hukum laju dalam 3D, saat ketiganya sejalan lalu berpisah, ukuran butir, dan batasan model"><a href="../../../modelling/pyrite-oxidation/video/pyrite-oxidation-77s.mp4">Unduh videonya</a></video>
+<video src="../../../modelling/pyrite-oxidation/video/pyrite-oxidation-86s.mp4" poster="../../../modelling/pyrite-oxidation/video/pyrite-oxidation-86s-poster.jpg" controls muted playsinline preload="none" width="1920" height="1080" style="width:100%;height:auto;border-radius:6px"
+  aria-label="Tur 86 detik: bentuk kristal pirit, tiga hukum laju dalam 3D, saat ketiganya sejalan lalu berpisah, ukuran butir, dan batasan model"><a href="../../../modelling/pyrite-oxidation/video/pyrite-oxidation-86s.mp4">Unduh videonya</a></video>
 ```
 
 Teks pada video dan alat ini berbahasa Inggris. Video ini tanpa suara.
