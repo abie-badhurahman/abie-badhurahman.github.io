@@ -1,0 +1,60 @@
+---
+title: "Pyrite oxidation rate laws"
+description: "Compare 0th order, 1st order and shrinking core kinetics on 3D pyrite, and see why a short test can mislead."
+image: pyrite-oxidation.jpg
+toc: true
+resources:
+  - app/
+  - video/
+  - LICENSE.txt
+  - THIRD-PARTY-NOTICES.txt
+  - CITATION.cff
+---
+
+Kinetic tests on mine waste run for months, but acid drainage lasts for decades. The rate law you fit to the test decides what you predict later. This tool runs three rate laws on the same pyrite, in 3D and on one clock, so you can see when they agree and when they split apart.
+
+[Open the tool](app/index.html){.btn .btn-primary target="_blank" role="button"}
+
+[![](pyrite-oxidation.jpg){fig-alt="The tool with a brass pyrite cube, a loose framboid and a cut-open dense framboid with a rust rim, beside graphs of k and C/C0" width="100%"}](app/index.html){target="_blank"}
+
+**The parameters are illustrative, not calibrated.** The rim diffusivity controls the long-term result and its default is a placeholder, so no year shown here is a prediction for a real site.
+
+## Watch it in 77 seconds
+
+```{=html}
+<video src="./video/pyrite-oxidation-77s.mp4" poster="./video/pyrite-oxidation-77s-poster.jpg" controls muted playsinline preload="none" width="1920" height="1080" style="width:100%;height:auto;border-radius:6px"
+  aria-label="A 77-second tour: the three rate laws in 3D, how they agree in a short test and then split apart, grain sizes, and the limits of the model"><a href="./video/pyrite-oxidation-77s.mp4">Download the video</a></video>
+```
+
+The video has no sound.
+
+## What you can explore
+
+- **0th order:** a cube that loses one layer after another at a constant rate.
+- **1st order:** a loose framboid in which every microcrystal has the same odds of reacting.
+- **Shrinking core:** a dense framboid with an Fe(OH)~3~ rim that oxygen must cross.
+- **Graphs:** the rate constant k, C/C~0~, conversion and rate against time.
+- **Grain sizes:** a log-normal spread instead of one size.
+- **Six more models:** shrinking particle, rim diffusion only, parabolic, stochastic surface, Avrami and power law.
+
+## How to use it
+
+1. Press *Play*, or drag the time slider. Drag the 3D view to rotate it.
+2. Set grain size and spread, oxygen, pH, surface roughness and rim diffusivity, or start from a preset.
+3. Change the *Test window* to see how the length of a test changes the fitted constants.
+4. Press *Copy curves as CSV* to take the numbers into a spreadsheet.
+
+## Method and limits
+
+The surface rate is the oxygen rate law of [Williamson and Rimstidt (1994)](https://doi.org/10.1016/0016-7037(94)90241-0). In the shrinking core model, oxygen diffusion through the rim and reaction at the core surface act in series. The 0th and 1st order constants are fitted to the shrinking core over the test window.
+
+- The shrinking core is the reference here, not the truth. The tool shows disagreement between models, not error against field data.
+- Oxidation by Fe^3+^ and bacteria is left out. Below about pH 4, real rates can be much faster.
+- pH, oxygen, roughness and temperature (about 25 °C) stay constant through the run.
+- Grain sizes are those of pyrite grains, not of rock fragments. The default spread is an assumption.
+
+The full list of limits and 12 references are at the bottom of the tool.
+
+## Licence
+
+© 2026 Abie Badhurahman – CoRE MEMC. All rights reserved. See the [licence](LICENSE.txt), [third-party notices](THIRD-PARTY-NOTICES.txt) and [citation file](CITATION.cff).

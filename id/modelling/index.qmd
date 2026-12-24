@@ -22,3 +22,9 @@ Cat tutupan lahan, pit dan timbunan, lalu jalankan satu hujan atau lebih dan lih
 [![](../../modelling/land-cover-change/land-cover-change.jpg){fig-alt="Catchment 3D dengan tutupan lahan di samping tabel simpanan dan limpasan" width="100%" style="max-width:720px"}](land-cover-change/index.qmd)
 
 Ubah tutupan lahan dan ikuti airnya lewat diagram alur simpanan-aliran. [Baca selengkapnya dan buka](land-cover-change/index.qmd).
+
+## [Hukum laju oksidasi pirit](pyrite-oxidation/index.qmd)
+
+[![](../../modelling/pyrite-oxidation/pyrite-oxidation.jpg){fig-alt="Kubus dan framboid pirit 3D yang teroksidasi di samping grafik konstanta laju" width="100%" style="max-width:720px"}](pyrite-oxidation/index.qmd)
+
+Bandingkan kinetika orde nol, orde satu dan shrinking core pada pirit 3D, dan lihat mengapa uji singkat bisa menyesatkan. [Baca selengkapnya dan buka](pyrite-oxidation/index.qmd).

@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 Abie Badhurahman - CoRE MEMC. All rights reserved. See ../LICENSE.txt -->
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pyrite oxidation rate laws</title>
+<meta name="description" content="Interactive 3D comparison of zero order, first order and shrinking core kinetics for pyrite oxidation, with a grain size distribution and six further models. Illustrative parameters.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1e24);--ink:light-dark(#10262c,#eaf3f3);--mute:light-dark(#4b6268,#a5bcc0);--line:light-dark(#cfdcdd,#2a444b);--soft:light-dark(#f0f5f4,#122b32);--z:light-dark(#2a78d6,#3f8fe6);--f:light-dark(#12a07a,#27b088);--s:light-dark(#c8501e,#dd6a35);--stage:light-dark(#0b5563,#07363f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0}
+h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:22px}
+p{margin:0;max-width:70ch}a{color:inherit}
+.band{padding:clamp(24px,3.5vw,48px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
+:focus-visible{outline:3px solid var(--s);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Sofia+Sans+Condensed:wght@800&display=swap">
+</head><body>
+
+<style>
+#stage{background:var(--stage);color:#fff;padding-top:24px;padding-bottom:18px}
+#stage h1{font-size:clamp(32px,4.6vw,50px)}#stage .sub{margin-top:8px;color:#d5e7e8}
+#view{position:relative;height:clamp(190px,40vw,430px);touch-action:pan-y;cursor:grab}
+#view:active{cursor:grabbing}#view canvas{position:absolute;inset:0;width:100%;height:100%}
+#wait{position:absolute;inset:0;display:grid;place-items:center;color:#d5e7e8}
+.vis{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:14px;align-items:center}
+.vis button{min-height:44px;padding:0 14px;border:1px solid #ffffff66;border-radius:6px;background:none;color:#fff;font:inherit;cursor:pointer}.vis button[aria-pressed=true]{background:#fff;color:#10262c;border-color:#fff}
+.vis label{display:flex;gap:8px;align-items:center;min-height:44px;margin-left:8px;cursor:pointer}.vis input{width:20px;height:20px;margin:0;accent-color:#f3c64b}
+#lab{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#lab text{fill:#fff;font-size:14px;font-weight:600}#lab line{stroke:#fff;stroke-width:1.25}#lab circle{fill:#fff}
+.ions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px;padding-top:14px;border-top:1px solid #ffffff40}
+@media(max-width:600px){.ions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ions div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px;align-items:center;font-size:14px;line-height:1.35}
+.ions i{grid-row:span 2;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#10262c;font:600 14px "Instrument Sans",sans-serif}
+.ions b{font-size:18px;font-variant-numeric:tabular-nums}.ions span{color:#d5e7e8}
+.caps .k{color:#fff;font-weight:600;font-variant-numeric:tabular-nums}
+.caps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;text-align:center}
+.caps b{display:block;font:800 clamp(30px,5vw,54px)/1 "Sofia Sans Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums}
+.caps strong{display:block;font-size:clamp(14px,2vw,18px);line-height:1.25}
+.caps span{display:block;color:#d5e7e8;font-size:14px;line-height:1.35;margin-top:4px}
+.play{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;margin-top:16px}
+.play button{min-width:84px;min-height:44px;border:0;border-radius:6px;background:#f3c64b;color:#10262c;font:600 16px "Instrument Sans",sans-serif;cursor:pointer}
+.play output{font-weight:600;font-variant-numeric:tabular-nums;min-width:86px;text-align:right}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--s);background:none}
+#stage input[type=range]{accent-color:#f3c64b}#stage :focus-visible{outline-color:#fff}
+.scene{display:grid;grid-template-columns:minmax(0,350px) minmax(0,1fr);gap:20px;margin-top:14px;align-items:center}
+.side{background:var(--bg);color:var(--ink);border-radius:8px;padding:14px 14px 6px;display:grid;gap:10px}
+.side h3{font-size:20px}.side .key{gap:2px 12px;margin:4px 0 0;font-size:13px}.side .plot{margin:2px 0 0}.side .plot svg{height:185px!important}
+.lg{display:flex;gap:8px;align-items:center;min-height:44px;font-size:14px;cursor:pointer}.lg input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--s)}
+@media(max-width:900px){.scene{grid-template-columns:minmax(0,1fr)}.side{order:2;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}}
+</style>
+<section class="band" id="stage"><div class="in">
+<h1>Pyrite oxidation, three rate laws</h1>
+<p class="sub">Each object is a geometry that obeys its rate law exactly. Only the shrinking core has a mechanism inside the grain. Percentages are pyrite oxidised. Drag to rotate.</p>
+<div class="vis"><button type="button" data-v="-1" aria-pressed="true">All three</button><button type="button" data-v="0" aria-pressed="false">0th order</button><button type="button" data-v="1" aria-pressed="false">1st order</button><button type="button" data-v="2" aria-pressed="false">Shrinking core</button><label><input type="checkbox" id="ionson" checked> Show O₂ and ions</label></div>
+<div class="scene"><div class="side">
+<div><h3>Rate constant k, per year</h3><div class="key"><span><i style="background:var(--z)"></i>k₀ used</span><span><i class="d" style="color:var(--z)"></i>k₀ apparent</span><span><i style="background:var(--f)"></i>k₁ used</span><span><i class="d" style="color:var(--f)"></i>k₁ apparent</span></div>
+<div class="plot"><svg id="c3" role="img" aria-label="Rate constants against time"></svg><div class="tip"></div></div></div>
+<div><h3>Pyrite remaining, C/C₀</h3><div class="key"><span><i style="background:var(--z)"></i>0th</span><span><i style="background:var(--f)"></i>1st</span><span><i style="background:var(--s)"></i>Shrinking core</span></div>
+<div class="plot"><svg id="c4" role="img" aria-label="Fraction of pyrite remaining against time"></svg><div class="tip"></div></div>
+<label class="lg"><input type="checkbox" id="clog"> Log scale (1st order becomes a straight line)</label></div>
+</div><div class="main">
+<div id="view" role="img" aria-label="Three 3D objects losing pyrite over time: a cube, a loose framboid, and a cut-open dense framboid"><div id="wait">Loading 3D view…</div><svg id="lab" aria-hidden="true"></svg></div>
+<div class="caps">
+<div><strong>0th order</strong><b id="x0"></b><span class="k" id="k0"></span><span>Cube: one layer goes at random, then the next</span></div>
+<div><strong>1st order</strong><b id="x1"></b><span class="k" id="k1"></span><span>Loose framboid: every microcrystal has the same odds</span></div>
+<div><strong>Shrinking core</strong><b id="x2"></b><span class="k" id="k2"></span><span id="cap2"></span></div>
+</div>
+</div></div>
+<div class="play"><button id="go" type="button">Play</button><input type="range" id="clock" min="0" max="1000" value="30" aria-label="Time"><output id="now"></output></div>
+<div class="ions"><div><i style="background:#8fd8ff">O₂</i><b id="q0"></b><span>consumed</span></div><div><i style="background:#a5e36b">Fe²⁺</i><b id="q1"></b><span id="feto"></span></div><div><i style="background:#fff">SO₄²⁻</i><b id="q2"></b><span>released</span></div><div><i style="background:#ff9ccb">H⁺</i><b id="q3"></b><span>released</span></div></div>
+<p class="sub" style="font-size:14px">Totals are for the shrinking core, in mmol per gram of initial pyrite. More markers means a faster rate, not a literal count. In the rim, brighter orange means more oxygen.</p>
+</div></section>
+
+<style>
+.find{font:800 clamp(24px,3.3vw,36px)/1.12 "Sofia Sans Condensed","Arial Narrow",sans-serif;max-width:32em}
+.work{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(24px,4vw,56px);margin-top:28px}
+@media(max-width:860px){.work{grid-template-columns:minmax(0,1fr)}.charts{order:-1}}
+.ctl label.r{display:block;margin-top:8px}.ctl .top{display:flex;justify-content:space-between;gap:8px}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums}
+fieldset{border:0;padding:0;margin:18px 0 0}legend{font-weight:600;padding:0}
+.pick{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}.pick input{width:20px;height:20px;margin:0;accent-color:var(--s);flex:none}
+.pre{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.pre button,#copy{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:var(--soft);color:var(--ink);font:inherit;cursor:pointer}
+.pre button:hover,#copy:hover{border-color:var(--ink)}
+.charts h3+p{color:var(--mute);font-size:14px}
+.plot{position:relative;margin:4px 0 22px}.plot svg{display:block;width:100%;height:290px;touch-action:pan-y}
+.plot text{fill:var(--mute);font-size:13px}.plot text.n{fill:var(--ink);font-weight:600}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:13px;line-height:1.45;white-space:nowrap;display:none;font-variant-numeric:tabular-nums}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;margin-bottom:14px}.key i,.tip i{display:inline-block;width:14px;height:3px;margin-right:6px;vertical-align:middle}
+.key i.d{height:0;border-top:3px dashed}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:bottom}th:first-child,td:first-child{text-align:left}thead th{font-size:14px;font-weight:600;color:var(--mute);line-height:1.3}
+@media(max-width:600px){table{font-size:14px}thead th{font-size:13px}}
+</style>
+<section class="band"><div class="in">
+<p class="find" id="find" aria-live="off"></p>
+<div class="work">
+<div class="ctl">
+<h3>Conditions</h3>
+<div class="pre" id="pre"></div>
+<div id="sl"></div>
+<p style="font-size:14px" id="rng"></p>
+<p style="font-size:14px">Surface rate at full oxygen, before roughness: <b id="ks"></b></p>
+<label class="pick"><input type="checkbox" id="rim" checked> Oxide rim stays on the grain</label>
+<fieldset><legend>How the 0th and 1st order constants are set</legend>
+<label class="pick"><input type="radio" name="cal" id="calw" checked> Fitted to an early test window</label>
+<label class="pick"><input type="radio" name="cal" id="cali"> Matched to the initial rate only</label></fieldset>
+<div id="win"></div>
+</div>
+<div class="charts">
+<div class="key"><span><i style="background:var(--z)"></i>0th order</span><span><i style="background:var(--f)"></i>1st order</span><span><i style="background:var(--s)"></i>Shrinking core</span><span><i class="d" style="color:var(--s)"></i>Shrinking core, median size only</span></div>
+<h3>Pyrite oxidised</h3><p>Percent of initial mass. Shaded: the fitting window.</p><div class="plot"><svg id="c1" role="img" aria-label="Pyrite oxidised against time"></svg><div class="tip"></div></div>
+<h3>Oxidation rate</h3><p>Percent of initial pyrite per year, log scale.</p><div class="plot"><svg id="c2" role="img" aria-label="Oxidation rate against time"></svg><div class="tip"></div></div>
+<table><thead><tr><th>Model</th><th>Misfit in window, points</th><th>Time to 50%</th><th id="h90"></th></tr></thead><tbody id="tb"></tbody></table>
+<p style="margin-top:14px"><button id="copy" type="button">Copy curves as CSV</button></p>
+</div></div></div></section>
+
+<style>
+#laws{background:var(--soft)}.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:32px;margin-top:22px}
+.three>div{display:flex;flex-direction:column;gap:10px}.eq{font:italic 19px/1.6 "STIX Two Text",Cambria,Georgia,serif;overflow-x:auto}
+.eq sub,.eq sup{font-size:.7em;line-height:0}
+#notes ul{padding-left:20px;margin:16px 0 0;columns:2 340px;column-gap:48px}#notes li{margin-bottom:10px;break-inside:avoid}
+</style>
+<style>
+#more{background:var(--bg)}.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(20px,4vw,48px);margin-top:20px}
+#mt button{border:0;background:none;color:inherit;font:inherit;text-align:left;min-height:44px;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line)}
+#mt tr[aria-current=true]{background:var(--soft)}#mt tr[aria-current=true] button{font-weight:600;text-decoration-color:var(--s)}
+</style>
+<section class="band" id="more"><div class="in"><h2>Six more models against the same pyrite</h2>
+<p style="margin-top:10px">Each is fitted to the test window set above, then run forward. Pick one to draw it against the shrinking core. Models with two constants fit more easily, so a small misfit counts for less.</p>
+<div class="duo"><div><table><thead><tr><th>Model</th><th>Constants</th><th>Misfit in window, points</th><th id="m90"></th></tr></thead><tbody id="mt"></tbody></table></div>
+<div><h3 id="mn"></h3><div class="eq" id="me"></div><p id="md"></p><div class="key" style="margin:10px 0 0"><span><i style="background:var(--s)"></i>Shrinking core</span><span><i style="background:var(--ink)"></i>Selected model</span></div>
+<div class="plot"><svg id="c5" role="img" aria-label="Selected model against the shrinking core"></svg><div class="tip"></div></div></div></div></div></section>
+<section class="band" id="laws"><div class="in"><h2>What each law assumes</h2><div class="three">
+<div><h3>0th order</h3><div class="eq">dX/dt = k<sub>0</sub><br>X = k<sub>0</sub>t, up to 1</div><p>Holds while the reacting area and the oxygen supply stay constant. That is reasonable early in a test, when little pyrite is used up. It has no slowdown, so it runs at full speed until the last atom.</p></div>
+<div><h3>1st order</h3><div class="eq">dX/dt = k<sub>1</sub>(1 − X)<br>X = 1 − e<sup>−k₁t</sup></div><p>Rate is proportional to the pyrite left. That fits a loose framboid whose microcrystals all have random access to oxygen. It never finishes, and k₁ carries no information on grain size or rim.</p></div>
+<div><h3>Shrinking core</h3><div class="eq">dr<sub>c</sub>/dt = −V<sub>m</sub> λ k √C<sub>c</sub><br>D<sub>e</sub>(C<sub>s</sub> − C<sub>c</sub>) / (1/r<sub>c</sub> − 1/R) = 3.75 λ k r<sub>c</sub>² √C<sub>c</sub><br>X = 1 − (r<sub>c</sub>/R)³</div><p>Oxygen crosses the rim, then reacts at the core surface. The two steps are in series, so control passes from reaction to diffusion as the rim thickens.</p></div>
+</div></div></section>
+<section class="band" id="notes"><div class="in"><h2>Limits of this model</h2><ul>
+<li>In the k graph, solid lines are the constants each lumped law uses. Dashed lines are the k you would back-calculate from the shrinking core at each moment: k₀ = dX/dt, k₁ = (dX/dt)/(1 − X). A valid constant would stay flat. Dashed lines stop at 97% oxidised, where k₁ runs off to infinity.</li>
+<li>The cube reacts on one face only. Cells leave the outer layer in random order, and the next layer starts when it is empty. The total removal rate is held constant, which is what makes it 0th order. If each cell in a layer had fixed odds instead, the rate would sag as each layer emptied. A cube attacked on all six faces has a shrinking area and is not 0th order: it follows X = 1 − (1 − kt)³, the same as a sphere with no rim.</li>
+<li>The dense framboid is treated as one solid particle with a sharp front, so the gaps between microcrystals must be closed. If oxygen can enter the gaps, all microcrystals react together and the loose framboid is the nearer picture. Its inner surface also makes the true reacting area much larger; the roughness slider is only a rough stand-in.</li>
+<li>Real framboids can go much faster than the default here. In laboratory humidity cells on rock from the Stockton coal mine, 70–100% of framboidal pyrite was fully oxidised after 210 days (reference 8). Leachate there fell to pH 2.7 within 30 days, where Fe³⁺ matters and this model does not hold.</li>
+<li>The dense framboid is drawn with octahedra, a true pyrite form; the loose one with cubes. Crystal faces matter in reality: octahedral {111} faces oxidised about twice as fast as cube {100} faces in one study (reference 9). The rate law here ignores this.</li>
+<li>Microcrystals are drawn oversized and too few. The rates come from the equations, not from counting them.</li>
+<li>The shrinking core is the reference here, not the truth. The table measures disagreement between models, not error against field data.</li>
+<li>Surface rate is Williamson and Rimstidt (1994): r = 10<sup>−8.19</sup> [O₂]<sup>0.5</sup> [H⁺]<sup>−0.11</sup> mol/m²/s, valid for pH 2 to 10 at about 25 °C. “0th” and “1st” refer to pyrite, not oxygen, which is half order.</li>
+<li>Ferric iron and bacteria are left out. Below about pH 4 they can dominate, so real rates may be much higher.</li>
+<li>Rim diffusivity is the least certain input. The default is illustrative, not measured. It is defined on dissolved oxygen, so a rim with air-filled pores would need a much larger value.</li>
+<li>O₂ is a dissolved molecule, not an ion. Iron leaves pyrite as Fe²⁺; with the rim kept, all of it is assumed to oxidise and precipitate as Fe(OH)₃, so none is released.</li>
+<li>Released H⁺ does not feed back on the rate, because pH is held at the slider value.</li>
+<li>Without a rim the reaction is FeS₂ + 3.5 O₂ + H₂O → Fe²⁺ + 2 SO₄²⁻ + 2 H⁺.</li>
+<li>The grain keeps its outer size when the rim stays. In acid water iron may stay dissolved and no rim forms; clear the rim box for that case.</li>
+<li>Grain sizes follow a log-normal distribution by mass, split into 25 classes. Each grain reacts alone with the same oxygen, pH, λ and rim diffusivity. The default spread of 2 is an assumption; replace it with a measured pyrite size distribution. This is the size of pyrite grains, not of rock fragments.</li>
+<li>Fine grains go first and coarse ones last, so a mix bends the curve much as a rim does. A good fit with one size cannot separate the two. The time axis ends a little after 95% oxidised, because the coarsest grains take far longer.</li>
+<li>Oxygen and roughness λ (real area over smooth-sphere area) are held constant.</li>
+<li>With a rim: FeS₂ + 3.75 O₂ + 3.5 H₂O → Fe(OH)₃ + 2 SO₄²⁻ + 4 H⁺. Oxygen in water uses Henry’s constant 1.26 × 10⁻³ mol/L/atm.</li>
+
+</ul></div></section>
+
+<style>#refs{background:var(--soft)}#refs ol{padding-left:26px;margin:18px 0 0;columns:2 380px;column-gap:48px;font-size:15px}#refs li{margin-bottom:12px;break-inside:avoid;overflow-wrap:anywhere}#refs span{display:block;color:var(--mute)}</style>
+<section class="band" id="refs"><div class="in"><h2>References</h2><ol><li><a href="https://doi.org/10.1016/0016-7037(94)90241-0">Williamson and Rimstidt (1994). The kinetics and electrochemical rate-determining step of aqueous pyrite oxidation. Geochim. Cosmochim. Acta.</a><span>Surface rate law used here</span></li><li><a href="https://doi.org/10.1016/j.gca.2019.01.022">Johnson, Romaniello, Reinhard, Gregory, Garcia-Robledo, Revsbech, Canfield, Lyons and Anbar (2019). Experimental determination of pyrite and molybdenite oxidation kinetics at nanomolar oxygen concentrations. Geochim. Cosmochim. Acta 249, 160–172.</a><span>Newer rate law at low oxygen, also half order, with a stronger pH effect</span></li><li><a href="https://doi.org/10.1016/0016-7037(87)90337-1">Moses, Nordstrom, Herman and Mills (1987). Aqueous pyrite oxidation by dissolved oxygen and by ferric iron. Geochim. Cosmochim. Acta 51, 1561–1571.</a><span>Why leaving out Fe³⁺ matters</span></li><li><a href="https://portal.mardi4nfdi.de/wiki/Item:Q1085963">Davis and Ritchie (1986). A model of oxidation in pyritic mine wastes: part 1. Appl. Math. Modelling 10, 314–322.</a><span>Moving reaction front inside waste particles</span></li><li><a href="https://doi.org/10.1016/0016-7037(90)90328-I">Nicholson, Gillham and Reardon (1990). Pyrite oxidation in carbonate-buffered solution: 2. Rate control by oxide coatings. Geochim. Cosmochim. Acta 54, 395–402.</a><span>Oxide rim control on pyrite grains; the place to look for a rim diffusivity</span></li><li><a href="https://www.imwa.info/docs/imwa_2013/IMWA2013_Helgen_505.pdf">Helgen, Nicholson and Greer (2013). Addition of a rate limit to a shrinking core oxidation model for predictive modeling of mine water quality. IMWA 2013, 365.</a><span>Where the shrinking core fails in mine rock</span></li><li><a href="https://pure.psu.edu/en/publications/the-size-distribution-of-framboidal-pyrite-in-modern-sediments-an/">Wilkin, Barnes and Brantley (1996). The size distribution of framboidal pyrite in modern sediments. Geochim. Cosmochim. Acta 60, 3897–3912.</a><span>Framboid structure and size</span></li><li><a href="https://doi.org/10.1080/00288306.2010.499158">Weisener and Weber (2010). Preferential oxidation of pyrite as a function of morphology and relict texture. N. Z. J. Geol. Geophys. 53(2–3), 167–176.</a><span>Framboidal against euhedral pyrite in humidity cells</span></li><li><a href="https://doi.org/10.7185/geochemlet.2104">Du, Xian, Wu, Zhu, Wei, Xing, Tan and He (2021). Morphology dominated rapid oxidation of framboidal pyrite. Geochem. Persp. Let. 16, 53–58.</a><span>Crystal faces: {111} oxidises about twice as fast as {100}</span></li><li><a href="https://doi.org/10.1021/jp062746a">Khawam and Flanagan (2006). Solid-state kinetic models: basics and mathematical fundamentals. J. Phys. Chem. B 110, 17315–17328.</a><span>Equations for the extra models</span></li><li><a href="https://doi.org/10.1007/BF02660961">Ciminelli and Osseo-Asare (1995). Kinetics of pyrite oxidation in sodium carbonate solutions. Metall. Mater. Trans. B 26, 209–218.</a><span>Stochastic surface model</span></li><li><a href="https://doi.org/10.1007/BF02651713">Ciminelli and Osseo-Asare (1995). Kinetics of pyrite oxidation in sodium hydroxide solutions. Metall. Mater. Trans. B 26, 677–685.</a><span>Shrinking particle model for pyrite</span></li></ol><p style="margin-top:28px;font-size:14px">© 2026 Abie Badhurahman – CoRE MEMC. All rights reserved. <a href="../LICENSE.txt">Licence</a> · <a href="../THIRD-PARTY-NOTICES.txt">Third-party notices</a> · <a href="../index.html">About this tool</a></p></div></section>
+<script>
+/*PHYS*/
+const YR=3.156e7,VM=0.11998/5010,NU=3.75,KH=1.26e-3;
+function scm(p){ // p: d(um) o2(%) ph lam logD rim
+  const R=p.d*0.5e-6,DO=KH*p.o2/100,Cs=DO*1000,k=p.lam*10**(-8.19+0.11*p.ph)/Math.sqrt(1000),D=10**p.logD,N=p.N||3000;
+  const s=rc=>{if(!p.rim)return Math.sqrt(Cs);const A=NU*k*rc*(1-rc/R)/D;return 2*Cs/(A+Math.sqrt(A*A+4*Cs))};
+  const t=new Float64Array(N+1);
+  for(let i=1;i<=N;i++)t[i]=t[i-1]+R/N/(VM*k*s(R*(1-(i-.5)/N)))/YR;
+  const rcAt=T=>{if(T>=t[N])return 0;if(T<=0)return 1;let a=0,b=N;while(b-a>1){const m=(a+b)>>1;t[m]<=T?a=m:b=m}return 1-(a+(T-t[a])/(t[b]-t[a]))/N};
+  return{end:t[N],Cs,rcAt,X:T=>1-rcAt(T)**3,rate:T=>{const y=rcAt(T);return y?3*y*y*VM*k*s(y*R)/R*YR:0},Cc:y=>s(y*R)**2,r0:3*VM*k*Math.sqrt(Cs)/R*YR};
+}
+// mass-weighted log-normal mix of independent grains: median diameter d, geometric standard deviation sg
+function mix(p){const med=scm(p);if(!(p.sg>1.02))return{...med,med,single:true};
+  const n=25,c=[];let W=0;for(let i=0;i<n;i++){const z=-2.75+5.5*i/(n-1),w=Math.exp(-z*z/2);W+=w;c.push({w,m:scm({...p,d:p.d*p.sg**z,N:1000})})}c.forEach(q=>q.w/=W);
+  const sum=f=>c.reduce((a,q)=>a+q.w*f(q.m),0),X=T=>sum(m=>m.X(T));
+  let a=0,b=c[n-1].m.end;for(let i=0;i<50;i++){const m=(a+b)/2;X(m)<.95?a=m:b=m}
+  return{...med,med,end:b,X,rate:T=>sum(m=>m.rate(T)),r0:sum(m=>m.r0)}}
+function fit(m,w){const n=80,T=[],X=[];for(let i=1;i<=n;i++){T.push(w*i/n);X.push(m.X(w*i/n))}
+  const k0=T.reduce((a,t,i)=>a+t*X[i],0)/T.reduce((a,t)=>a+t*t,0);
+  const sse=l=>T.reduce((a,t,i)=>a+(1-Math.exp(-Math.exp(l)*t)-X[i])**2,0);
+  let a=Math.log(k0)-3,b=Math.log(k0)+4;const g=.618034;for(let i=0;i<60;i++){const c=b-g*(b-a),d=a+g*(b-a);sse(c)<sse(d)?b=d:a=c}
+  return{k0,k1:Math.exp((a+b)/2)}}
+const gb=q=>{if(q>=1/3)return 1;if(q<=0)return 0;let a=0,b=1;for(let i=0;i<32;i++){const x=(a+b)/2;1-2*x/3-(1-x)**(2/3)<q?a=x:b=x}return(a+b)/2};
+const EX=[
+ ['Shrinking particle',1,(t,k)=>1-Math.max(0,1-k*t)**3,'X = 1 − (1 − kt)³','Surface reaction controls and no rim stays. Reported for pyrite in NaOH solution.'],
+ ['Rim diffusion only',1,(t,k)=>gb(k*t),'1 − ⅔X − (1 − X)<sup>2/3</sup> = kt','Ginstling–Brounshtein. The shrinking core with an infinitely fast surface reaction.'],
+ ['Parabolic',1,(t,k)=>Math.min(1,Math.sqrt(k*t)),'X = √(kt)','Diffusion through a flat growing layer. Good early, but ignores that a grain is round and finite.'],
+ ['Stochastic surface',1,(t,k)=>1-(1+k*t)**-1.5,'(1 − X)<sup>−2/3</sup> − 1 = kt','Ciminelli and Osseo-Asare, for pyrite in sodium carbonate solution. Slows as the most reactive sites are used up.'],
+ ['Avrami',2,(t,k,n)=>1-Math.exp(-((k*t)**n)),'X = 1 − e<sup>−(kt)ⁿ</sup>','n = 1 gives 1st order; n below 1 gives a long tail. For pyrite this is a curve fit, not a nucleation mechanism.'],
+ ['Power law',2,(t,k,n)=>Math.min(1,(k*t)**n),'X = (kt)ⁿ','n = 1 gives 0th order; n = 0.5 gives parabolic. Common for column data, with no upper limit built in.']];
+function gold(f,a,b,n){const g=.618034;for(let i=0;i<n;i++){const c=b-g*(b-a),d=a+g*(b-a);f(c)<f(d)?b=d:a=c}return(a+b)/2}
+function fitX(m,w,f,np){const T=[],X=[];for(let i=1;i<=30;i++){T.push(w*i/30);X.push(m.X(w*i/30))}
+  const sse=(l,n)=>T.reduce((a,t,i)=>a+(f(t,Math.exp(l)/w,n)-X[i])**2,0),best=n=>{let bl=0,bv=1e9;for(let l=-16;l<=4;l+=.5){const v=sse(l,n);if(v<bv){bv=v;bl=l}}return gold(l=>sse(l,n),bl-.5,bl+.5,22)};
+  const n=np>1?gold(n=>sse(best(n),n),.2,1.6,16):1;return{k:Math.exp(best(n))/w,n}}
+/*END*/
+</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script>{
+const $=i=>document.getElementById(i),SUP='⁰¹²³⁴⁵⁶⁷⁸⁹',sup=n=>(n<0?'⁻':'')+[...String(Math.abs(n))].map(c=>SUP[c]).join('');
+const sig=(v,n=2)=>v>=1000?Math.round(v).toLocaleString('en'):String(+v.toPrecision(n));
+const ft=y=>y===Infinity?'never':y<.12?sig(y*365.25)+' days':y>=1e4?sig(y/1000,3)+' kyr':sig(y,3)+' yr';
+const pc=x=>x>.9995&&x<1?'>99.9%':(x*100).toFixed(1)+'%';
+const S=[['d','Median grain diameter',0,3,1.3,v=>sig(10**v)+' µm'],['o2','Oxygen in pore gas',-2,1.322,1.322,v=>sig(10**v)+'%'],['ph','pH',2,10,5,v=>v.toFixed(1)],['lam','Surface roughness λ',0,1.7,.7,v=>sig(10**v)+'×'],['logD','Rim diffusivity',-16,-10,-14,v=>{const e=Math.floor(v+1e-9);return(10**(v-e)).toFixed(1)+' × 10'+sup(e)+' m²/s'}],['sg','Size spread, geometric SD',1,3,2,v=>v>1.02?v.toFixed(1):'one size']];
+const row=([id,n,a,b,v])=>`<label class="r" for="${id}"><span class="top"><span>${n}</span><output id="${id}o"></output></span><input type="range" id="${id}" min="${a}" max="${b}" step="any" value="${v}"></label>`;
+$('sl').innerHTML=S.map(row).join('');
+$('win').innerHTML=row(['win_','Test window',-1,2,0]);
+const P=[['Mixed control',1.3,1.322,5,.7,-14,2],['Reaction control',1.3,1.322,5,.7,-11,2],['Rim diffusion control',1.7,1.322,5,1,-15,2],['Low oxygen, 1%',1.3,0,5,.7,-14,2],['One grain size',1.3,1.322,5,.7,-14,1]];
+$('pre').innerHTML=P.map((p,i)=>`<button type="button" data-i="${i}">${p[0]}</button>`).join('');
+let XF,pick=1,RL=['',''],M,K,W,H,T=0,playing=false,last=0,dirty=true;
+const X0=t=>Math.min(1,K.k0*t),X1=t=>1-Math.exp(-K.k1*t);
+const F=[X0,X1,t=>M.X(t)],Q=[t=>X0(t)<1?K.k0:0,t=>K.k1*Math.exp(-K.k1*t),t=>M.rate(t)],NM=['0th order','1st order','Shrinking core'],CV=['var(--z)','var(--f)','var(--s)'];
+const F1=[...F,t=>M.med.X(t)],CV1=[...CV,'var(--s)'],N1=[...NM,'Shrinking core, median size only'];
+const CR=F.map(f=>t=>Math.max(0,1-f(t)));
+const XX=[t=>M.X(t),t=>XF[pick].f(t)],XC=['var(--s)','var(--ink)'];
+const KA=[()=>K.k0,()=>K.k1,t=>M.X(t)>.97?NaN:M.rate(t),t=>{const x=M.X(t);return x>.97?NaN:M.rate(t)/(1-x)}],KN=['k₀ used','k₁ used','k₀ apparent','k₁ apparent'],KC=['var(--z)','var(--f)','var(--z)','var(--f)'];
+const sci=v=>{const e=Math.floor(Math.log10(v));return(v/10**e).toFixed(1)+' × 10'+sup(e)};let NUs=[3.75,1,2,4];
+function calc(){
+  const g=i=>+$(i).value;S.forEach(s=>$(s[0]+'o').textContent=s[5](g(s[0])));
+  M=mix({sg:g('sg'),d:10**g('d'),o2:10**g('o2'),ph:g('ph'),lam:10**g('lam'),logD:g('logD'),rim:$('rim').checked});
+  {const d=10**g('d'),q=g('sg')**1.96;$('rng').textContent=M.single?'Every grain is the same size.':`95% of the pyrite mass is in grains of ${sig(d/q)} to ${sig(d*q)} µm.`}
+  $('ks').textContent=sci(10**(-8.19+.11*g('ph'))*Math.sqrt(KH*10**g('o2')/100))+' mol/m²/s';
+  $('logD').disabled=!$('rim').checked;
+  const init=$('cali').checked;W=Math.min(10**g('win_'),M.end);$('win_o').textContent=ft(W)+(W===M.end?(M.single?' (whole life)':' (to 95%)'):'');
+  K=init?{k0:M.r0,k1:M.r0}:fit(M,W);H=M.end*1.2;
+  let lo=0,hi=M.end;const inv=q=>{lo=0;hi=M.end;for(let i=0;i<50;i++){const m=(lo+hi)/2;M.X(m)<q?lo=m:hi=m}return hi};
+  const t9=inv(.9),h=[.5/K.k0,Math.LN2/K.k1,inv(.5)];
+  const mis=F.map(f=>{let m=0;for(let i=1;i<=60;i++)m=Math.max(m,Math.abs(f(W*i/60)-M.X(W*i/60)));return m*100});
+  $('h90').textContent='Oxidised at '+ft(t9);
+  $('tb').innerHTML=NM.map((n,i)=>`<tr><td>${n}</td><td>${init?'–':i<2?mis[i].toFixed(1):'reference'}</td><td>${ft(h[i])}</td><td>${pc(F[i](t9))}</td></tr>`).join('');
+  $('find').textContent=(init?'Matched only at time zero':`Fitted to the first ${ft(W)}, the two lumped laws miss the shrinking core by up to ${Math.max(mis[0],mis[1]).toFixed(1)} points inside the window`)+`. At ${ft(t9)}, when the core model reaches 90%, 0th order says ${pc(X0(t9))} and 1st order ${pc(X1(t9))}.`;
+  XF=EX.map(e=>{const q=fitX(M,W,e[2],e[1]);let m=0;const f=t=>e[2](t,q.k,q.n);for(let i=1;i<=60;i++)m=Math.max(m,Math.abs(f(W*i/60)-M.X(W*i/60)));return{f,q,m}});
+  $('m90').textContent='Oxidised at '+ft(t9);
+  $('mt').innerHTML=EX.map((e,i)=>`<tr aria-current="${i===pick}"><td><button type="button" data-m="${i}">${e[0]}</button></td><td>k = ${sig(XF[i].q.k)}${e[1]>1?'<br>n = '+XF[i].q.n.toFixed(2):''}</td><td>${(XF[i].m*100).toFixed(1)}</td><td>${pc(XF[i].f(t9))}</td></tr>`).join('')+`<tr><td>Shrinking core</td><td></td><td>reference</td><td>90.0%</td></tr>`;
+  show();draw();tick();
+}
+const show=()=>{const e=EX[pick];$('mn').textContent=e[0];$('me').innerHTML=e[3];$('md').textContent=e[4]};
+function tick(){
+  T=H*$('clock').value/1000;$('now').textContent=ft(T);F.forEach((f,i)=>$('x'+i).textContent=pc(f(T)));
+  $('k0').textContent=`k₀ = ${sig(K.k0,3)} /yr`;$('k1').textContent=`k₁ = ${sig(K.k1,3)} /yr`;
+  const on=$('rim').checked,dd=10**$('d').value,xx=M.X(T);NUs=on?[3.75,1,2,4]:[3.5,1,2,2];NUs.forEach((n,i)=>$('q'+i).textContent=(n*8.335*xx).toFixed(1));$('feto').textContent=on?'fixed in the rim as Fe(OH)₃':'released';
+  const y=M.rcAt(T);$('k2').textContent=xx<.9999?`k₁ apparent = ${sig(M.rate(T)/(1-xx),3)} /yr`:'k₁ apparent: none left';
+  RL=[on?`Fe(OH)₃ rim, ${sig((1-y)*dd/2)} µm thick`:'',y>0?`FeS₂ core, ${sig(y*dd)} µm across`:''];$('cap2').textContent=M.single?(y<=0?'Core is gone':on?`Dense framboid: core sees ${sig(M.Cc(y)/M.Cs*100)}% of surface oxygen`:'Dense framboid: no rim, so it shrinks'):`All grain sizes. Median grain drawn: ${pc(1-y**3)}`;
+  for(const c of[$('c1'),$('c2'),$('c3'),$('c4'),$('c5')]){const l=c.querySelector('.cur');if(l){const x=c._x(T);l.setAttribute('x1',x);l.setAttribute('x2',x)}}
+  dirty=true;
+}
+const nice=m=>{const p=10**Math.floor(Math.log10(m/4)),q=m/4/p;return(q<1.5?1:q<3.5?2:q<7.5?5:10)*p};
+function chart(el,fs,log,cs=CV,u100=100,op={}){
+  const w=el.clientWidth,h=el.clientHeight,dc=op.dec||4,l=46,r=14,b=44,t=12,x=v=>l+(w-l-r)*v/H;el._x=x;
+  let y,ticks,min=0;
+  if(log){let hi=-9;for(let i=1;i<=100;i++)fs.forEach(f=>{hi=Math.max(hi,(f(H*i/100)||0)*u100)});hi=op.hi??Math.ceil(Math.log10(hi)+.05);min=hi-dc;y=v=>v>0?t+(h-t-b)*Math.min(1,Math.max(0,(hi-Math.log10(v*u100))/dc)):h-b;ticks=[...Array(dc+1).keys()].map(i=>[hi-i,t+(h-t-b)*i/dc,(hi-i>=-3&&hi-i<=3)?String(+(10**(hi-i)).toPrecision(1)):'10'+sup(hi-i)])}
+  else{y=v=>t+(h-t-b)*(1-v);ticks=[0,25,50,75,100].map(v=>[v,y(v/100),op.frac?v/100:v+'%'])}
+  const st=nice(w<450?H*1.6:H);let g='';
+  if($('calw').checked)g+=`<rect x="${x(0)}" y="${t}" width="${Math.max(2,x(W)-x(0))}" height="${h-t-b}" fill="var(--line)" opacity=".55"/>`;
+  g+=ticks.map(k=>`<line x1="${l}" x2="${w-r}" y1="${k[1]}" y2="${k[1]}" stroke="var(--line)"/><text x="${l-6}" y="${k[1]+4}" text-anchor="end">${k[2]}</text>`).join('');
+  const big=H>=1e4,dy=H<.3,u=big?1e-3:dy?365.25:1,s2=nice((w<450?H*1.6:H)*u);
+  for(let v=0;v<=H*u;v+=s2)g+=`<text x="${x(v/u)}" y="${h-24}" text-anchor="middle">${+v.toPrecision(4)}</text>`;
+  g+=`<text x="${(l+w-r)/2}" y="${h-4}" text-anchor="middle">Time, ${big?'thousand years':dy?'days':'years'}</text>`;
+  fs.forEach((f,j)=>{let d='',pen=0;for(let i=0;i<=300;i++){const q=H*Math.max(i/300,1e-5),v=f(q);if(v!==v)break;if(log&&(v<=0||Math.log10(v*u100)<min)){if(pen)d+=`L${x(q).toFixed(1)} ${h-b}`;break}d+=(pen?'L':'M')+x(q).toFixed(1)+' '+y(v).toFixed(1);pen=1}g+=`<path d="${d}" fill="none" stroke="${cs[j]}" ${j>2||(cs===KC&&j>1)?'stroke-dasharray="7 5"':''} stroke-width="2.5" stroke-linejoin="round"/>`});
+  g+=`<line class="cur" y1="${t}" y2="${h-b}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+  el.innerHTML=g;
+}
+function draw(){chart($('c1'),M.single?F:F1,false,CV1);chart($('c2'),Q,true);chart($('c3'),KA,true,KC,1,{dec:3});chart($('c4'),CR,$('clog').checked,CV,1,{frac:1,hi:0,dec:2});chart($('c5'),XX,false,XC)}
+$('mt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pick=+b.dataset.m;[...$('mt').rows].forEach((x,i)=>x.setAttribute('aria-current',i===pick));show();draw();tick()});
+for(const[id,fs]of[['c1',F1],['c2',Q],['c3',KA],['c4',CR],['c5',XX]]){const el=$(id),tip=el.nextElementSibling,at=e=>{const b=el.getBoundingClientRect();return Math.min(1,Math.max(0,(e.clientX-b.left-46)/(b.width-60)))};
+  el.addEventListener('pointermove',e=>{const q=at(e)*H;tip.innerHTML=`<b>${ft(q)}</b>`+fs.slice(0,id==='c1'&&M.single?3:9).map((f,i)=>`<br><i style="background:${id==='c1'?CV1[i]:id==='c5'?XC[i]:id==='c3'?KC[i]:CV[i]}"></i>${id==='c5'?[NM[2],EX[pick][0]][i]:id==='c3'?KN[i]:N1[i]}: ${id==='c1'||id==='c5'?pc(f(q)):id==='c4'?f(q).toFixed(3):id==='c2'?sig(f(q)*100)+' %/yr':f(q)>=0?sig(f(q),3)+' /yr':'–'}`).join('');tip.style.display='block';const x=e.clientX-el.getBoundingClientRect().left;tip.style.left=Math.max(0,x>el.clientWidth/2?x-tip.offsetWidth-14:x+14)+'px';tip.style.top='30px';if(e.buttons){$('clock').value=at(e)*1000;tick()}});
+  el.addEventListener('pointerdown',e=>{$('clock').value=at(e)*1000;tick()});el.addEventListener('pointerleave',()=>tip.style.display='none')}
+[...S.map(s=>s[0]),'win_','rim','calw','cali'].forEach(i=>$(i).addEventListener('input',calc));
+$('clock').addEventListener('input',()=>{stop();tick()});
+$('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.forEach((s,i)=>$(s[0]).value=P[b.dataset.i][i+1]);$('rim').checked=true;calc()});
+const stop=()=>{playing=false;$('go').textContent='Play'};
+$('go').addEventListener('click',()=>{if(playing)return stop();if(+$('clock').value>=1000)$('clock').value=0;playing=true;last=0;pos=+$('clock').value;$('go').textContent='Pause'});
+let pos=0;
+$('copy').addEventListener('click',async()=>{let c='time_yr,X_zero,X_first,X_scm,rate_zero_per_yr,rate_first_per_yr,rate_scm_per_yr,k0_used,k1_used,k0_apparent,k1_apparent\n';for(let i=0;i<=200;i++){const t=H*i/200;c+=[t,...F.map(f=>f(t)),...Q.map(f=>f(t)),...KA.map(f=>f(t))].map(v=>v===v?+v.toPrecision(6):'').join()+'\n'}
+  try{await navigator.clipboard.writeText(c);$('copy').textContent='Copied 201 rows'}catch{$('copy').textContent='Copy was blocked'}setTimeout(()=>$('copy').textContent='Copy curves as CSV',2000)});
+
+/* 3D */
+let render=()=>{},focus=-1,seen=true;const mq=matchMedia('(prefers-reduced-motion:reduce)');let still=mq.matches;mq.addEventListener('change',()=>{still=mq.matches;dirty=true});
+$('clog').addEventListener('input',()=>{draw();tick()});
+$('ionson').addEventListener('input',()=>dirty=true);
+document.querySelector('.vis').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;focus=+b.dataset.v;document.querySelectorAll('.vis button').forEach(x=>x.setAttribute('aria-pressed',x===b));dirty=true});
+try{
+  const V=$('view'),R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio));R.outputEncoding=THREE.sRGBEncoding;
+  // studio reflections: metals show their surroundings, so give them bright panels in a dark room
+  const es=new THREE.Scene(),pan=(w,h,x,y,z,c,k)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(k),side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);es.add(m)};
+  es.add(new THREE.Mesh(new THREE.SphereGeometry(20,24,16),new THREE.MeshBasicMaterial({map:(()=>{const c=document.createElement('canvas');c.width=512;c.height=256;const g=c.getContext('2d'),v=g.createLinearGradient(0,0,0,256);v.addColorStop(0,'#fffdf4');v.addColorStop(.42,'#c9c2ae');v.addColorStop(.58,'#8d8778');v.addColorStop(1,'#4a4436');g.fillStyle=v;g.fillRect(0,0,512,256);
+    for(let i=0;i<14;i++){const x=i*512/14,b=g.createLinearGradient(x,0,x+30,0),k=i%2?'255,255,250':'40,34,20';b.addColorStop(0,`rgba(${k},0)`);b.addColorStop(.5,`rgba(${k},${i%2?.95:.6})`);b.addColorStop(1,`rgba(${k},0)`);g.fillStyle=b;g.fillRect(x,0,30,256)}return new THREE.CanvasTexture(c)})(),side:THREE.BackSide})));
+  pan(9,5,0,9,3,'#fff6e0',5);pan(3,9,-9,2,4,'#ffffff',4.5);pan(5,4,8,3,6,'#ffe9bd',3.5);pan(2,7,4,0,10,'#ffffff',3);pan(8,2,-2,-7,6,'#c9a45a',1.2);pan(6,6,-3,3,-10,'#d8ecff',2);
+  const env=new THREE.PMREMGenerator(R).fromScene(es,.015).texture;R.setScissorTest(true);
+  const lin=c=>new THREE.Color(c).convertSRGBToLinear(),metal=o=>new THREE.MeshStandardMaterial({metalness:1,roughness:.24,envMap:env,envMapIntensity:.85,...o});
+  $('wait').remove();V.append(R.domElement);
+  const rnd=(s=>()=>(s=s*16807%2147483647)/2147483647)(77);
+  const tex=(base,fn)=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle=base;g.fillRect(0,0,256,256);fn(g);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t};
+  const stri=tex('#b3934a',g=>{const l=g.createLinearGradient(0,0,256,256);[[0,'#8f7236'],[.12,'#c9a955'],[.2,'#fffbe6'],[.25,'#f3dc94'],[.36,'#a98a42'],[.5,'#8f7236'],[.62,'#c9a955'],[.69,'#fff6d2'],[.72,'#e2c677'],[.86,'#a98a42'],[1,'#8f7236']].forEach(s=>l.addColorStop(...s));g.fillStyle=l;g.fillRect(0,0,256,256);for(let i=0;i<9;i++){const y=rnd()*256;g.fillStyle='rgba(70,52,14,.35)';g.fillRect(0,y,256,1);g.fillStyle='rgba(255,250,225,.5)';g.fillRect(0,y+1,256,1)}});stri.wrapS=stri.wrapT=THREE.RepeatWrapping;
+  const spk=(b,c1,c2)=>tex(b,g=>{for(let i=0;i<900;i++){g.fillStyle=i%2?c1:c2;g.beginPath();g.arc(rnd()*256,rnd()*256,1+rnd()*5,0,7);g.fill()}});
+  const std=o=>new THREE.MeshStandardMaterial({roughness:.42,metalness:.25,...o});
+  const scenes=[0,1,2].map(()=>{const s=new THREE.Scene(),g=new THREE.Group();s.add(g,new THREE.HemisphereLight(0xffffff,0x2a4a50,.75));const l=new THREE.DirectionalLight(0xfff3dc,1.15);l.position.set(3,5,6);s.add(l);const m=new THREE.DirectionalLight(0xbfe8ff,.35);m.position.set(-5,-1,2);s.add(m);return{s,g}});
+  // 0th order: block, one receding face
+  const L=1.55,st2=stri.clone();st2.center.set(.5,.5);st2.rotation=Math.PI/2;st2.needsUpdate=true;const bx=new THREE.BoxGeometry(L,L,L),mA=metal({map:stri,roughness:.2,envMapIntensity:1.5}),mB=metal({map:st2,roughness:.2,envMapIntensity:1.5}),block=new THREE.Mesh(bx,[mA,mA,mB,mB,mB,mB]);
+  scenes[0].g.add(block,new THREE.LineSegments(new THREE.EdgesGeometry(bx),new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.6})));
+  const RR=1.12,fcc=(a,R)=>{const o=[],m=Math.ceil(R/a)+1;for(let i=-m;i<=m;i++)for(let j=-m;j<=m;j++)for(let k=-m;k<=m;k++)for(const[u,v,w]of[[0,0,0],[.5,.5,0],[.5,0,.5],[0,.5,.5]]){const q=new THREE.Vector3((i+u+.13)*a,(j+v+.21)*a,(k+w+.08)*a);if(q.length()<=R)o.push(q)}return o};
+  // 0th order front: the outermost layer is NC x NC cells that vanish in random order, then the next layer starts
+  const NL=16,NC=16,cs=L/NC,cellI=new THREE.InstancedMesh(new THREE.BoxGeometry(L/NL*.98,cs*.97,cs*.97),metal({color:lin('#ecca70')}),NC*NC),uv0=bx.attributes.uv.array.slice(),cq=new THREE.Object3D(),
+   ordr=[...Array(NL)].map(()=>{const a=[...Array(NC*NC).keys()];for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}),tilt=[...Array(NC*NC)].map(()=>[(rnd()-.5)*.1,(rnd()-.5)*.1]);
+  cellI.frustumCulled=false;scenes[0].g.add(cellI);let ck=-1;
+  const layers=X=>{const tot=Math.round(X*NL*NC*NC);if(tot===ck)return;ck=tot;const f=Math.floor(tot/(NC*NC)),gone=tot%(NC*NC),fr=Math.max(0,NL-f-1)/NL;
+    cellI.visible=f<NL;block.visible=fr>0;
+    if(f<NL){const x=L/2-(f+.5)*L/NL;ordr[f].forEach((c,i)=>{cq.position.set(x,(Math.floor(c/NC)+.5)*cs-L/2,(c%NC+.5)*cs-L/2);cq.rotation.set(0,tilt[c][0],tilt[c][1]);cq.scale.setScalar(i<gone?0:1);cq.updateMatrix();cellI.setMatrixAt(c,cq.matrix)});cellI.instanceMatrix.needsUpdate=true}
+    if(fr>0){block.scale.x=fr;block.position.x=-L*(1-fr)/2;const u=bx.attributes.uv;for(let i=8;i<24;i++)u.array[i*2]=i<20?uv0[i*2]*fr:1-(1-uv0[i*2])*fr;u.needsUpdate=true}};
+  // 1st order: loose framboid, microcrystals react in random order
+  const pt=fcc(.27,RR-.06).map(v=>[v.add(new THREE.Vector3(rnd()-.5,rnd()-.5,rnd()-.5).multiplyScalar(.035)),new THREE.Euler(rnd()*3,rnd()*3,0),.85+rnd()*.3]),n=pt.length;
+  for(let i=n-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[pt[i],pt[j]]=[pt[j],pt[i]]}
+  const inst=new THREE.InstancedMesh(new THREE.BoxGeometry(.15,.15,.15),metal({color:0xffffff}),n),instOx=new THREE.InstancedMesh(new THREE.BoxGeometry(.15,.15,.15),std({color:lin('#c9501c'),metalness:0,roughness:.95}),n);inst.frustumCulled=instOx.frustumCulled=false;
+  const gold=lin('#ecca70'),o=new THREE.Object3D();
+  let shown=-1;const specks=X=>{const k=Math.round(X*n);if(k===shown)return;shown=k;for(let i=0;i<n;i++){const[v,e,z]=pt[i],dead=i<k;o.position.copy(v);o.rotation.copy(e);o.scale.setScalar(dead?0:z);o.updateMatrix();inst.setMatrixAt(i,o.matrix);inst.setColorAt(i,gold);o.scale.setScalar(dead?.3:0);o.updateMatrix();instOx.setMatrixAt(i,o.matrix)}inst.instanceMatrix.needsUpdate=instOx.instanceMatrix.needsUpdate=inst.instanceColor.needsUpdate=true};
+  specks(0);const wire=()=>new THREE.Mesh(new THREE.SphereGeometry(RR,20,12),new THREE.MeshBasicMaterial({color:0xffffff,wireframe:true,transparent:true,opacity:.1}));scenes[1].g.add(inst,instOx,wire());
+  // shrinking core: dense framboid, front moves in from the outside; a quarter of the rim is cut away
+  const Z0=new THREE.Matrix4().makeScale(0,0,0),dp=fcc(.13,RR-.05).map(v=>{o.position.copy(v);o.rotation.set((rnd()-.5)*.7,(rnd()-.5)*.7,(rnd()-.5)*.7);o.scale.setScalar(.92+rnd()*.16);o.updateMatrix();return{r:v.length(),m:o.matrix.clone(),q:v.x>0&&v.z>0}}).sort((a,b)=>a.r-b.r),dn=dp.length,
+   dG=new THREE.OctahedronGeometry(.074),dense=new THREE.InstancedMesh(dG,metal({color:gold}),dn),denseOx=new THREE.InstancedMesh(dG,std({color:0xffffff,metalness:0,roughness:.95}),dn),ghost=wire();dense.frustumCulled=denseOx.frustumCulled=false;scenes[2].g.add(dense,denseOx,ghost);
+  const hiC=lin('#e0702a'),loC=lin('#4a1606'),cc=new THREE.Color();let gk='';
+  const grain=()=>{const y=M.rcAt(T),on=$('rim').checked,key=y+'|'+on+M.med.end;ghost.visible=!on;if(key===gk)return;gk=key;
+    const live=Math.round(y**3*dn),yy=Math.max(y,.004),c0=y>0?M.Cc(y)/M.Cs:1,den=1/yy-1;
+    for(let i=0;i<dn;i++){const d=dp[i],ox=i>=live;dense.setMatrixAt(i,ox?Z0:d.m);denseOx.setMatrixAt(i,ox&&!d.q&&on?d.m:Z0);
+      if(ox){const x=Math.max(yy,d.r/(RR-.05)),c=den>1e-6?c0+(1-c0)*(1/yy-1/x)/den:1;cc.copy(loC).lerp(hiC,Math.min(1,Math.max(0,c)))}denseOx.setColorAt(i,cc)}
+    dense.instanceMatrix.needsUpdate=denseOx.instanceMatrix.needsUpdate=denseOx.instanceColor.needsUpdate=true};
+  const SP=[['O₂','#8fd8ff'],['Fe²⁺','#a5e36b'],['SO₄²⁻','#ffffff'],['H⁺','#ff9ccb']].map(([s,c])=>{const k=document.createElement('canvas');k.width=k.height=128;const g=k.getContext('2d');g.fillStyle=c;g.beginPath();g.arc(64,64,60,0,7);g.fill();g.lineWidth=5;g.strokeStyle='#10262c';g.stroke();g.fillStyle='#10262c';g.font=`700 ${s.length>4?38:s.length>3?44:54}px "Instrument Sans",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(s,64,67);const t=new THREE.CanvasTexture(k);t.encoding=THREE.sRGBEncoding;return new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false})});
+  // marker mix follows stoichiometry: O2 15, Fe 4, SO4 8, H 16 per 4 FeS2
+  const mix=[];for(let i=0;i<43;i++)mix.push(i<15?0:i<19?1:i<27?2:3);for(let i=42;i>0;i--){const j=Math.floor(rnd()*(i+1));[mix[i],mix[j]]=[mix[j],mix[i]]}
+  [1,2,3,0].forEach((sp,i)=>{const j=mix.indexOf(sp,i);[mix[i],mix[j]]=[mix[j],mix[i]]});
+  const ION=scenes.map((q,si)=>mix.map((sp,i)=>{const m=new THREE.Sprite(SP[sp]);m.scale.setScalar(si===2?.27:.2);m.renderOrder=5;q.g.add(m);return{m,sp,ph:rnd(),a:rnd(),b:rnd(),i}}));
+  const ions=now=>{const show=$('ionson').checked,on=$('rim').checked,rt=[X0(T)<1?K.k0:0,K.k1*(1-X1(T)),M.med.rate(T)],y=M.rcAt(T),ref=Math.max(M.med.r0*.25,K.k0);
+    ION.forEach((L3,si)=>{const cnt=rt[si]>0?Math.max(5,Math.round(43*Math.min(1,Math.sqrt(rt[si]/ref)))):0;L3.forEach(q=>{const m=q.m;m.visible=show&&q.i<cnt&&!(si<2&&q.sp===3&&!on&&q.i%2)&&!(si===2&&!on&&q.sp===3&&q.i%2);if(!m.visible)return;
+      let u=(q.ph+now/5200)%1;const out=q.sp?u:1-u;
+      if(si===0){const x=L/2-L*X0(T);m.position.set(x+.08+out*.9,(q.a-.5)*1.4,(q.b-.5)*1.4)}
+      else if(si===1){const k=Math.round(X1(T)*n),v=pt[Math.min(n-1,k+Math.floor(q.a*Math.max(1,n-k)))][0],l=v.length()||1;m.position.copy(v).multiplyScalar(1+out*(1.6-l)/l)}
+      else{const st=y*RR,far=q.sp===1&&on?Math.max(st+.02,(st+RR)/2):1.62,rr=st+.05+out*(far-st),a=(q.a-.5)*2.3,c=Math.cos(a)*rr,s=Math.sin(a)*rr;q.b<.5?m.position.set(c,s,.1):m.position.set(.1,s,c)}
+      m.material.opacity=1;})})};
+  const pv=new THREE.Vector3(),label=(w,h,off,p)=>{const el=$('lab');if(p<250||!M){el.innerHTML='';return}const y=M.rcAt(T);let g='';
+    const put=(txt,x,yy,z,ly)=>{if(!txt)return;pv.set(x,yy,z).applyEuler(scenes[2].g.rotation).project(cam);const px=off+(pv.x+1)/2*p,py=(1-pv.y)/2*h;g+=`<line x1="${px}" y1="${py}" x2="${px}" y2="${ly<h/2?ly+5:ly-14}"/><circle cx="${px}" cy="${py}" r="3.5"/><text x="${Math.min(off+p-105,Math.max(off+105,px))}" y="${ly}" text-anchor="middle">${txt}</text>`};
+    const m=(1+y)/2*RR*.7071;put(RL[0],m,m,0,18);const k=y*RR/1.6;put(RL[1],k,-k*.75,k,h-8);el.innerHTML=g};
+  let ay=-.62,ax=.36,drag=null;
+  V.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];V.setPointerCapture(e.pointerId)});
+  V.addEventListener('pointermove',e=>{if(!drag)return;ay+=(e.clientX-drag[0])*.009;ax=Math.max(-1.2,Math.min(1.2,ax+(e.clientY-drag[1])*.009));drag=[e.clientX,e.clientY];dirty=true});
+  for(const k of['pointerup','pointercancel'])V.addEventListener(k,()=>drag=null);
+  const cam=new THREE.PerspectiveCamera(28,1,.1,50);let cw=0,ch=0;
+  render=()=>{const w=V.clientWidth,h=V.clientHeight;if(w!==cw||h!==ch){R.setSize(w,h,false);cw=w;ch=h}
+    layers(X0(T));stri.offset.x=ay*.45+ax*.3;st2.offset.x=ay*.45+ax*.3+.37;specks(X1(T));grain();ions(performance.now()*(still?0:1));
+    const p=focus<0?w/3:w,a=p/h,hv=14*Math.PI/180,hh=Math.atan(Math.tan(hv)*a);cam.aspect=a;cam.position.z=1.5/Math.sin(Math.min(hv,hh));cam.updateProjectionMatrix();
+    R.setScissor(0,0,w,h);R.clear();scenes.forEach((q,i)=>{if(focus>=0&&i!==focus)return;const at=focus<0?p*i:0;q.g.rotation.set(ax,ay+(i?0:.2),0);R.setViewport(at,0,p,h);R.setScissor(at,0,p,h);R.render(q.s,cam);if(i===2)label(w,h,at,p)});if(focus===0||focus===1)$('lab').innerHTML=''};
+  new IntersectionObserver(e=>seen=e[0].isIntersecting).observe(V);
+  V.append($('lab'));
+}catch(e){const w=$('wait');if(w)w.textContent='3D view needs WebGL, which is off in this browser. The numbers and charts below still work.'}
+calc();
+function loop(now){if(playing){if(last){pos+=(now-last)/14;if(pos>=1000){pos=1000;stop()}$('clock').value=pos;tick()}last=now}if(dirty||(seen&&!still&&$('ionson').checked)){dirty=false;render()}requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+const ro=new ResizeObserver(()=>{draw();tick()});ro.observe($('c1'));ro.observe($('view'));
+}</script>
+</body></html>

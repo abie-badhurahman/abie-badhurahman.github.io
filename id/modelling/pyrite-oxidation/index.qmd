@@ -1,0 +1,55 @@
+---
+title: "Hukum laju oksidasi pirit"
+description: "Bandingkan kinetika orde nol, orde satu dan shrinking core pada pirit 3D, dan lihat mengapa uji singkat bisa menyesatkan."
+image: ../../../modelling/pyrite-oxidation/pyrite-oxidation.jpg
+toc: true
+lang: id
+---
+
+Uji kinetik batuan tambang berjalan beberapa bulan, sedangkan air asam tambang bisa berlangsung puluhan tahun. Hukum laju yang dicocokkan ke hasil uji menentukan prediksi jangka panjangnya. Alat ini menjalankan tiga hukum laju pada pirit yang sama, dalam 3D dan dengan satu waktu, sehingga terlihat kapan ketiganya sejalan dan kapan mulai berpisah.
+
+[Buka alatnya](/modelling/pyrite-oxidation/app/index.html){.btn .btn-primary target="_blank" role="button"}
+
+[![](../../../modelling/pyrite-oxidation/pyrite-oxidation.jpg){fig-alt="Kubus pirit, framboid renggang dan framboid padat dengan lapisan oksida, di samping grafik k dan C/C0" width="100%"}](/modelling/pyrite-oxidation/app/index.html){target="_blank"}
+
+**Parameternya ilustratif dan belum dikalibrasi.** Difusivitas lapisan oksida menentukan hasil jangka panjang, sedangkan nilai bawaannya hanya nilai sementara. Jadi, angka tahun di sini bukan prediksi untuk lokasi nyata.
+
+## Tonton dalam 77 detik
+
+```{=html}
+<video src="../../../modelling/pyrite-oxidation/video/pyrite-oxidation-77s.mp4" poster="../../../modelling/pyrite-oxidation/video/pyrite-oxidation-77s-poster.jpg" controls muted playsinline preload="none" width="1920" height="1080" style="width:100%;height:auto;border-radius:6px"
+  aria-label="Tur 77 detik: tiga hukum laju dalam 3D, saat ketiganya sejalan lalu berpisah, ukuran butir, dan batasan model"><a href="../../../modelling/pyrite-oxidation/video/pyrite-oxidation-77s.mp4">Unduh videonya</a></video>
+```
+
+Teks pada video dan alat ini berbahasa Inggris. Video ini tanpa suara.
+
+## Yang bisa dijelajahi
+
+- **Orde nol:** kubus yang habis lapis demi lapis dengan laju tetap.
+- **Orde satu:** framboid renggang; setiap mikrokristal punya peluang bereaksi yang sama.
+- **Shrinking core:** framboid padat dengan lapisan Fe(OH)~3~ yang harus ditembus oksigen.
+- **Grafik:** konstanta laju k, C/C~0~, konversi dan laju terhadap waktu.
+- **Ukuran butir:** sebaran log-normal, bukan satu ukuran saja.
+- **Enam model lain:** shrinking particle, difusi lapisan saja, parabolik, permukaan stokastik, Avrami dan hukum pangkat.
+
+## Cara memakai
+
+1. Tekan *Play* atau geser penunjuk waktu. Seret tampilan 3D untuk memutarnya.
+2. Atur ukuran butir dan sebarannya, oksigen, pH, kekasaran permukaan dan difusivitas lapisan, atau mulai dari pilihan yang tersedia.
+3. Ubah *Test window* untuk melihat pengaruh lama uji terhadap konstanta yang diperoleh.
+4. Tekan *Copy curves as CSV* untuk membawa angkanya ke lembar kerja.
+
+## Metode dan batasan
+
+Laju permukaan memakai hukum laju oksigen dari [Williamson dan Rimstidt (1994)](https://doi.org/10.1016/0016-7037(94)90241-0). Pada model shrinking core, difusi oksigen melalui lapisan oksida dan reaksi di permukaan inti berlangsung berurutan. Konstanta orde nol dan orde satu dicocokkan ke shrinking core selama masa uji.
+
+- Shrinking core di sini adalah acuan, bukan kebenaran. Alat ini menunjukkan perbedaan antarmodel, bukan kesalahan terhadap data lapangan.
+- Oksidasi oleh Fe^3+^ dan bakteri tidak dimodelkan. Di bawah pH sekitar 4, laju sebenarnya bisa jauh lebih cepat.
+- pH, oksigen, kekasaran dan suhu (sekitar 25 °C) dianggap tetap.
+- Ukuran butir yang dimaksud adalah butir pirit, bukan bongkah batuan. Sebaran bawaannya adalah asumsi.
+
+Daftar lengkap batasan dan 12 pustaka ada di bagian bawah alat.
+
+## Lisensi
+
+© 2026 Abie Badhurahman – CoRE MEMC. Hak cipta dilindungi. Lihat [lisensi](/modelling/pyrite-oxidation/LICENSE.txt), [komponen pihak ketiga](/modelling/pyrite-oxidation/THIRD-PARTY-NOTICES.txt) dan [berkas sitasi](/modelling/pyrite-oxidation/CITATION.cff) (dalam bahasa Inggris).

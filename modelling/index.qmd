@@ -21,3 +21,9 @@ Paint land cover, pits and dumps, then run one or more storms and watch the hydr
 [![](land-cover-change/land-cover-change.jpg){fig-alt="3D catchment with land covers beside a table of storage and runoff" width="100%" style="max-width:720px"}](land-cover-change/index.qmd)
 
 Change the land cover and follow the water through a live storage-flow flowchart. [Read more and open it](land-cover-change/index.qmd).
+
+## [Pyrite oxidation rate laws](pyrite-oxidation/index.qmd)
+
+[![](pyrite-oxidation/pyrite-oxidation.jpg){fig-alt="3D pyrite cube and framboids oxidising beside graphs of the rate constant" width="100%" style="max-width:720px"}](pyrite-oxidation/index.qmd)
+
+Compare 0th order, 1st order and shrinking core kinetics on 3D pyrite, and see why a short test can mislead. [Read more and open it](pyrite-oxidation/index.qmd).

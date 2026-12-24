@@ -35,6 +35,7 @@ A custom domain (e.g. abiebadhurahman.com) is optional, ~USD 10–15/year.
 | Catchment sandbox | The app is one file, `modelling/catchment-sandbox/app/index.html`. Its page text is in `modelling/` and `id/modelling/`. The licence there covers only that folder. |
 | Catchment flood sandbox | Same layout in `modelling/catchment-flood-sandbox/`: the app is `app/index.html`, the page is `index.qmd` and the technical note is `method.qmd`. Indonesian pages are in `id/modelling/catchment-flood-sandbox/`. If you change default parameters in the app, update both technical notes. |
 | Catchment land cover change | `modelling/land-cover-change/app/`: `index.html` and `map.html` are English, `id.html` and `map-id.html` are Indonesian. Change both languages together. It uses the flood sandbox's tank parameters. |
+| Pyrite oxidation rate laws | The app is one file, `modelling/pyrite-oxidation/app/index.html` (English only). Pages are in `modelling/pyrite-oxidation/` and `id/modelling/pyrite-oxidation/`. If you change default parameters, check both pages and the video. |
 | Add publication | Edit `publications.qmd` |
 | CV | Login page `cv/` — the PDF is published only encrypted (`cv/cv.enc`, AES-256-GCM, key = PBKDF2-SHA256 of `username:password`, 600k iterations). Ask Claude to re-encrypt when the CV or password changes. |
 | Photo | Put `profile.jpg` in `files/`, uncomment `image:` in `index.qmd` |
