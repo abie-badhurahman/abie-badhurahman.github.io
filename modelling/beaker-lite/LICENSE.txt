@@ -1,11 +1,11 @@
-Moojaboo's beaker lite
+Moojaboo's Water Treatment Sim in Beaker Lite 2
 Copyright (c) 2026 Abie Badhurahman - CoRE MEMC. All rights reserved.
 
 This notice covers the files in this folder (modelling/beaker-lite),
 except the third-party components listed in THIRD-PARTY-NOTICES.txt.
 
 You may open and use the tool in your browser, and use screenshots and
-results from it if you credit "Moojaboo's beaker lite, Abie Badhurahman,
+results from it if you credit "Moojaboo's Water Treatment Sim in Beaker Lite 2, Abie Badhurahman,
 CoRE MEMC".
 
 Without prior written permission you may not copy, modify, redistribute, host

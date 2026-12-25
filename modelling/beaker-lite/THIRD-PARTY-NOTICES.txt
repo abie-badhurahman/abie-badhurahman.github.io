@@ -1,4 +1,4 @@
-Moojaboo's beaker lite loads these typefaces from Google Fonts. They keep their
+Moojaboo's Water Treatment Sim in Beaker Lite 2 loads these typefaces from Google Fonts. They keep their
 own licences.
 
 Instrument Sans typeface

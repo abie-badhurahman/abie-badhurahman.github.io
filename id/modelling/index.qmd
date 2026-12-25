@@ -29,8 +29,8 @@ Ubah tutupan lahan dan ikuti airnya lewat diagram alur simpanan-aliran. [Baca se
 
 Bandingkan kinetika orde nol, orde satu dan shrinking core pada pirit 3D, dan lihat mengapa uji singkat bisa menyesatkan. [Baca selengkapnya dan buka](pyrite-oxidation/index.qmd).
 
-## [Moojaboo's beaker lite](beaker-lite/index.qmd)
+## [Moojaboo's Water Treatment Sim in Beaker Lite 2](beaker-lite/index.qmd)
 
 [![](../../modelling/beaker-lite/beaker-lite.jpg){fig-alt="Gelas beker berisi air tambang jingga di atas pengaduk magnetik di samping pH meter" width="100%" style="max-width:720px"}](beaker-lite/index.qmd)
 
-Olah satu liter air tambang: tambahkan kapur atau koagulan, aduk, endapkan, lalu bandingkan hasil sebelum dan sesudah dengan baku mutu tambang batubara. [Baca selengkapnya dan buka](beaker-lite/index.qmd).
+Olah satu liter air tambang dengan langkah dosis tetap: tambahkan kapur atau koagulan, aduk, endapkan, lalu bandingkan hasil sebelum dan sesudah dengan baku mutu tambang batubara. [Baca selengkapnya dan buka](beaker-lite/index.qmd).
