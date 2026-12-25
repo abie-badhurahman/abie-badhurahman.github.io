@@ -1,0 +1,54 @@
+---
+title: "Moojaboo's beaker lite"
+description: "Jar test air tambang di peramban: pH, TSS, Fe, Al, Mn, alkalinitas dan asiditas, sebelum dan sesudah pengolahan."
+image: ../../../modelling/beaker-lite/beaker-lite.jpg
+toc: true
+lang: id
+---
+
+Air tambang bisa tampak jernih padahal belum layak dibuang. Alat ini menaruh satu liter air tambang di dalam gelas beker. Atur kualitas airnya, tambahkan reagen, aduk, biarkan mengendap, lalu lihat apakah hasilnya memenuhi baku mutu tambang batubara.
+
+[Buka alatnya](/modelling/beaker-lite/app/index.html){.btn .btn-primary target="_blank" role="button"}
+
+[![](../../../modelling/beaker-lite/beaker-lite.jpg){fig-alt="Gelas beker berisi air jingga di atas pengaduk magnetik, pH meter, serta tampilan TSS, alkalinitas dan asiditas" width="100%"}](/modelling/beaker-lite/app/index.html){target="_blank"}
+
+**Dosis di sini adalah titik awal untuk jar test Anda sendiri, bukan nilai desain.** Setiap air tambang perlu diuji sendiri.
+
+## Tonton dalam 30 detik
+
+```{=html}
+<video src="../../../modelling/beaker-lite/video/beaker-lite-30s.mp4" poster="../../../modelling/beaker-lite/video/beaker-lite-30s-poster.jpg" controls playsinline preload="none" width="1080" height="1920" style="width:100%;max-width:340px;height:auto;border-radius:6px"
+  aria-label="Pengolahan air asam tambang dalam 30 detik: asiditas tersembunyi, kapur, pengadukan lambat, pengendapan, dekantasi, karbon dioksida, dan hasil sebelum serta sesudah"><a href="../../../modelling/beaker-lite/video/beaker-lite-30s.mp4">Unduh videonya</a></video>
+```
+
+Teks pada video dan alat ini berbahasa Inggris. Video ini bersuara.
+
+## Yang bisa dijelajahi
+
+- **Empat jenis air:** asam, netral kaya besi, TSS tinggi, dan basa. Dengan enam penggeser, Anda bisa membuat air sendiri.
+- **Tujuh reagen:** kapur padam, soda kaustik, soda abu, CO~2~, PAC, tawas dan polimer.
+- **Alkalinitas terhadap asiditas:** perbandingan sebelum dan sekarang; asiditas dihitung dari pH dan logam terlarut.
+- **Koagulan dan alkalinitas:** alat ini memberi peringatan bila dosis koagulan akan menghabiskan alkalinitas dan menurunkan pH.
+
+## Cara memakai
+
+1. Pilih jenis air, atau atur sendiri di tab *Water*.
+2. Di tab *Treat*, pilih reagen. Dosis acuannya adalah hasil titrasi sampai pH target, disertai hitungan manualnya.
+3. Tekan *Add to beaker*, aduk cepat, lalu lambat, kemudian matikan pengaduk dan biarkan mengendap.
+4. Bandingkan *Before* dan *Now*. Kalau buntu, tekan *Treat it for me*.
+
+## Metode dan batasan
+
+pH dihitung dari neraca muatan dengan konstanta kesetimbangan dari basis data PHREEQC. Titrasi air asam dengan NaOH dibandingkan dengan PHREEQC pada tujuh dosis: enam titik berselisih paling banyak 0,02 pH, dan satu titik di sekitar pH 9 berselisih 0,4.
+
+- Efisiensi kapur (50%) disesuaikan dengan [satu jar test yang sudah terbit](https://e-journal.trisakti.ac.id/index.php/imej/article/download/22625/12865/89526) pada air asam tambang.
+- Dosis PAC dan tawas berawal dari [jar test air limbah batubara](https://cot.unhas.ac.id/journals/index.php/jpe/article/download/1445/1038). Penskalaannya terhadap TSS adalah asumsi.
+- Pengendapan dan pertumbuhan flok merupakan hasil pencocokan, jadi arah perubahannya lebih bisa dipercaya daripada menitnya.
+- CO~2~ terlarut tidak dihitung dalam asiditas. Bakteri dan logam yang menempel pada flok tidak dimodelkan.
+- Baku mutunya mengikuti Kepmen LH 113/2003 untuk penambangan batubara, yang tidak mencakup aluminium. Periksa juga izin Anda dan aturan provinsi, yang bisa lebih ketat.
+
+Sumber lainnya ada di bagian bawah alat.
+
+## Lisensi
+
+© 2026 Abie Badhurahman – CoRE MEMC. Hak cipta dilindungi. Lihat [lisensi](/modelling/beaker-lite/LICENSE.txt), [komponen pihak ketiga](/modelling/beaker-lite/THIRD-PARTY-NOTICES.txt) dan [berkas sitasi](/modelling/beaker-lite/CITATION.cff) (dalam bahasa Inggris).

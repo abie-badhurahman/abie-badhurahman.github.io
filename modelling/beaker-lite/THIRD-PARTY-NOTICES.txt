@@ -1,0 +1,13 @@
+Moojaboo's beaker lite loads these typefaces from Google Fonts. They keep their
+own licences.
+
+Instrument Sans typeface
+  Copyright 2022 The Instrument Sans Project Authors
+  SIL Open Font License 1.1: https://github.com/Instrument/instrument-sans
+
+Sofia Sans Condensed typeface
+  Copyright 2019 The Sofia Sans Project Authors
+  SIL Open Font License 1.1: https://github.com/lettersoup/Sofia-Sans
+
+Equilibrium constants are taken from the phreeqc.dat and minteq.v4 databases
+distributed with PHREEQC (U.S. Geological Survey).

@@ -27,3 +27,9 @@ Change the land cover and follow the water through a live storage-flow flowchart
 [![](pyrite-oxidation/pyrite-oxidation.jpg){fig-alt="3D pyrite cube and framboids oxidising beside graphs of the rate constant" width="100%" style="max-width:720px"}](pyrite-oxidation/index.qmd)
 
 Compare 0th order, 1st order and shrinking core kinetics on 3D pyrite, and see why a short test can mislead. [Read more and open it](pyrite-oxidation/index.qmd).
+
+## [Moojaboo's beaker lite](beaker-lite/index.qmd)
+
+[![](beaker-lite/beaker-lite.jpg){fig-alt="A beaker of orange mine water on a magnetic stirrer beside a pH meter" width="100%" style="max-width:720px"}](beaker-lite/index.qmd)
+
+Treat one litre of mine water: add lime or coagulant, stir, settle, and compare before and after with the coal mine limits. [Read more and open it](beaker-lite/index.qmd).

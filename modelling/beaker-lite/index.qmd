@@ -1,0 +1,59 @@
+---
+title: "Moojaboo's beaker lite"
+description: "A jar test for mine water in your browser: pH, TSS, Fe, Al, Mn, alkalinity and acidity, before and after treatment."
+image: beaker-lite.jpg
+toc: true
+resources:
+  - app/
+  - video/
+  - LICENSE.txt
+  - THIRD-PARTY-NOTICES.txt
+  - CITATION.cff
+---
+
+Mine water can look clear and still be far from fit to discharge. This tool puts one litre of it in a beaker. You tune the water, add a reagent, stir, let it settle, and see whether it meets the coal mine limits.
+
+[Open the tool](app/index.html){.btn .btn-primary target="_blank" role="button"}
+
+[![](beaker-lite.jpg){fig-alt="The tool with a beaker of orange water on a magnetic stirrer, a pH meter, and displays for TSS, alkalinity and acidity" width="100%"}](app/index.html){target="_blank"}
+
+**Doses here are starting points for your own jar test, not design values.** Every mine water needs its own test.
+
+## Watch it in 30 seconds
+
+```{=html}
+<video src="./video/beaker-lite-30s.mp4" poster="./video/beaker-lite-30s-poster.jpg" controls playsinline preload="none" width="1080" height="1920" style="width:100%;max-width:340px;height:auto;border-radius:6px"
+  aria-label="A 30-second treatment of acid mine water: hidden acidity, lime, slow stirring, settling, decanting, carbon dioxide, and the result before and after"><a href="./video/beaker-lite-30s.mp4">Download the video</a></video>
+```
+
+The video has sound.
+
+## What you can explore
+
+- **Four waters:** acid, neutral and iron-rich, high TSS, and alkaline. Six sliders let you make your own.
+- **Seven reagents:** lime, caustic soda, soda ash, CO~2~, PAC, alum and polymer.
+- **Alkalinity against acidity:** a before and now comparison, with acidity calculated from pH and the dissolved metals.
+- **Coagulant and alkalinity:** the tool warns you when a coagulant dose would use up the buffer and pull the pH down.
+
+## How to use it
+
+1. Pick a water, or tune it in the *Water* tab.
+2. In *Treat*, choose a reagent. The reference dose is a titration to your target pH, with the hand calculation beside it.
+3. Press *Add to beaker*, stir fast, then slowly, then switch off and let it settle.
+4. Compare *Before* and *Now*. If you are stuck, press *Treat it for me*.
+
+## Method and limits
+
+pH comes from charge balance, with equilibrium constants from PHREEQC databases. Acid water titrated with NaOH was compared with PHREEQC at seven doses: six agreed within 0.02 pH, and one near pH 9 was off by 0.4.
+
+- Lime efficiency (50%) is set to match [one published jar test](https://e-journal.trisakti.ac.id/index.php/imej/article/download/22625/12865/89526) on acid mine water.
+- PAC and alum doses start from [a jar test on coal wastewater](https://cot.unhas.ac.id/journals/index.php/jpe/article/download/1445/1038). Scaling them with TSS is an assumption.
+- Settling and floc growth are fitted, so trust the direction more than the minutes.
+- Dissolved CO~2~ is not counted in the acidity. Bacteria, and metals stuck to flocs, are left out.
+- Limits are those listed for coal mining in Kepmen LH 113/2003, which does not cover aluminium. Check your own permit and provincial rules, which can be stricter.
+
+The other sources are at the bottom of the tool.
+
+## Licence
+
+© 2026 Abie Badhurahman – CoRE MEMC. All rights reserved. See the [licence](LICENSE.txt), [third-party notices](THIRD-PARTY-NOTICES.txt) and [citation file](CITATION.cff).
