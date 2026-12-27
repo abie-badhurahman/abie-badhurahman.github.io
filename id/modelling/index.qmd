@@ -34,9 +34,3 @@ Bandingkan kinetika orde nol, orde satu dan shrinking core pada pirit 3D, dan li
 [![](../../modelling/beaker-lite/beaker-lite.jpg){fig-alt="Gelas beker berisi air tambang jingga di atas pengaduk magnetik di samping pH meter" width="100%" style="max-width:720px"}](beaker-lite/index.qmd)
 
 Olah satu liter air tambang dengan langkah dosis tetap: tambahkan kapur atau koagulan, aduk, endapkan, lalu bandingkan hasil sebelum dan sesudah dengan baku mutu tambang batubara. [Baca selengkapnya dan buka](beaker-lite/index.qmd).
-
-## [Moojaboo's indices simulator](indices-simulator/index.qmd)
-
-[![](../../modelling/indices-simulator/indices-simulator.jpg){fig-alt="Citra tambang sintetis warna asli di samping peta indeksnya" width="100%" style="max-width:720px"}](indices-simulator/index.qmd)
-
-Jalankan 245 indeks Sentinel-2 pada tambang simulasi, lihat indeks mana yang berulang, dan uji apa yang bisa dideteksi masing-masing. [Baca selengkapnya dan buka](indices-simulator/index.qmd).
