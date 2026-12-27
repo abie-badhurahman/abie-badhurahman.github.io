@@ -1,0 +1,54 @@
+---
+title: "Moojaboo's indices simulator"
+description: "Semua 245 indeks spektral Sentinel-2 dalam satu katalog, pada tambang simulasi: mana yang benar-benar berbeda, apa yang terdeteksi, dan apa yang mengecohnya."
+image: ../../../modelling/indices-simulator/indices-simulator.jpg
+toc: true
+lang: id
+---
+
+Ada ratusan indeks spektral yang sudah terbit, dan kita mudah memilih salah satunya hanya karena terbiasa. Alat ini menjalankan 245 indeks Sentinel-2 dari katalog Awesome Spectral Indices pada satu tambang simulasi. Ketuk satu piksel, ubah material penyusunnya, dan semua indeks dihitung ulang.
+
+[Buka alatnya](/modelling/indices-simulator/app/index.html){.btn .btn-primary target="_blank" role="button"}
+
+[![](../../../modelling/indices-simulator/indices-simulator.jpg){fig-alt="Simulator dengan citra tambang sintetis warna asli di samping peta indeksnya" width="100%"}](/modelling/indices-simulator/app/index.html){target="_blank"}
+
+**Citranya sintetis dan angka deteksinya adalah kondisi terbaik.** Angka itu bukan batas deteksi untuk lokasi nyata.
+
+## Tonton dalam 30 detik
+
+```{=html}
+<video src="../../../modelling/indices-simulator/video/indices-simulator-30s.mp4" poster="../../../modelling/indices-simulator/video/indices-simulator-30s-poster.jpg" controls playsinline preload="none" width="1080" height="1920" style="width:100%;max-width:340px;height:auto;border-radius:6px"
+  aria-label="Tur 30 detik: banyak indeks pada satu tambang, indeks yang nyaris sama dengan NDVI, jarosit di piksel timbunan, berapa indeks yang mendeteksinya, dan apa yang mengecoh indeks terbaik"><a href="../../../modelling/indices-simulator/video/indices-simulator-30s.mp4">Unduh videonya</a></video>
+```
+
+Teks pada video dan alat ini berbahasa Inggris. Video ini bersuara.
+
+## Yang bisa dijelajahi
+
+- **Peta indeks:** tambang dengan danau pit, timbunan, area pembentuk asam, kolam pengendap, kupasan laterit, dan reklamasi dengan berbagai umur.
+- **Indeks yang berulang:** pada citra ini, 245 indeks hanya menunjukkan sekitar 110 pola berbeda. NDVI saja punya 20 indeks yang nyaris sama.
+- **Susunan piksel:** campurkan 18 jenis permukaan, lalu atur luas daun, klorofil, air daun, dan lempung di dalam air.
+- **Kondisi pengamatan:** tambahkan kabut, derau sensor dan bayangan, atau lihat akibatnya bila offset −1000 pada Level-2A terlupa.
+- **Uji deteksi:** pilih satu material, lalu lihat indeks mana yang bisa menangkap keberadaannya, dan mulai dari berapa persen luas piksel.
+
+## Cara memakai
+
+1. Pilih indeks, lalu ketuk salah satu peta untuk memilih piksel.
+2. Ubah jenis permukaannya atau kondisi pengamatannya, lalu perhatikan spektrum dan nilai indeksnya.
+3. Di bagian *Which index finds it?*, pilih material dan persentasenya di dalam piksel.
+4. Tekan *Copy Earth Engine code* untuk memakai indeks itu pada citra Anda sendiri.
+
+## Metode dan batasan
+
+Setiap piksel adalah campuran linear dari spektrum hasil pengukuran, yang dirata-ratakan menurut respons kanal Sentinel-2A. Tajuk hijau dihitung dengan model PROSAIL. Kode indeksnya dibandingkan dengan pustaka spyndex pada 13.720 nilai, dan semuanya cocok.
+
+- Sebuah indeks dianggap mendeteksi material bila sinyalnya paling sedikit 3 kali derau. Uji ini mengubah cahaya dan derau sensor, tetapi latar belakangnya tetap, jadi batas deteksi di lapangan akan lebih buruk.
+- Terdeteksi berarti nilai indeksnya berubah. Materialnya sendiri belum teridentifikasi.
+- Dua indeks dianggap nyaris sama bila korelasi peringkatnya pada citra ini paling sedikit 0,99. Citra lain akan memberi angka lain.
+- Spektrum mineralnya berasal dari sampel murni di laboratorium, dan tidak ada yang berasal dari tambang di Indonesia. Kelembapan, kerak permukaan dan ukuran butir tidak dimodelkan.
+- Batubara dan air dengan besi terlarut belum ada. Serpih karbonan dipakai sebagai pengganti batuan gelap pembawa batubara.
+- Kode Earth Engine belum dijalankan untuk semua indeks. Periksa hasilnya pada citra yang sudah Anda kenal.
+
+## Lisensi
+
+© 2026 Abie Badhurahman – CoRE MEMC. Hak cipta dilindungi. Rumus dan spektrum adalah milik sumbernya masing-masing. Lihat [lisensi](/modelling/indices-simulator/LICENSE.txt), [komponen pihak ketiga](/modelling/indices-simulator/THIRD-PARTY-NOTICES.txt) dan [berkas sitasi](/modelling/indices-simulator/CITATION.cff) (dalam bahasa Inggris).

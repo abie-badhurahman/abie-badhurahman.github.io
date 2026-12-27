@@ -1,0 +1,59 @@
+---
+title: "Moojaboo's indices simulator"
+description: "All 245 Sentinel-2 spectral indices in one catalogue, on a simulated mine: which ones differ, what they detect, and what fools them."
+image: indices-simulator.jpg
+toc: true
+resources:
+  - app/
+  - video/
+  - LICENSE.txt
+  - THIRD-PARTY-NOTICES.txt
+  - CITATION.cff
+---
+
+There are hundreds of published spectral indices, and it is easy to pick one out of habit. This tool runs all 245 Sentinel-2 indices from the Awesome Spectral Indices catalogue on one simulated mine. Tap a pixel, change what it is made of, and every index recalculates.
+
+[Open the tool](app/index.html){.btn .btn-primary target="_blank" role="button"}
+
+[![](indices-simulator.jpg){fig-alt="The simulator with a synthetic mine scene in true colour beside the same scene as an index map" width="100%"}](app/index.html){target="_blank"}
+
+**The scene is synthetic and the detection figures are a best case.** They are not detection limits for a real site.
+
+## Watch it in 30 seconds
+
+```{=html}
+<video src="./video/indices-simulator-30s.mp4" poster="./video/indices-simulator-30s-poster.jpg" controls playsinline preload="none" width="1080" height="1920" style="width:100%;max-width:340px;height:auto;border-radius:6px"
+  aria-label="A 30-second tour: many indices on one mine scene, near-copies of NDVI, jarosite added to a dump pixel, how many indices detect it, and what fools the best one"><a href="./video/indices-simulator-30s.mp4">Download the video</a></video>
+```
+
+The video has sound.
+
+## What you can explore
+
+- **Index maps:** a mine with a pit lake, an overburden dump, an acid-forming patch, settling ponds, laterite stripping and reclamation of different ages.
+- **Redundancy:** in this scene the 245 indices show about 110 distinct patterns. NDVI alone has 20 near-copies.
+- **Pixel make-up:** mix 18 surfaces, and set leaf area, chlorophyll, leaf water and clay in water.
+- **Observing conditions:** add haze, sensor noise and shade, or see what happens when the −1000 Level-2A offset is forgotten.
+- **Detection test:** choose a material and see which indices can tell it is there, and from what share of the pixel.
+
+## How to use it
+
+1. Pick an index, then tap either map to choose a pixel.
+2. Change its surfaces, or the observing conditions, and watch the spectrum and the index value.
+3. In *Which index finds it?*, choose a material and its share of the pixel.
+4. Press *Copy Earth Engine code* to take an index to your own images.
+
+## Method and limits
+
+Each pixel is a linear mix of measured spectra, averaged over the Sentinel-2A band responses. Green canopy comes from the PROSAIL model. The index code was compared with the spyndex library on 13,720 values and all agreed.
+
+- An index counts as detecting a material when its signal is at least 3 times the noise. The test varies light and sensor noise but holds the background fixed, so real limits will be worse.
+- A detection means the index value changed. It does not identify the material.
+- Two indices count as near-copies when their rank correlation across the scene is at least 0.99. Another scene would give another number.
+- Mineral spectra are pure laboratory samples, and none are from Indonesian mines. Moisture, crusts and grain size are left out.
+- There is no coal or dissolved-iron water. Carbonaceous shale stands in for dark coal-measure rock.
+- The Earth Engine code has not been run against every index. Check the result on a scene you know.
+
+## Licence
+
+© 2026 Abie Badhurahman – CoRE MEMC. All rights reserved. Formulas and spectra belong to their sources. See the [licence](LICENSE.txt), [third-party notices](THIRD-PARTY-NOTICES.txt) and [citation file](CITATION.cff).

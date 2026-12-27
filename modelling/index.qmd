@@ -33,3 +33,9 @@ Compare 0th order, 1st order and shrinking core kinetics on 3D pyrite, and see w
 [![](beaker-lite/beaker-lite.jpg){fig-alt="A beaker of orange mine water on a magnetic stirrer beside a pH meter" width="100%" style="max-width:720px"}](beaker-lite/index.qmd)
 
 Treat one litre of mine water in fixed steps: add lime or coagulant, stir, settle, and compare before and after with the coal mine limits. [Read more and open it](beaker-lite/index.qmd).
+
+## [Moojaboo's indices simulator](indices-simulator/index.qmd)
+
+[![](indices-simulator/indices-simulator.jpg){fig-alt="A synthetic mine scene in true colour beside the same scene as an index map" width="100%" style="max-width:720px"}](indices-simulator/index.qmd)
+
+Run 245 Sentinel-2 indices on a simulated mine, see which ones repeat each other, and test what each can detect. [Read more and open it](indices-simulator/index.qmd).

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 Abie Badhurahman - CoRE MEMC. All rights reserved. See ../LICENSE.txt and ../THIRD-PARTY-NOTICES.txt -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Moojaboo's indices simulator</title>
+<meta name="description" content="Moojaboo's indices simulator, with a photo-style icon of a silver tabby cat in a hard hat. Interactive simulator of 245 Sentinel-2 spectral indices over a synthetic mine scene. A person picks an index, taps a pixel, changes its surface mix, haze, noise and light, and sees every index recalculate, with a test of which index detects a chosen material. White page with a crimson band, two maps, a spectrum chart and a sortable table. Remote sensing band index calculator, spectral mixing model.">
+<link rel="icon" type="image/jpeg" href="moojaboo.jpg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#170d11);--ink:light-dark(#1b1216,#f6ecef);--mut:light-dark(#66565c,#bda9b0);--band:light-dark(#b3173f,#7d0f2c);--zone:light-dark(#f7edf0,#26161c);--line:light-dark(#dccbd1,#48303a);--acc:light-dark(#b3173f,#ff7d9d);--teal:light-dark(#0b6f75,#4fc6cc)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:12px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,3.4vw,44px) max(16px,calc(50vw - 620px))}
+h1,h2,p{margin:0}h1{font-size:clamp(32px,5vw,48px);line-height:1.05}h2{font-size:clamp(23px,3vw,30px);line-height:1.15}h3{margin:0;font-size:17px}
+p{max-width:68ch}.mut{color:var(--mut);font-size:14px}a{color:var(--teal)}
+button,select,input[type=search]{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);padding:0 12px;max-width:100%}
+button{cursor:pointer;font-weight:600}:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--acc)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{background:var(--band);color:#fff}.top p{margin-top:8px}
+.brand{display:flex;align-items:center;gap:clamp(12px,2vw,20px)}.moo{flex:none;width:clamp(76px,11vw,112px);height:auto;aspect-ratio:1;border-radius:50%;border:3px solid #fff}.pick{margin-top:16px}.pick select{flex:1 1 220px}
+.maps{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+@media(max-width:620px){.maps{grid-template-columns:1fr;gap:12px}}
+.maps canvas{display:block;width:100%;aspect-ratio:3/2;image-rendering:pixelated;border-radius:4px;cursor:crosshair;background:#0003}
+.map{position:relative}.pin{position:absolute;width:18px;height:18px;margin:-9px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #000;pointer-events:none}
+.cap{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-top:6px}
+.ramp{height:10px;border-radius:3px;margin-top:8px}
+</style>
+<header class="band top">
+<div class="brand"><img class="moo" src="moojaboo.jpg" width="112" height="112" alt="Moojaboo the cat in a white hard hat and safety glasses"><h1>Moojaboo's indices simulator</h1></div>
+<p><b id="hn">245</b> published Sentinel-2 indices from 12 bands. Across this scene they collapse into <b id="hf">–</b> distinct patterns. Tap a map to inspect a pixel.</p>
+<div class="row pick"><button id="prev" aria-label="Previous index">‹</button><select id="ix" aria-label="Spectral index"></select><button id="next" aria-label="Next index">›</button></div>
+<div class="maps">
+<div><div class="map"><canvas id="c0" width="150" height="100" role="img" aria-label="Synthetic mine scene in colour"></canvas><i class="pin"></i></div><div class="cap"><span id="zone"></span><label class="row" style="gap:6px"><input type="checkbox" id="cir" style="width:20px;height:20px"> False colour (B8, B4, B3)</label></div></div>
+<div><div class="map"><canvas id="c1" width="150" height="100" role="img" aria-label="Selected index over the scene"></canvas><i class="pin"></i></div><div class="ramp" id="ramp"></div><div class="cap"><span id="lo"></span><span id="here" style="font-weight:700"></span><span id="hi"></span></div></div>
+</div>
+<p style="font-size:14px">Synthetic scene, 150 × 100 pixels at 10 m. Not a real site.</p>
+</header>
+
+<style>.det{background:var(--zone)}.det code{display:block;margin:10px 0;font-size:15px;overflow-wrap:anywhere}.two{display:grid;grid-template-columns:3fr 2fr;gap:28px}@media(max-width:760px){.two{grid-template-columns:1fr;gap:18px}}</style>
+<section class="band det"><div class="two"><div><h2 id="dn"></h2><code id="df"></code><p class="mut" id="dm"></p>
+<div class="row" style="margin-top:12px"><button id="copy">Copy Earth Engine code</button><span class="mut" id="cs" role="status"></span></div></div>
+<div><h3>Redundant with</h3><p id="tw" style="margin-top:6px"></p></div></div></section>
+
+<style>
+svg{display:block;width:100%;height:290px;margin-top:10px}svg text{font-size:13px;fill:var(--mut)}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) 72px;gap:0 10px;align-items:center;font-size:15px}.sl input{grid-column:1/-1;margin-top:-8px}.sl output{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.sl i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:4px 28px;margin-top:14px}
+</style>
+<section class="band"><h2>What this pixel is made of</h2>
+<svg id="sp" role="img" aria-label="Reflectance spectrum of the selected pixel"></svg>
+<p class="mut">Line: true surface reflectance. Dots: what Sentinel-2 records on this slope, under the conditions below.</p>
+<div class="g3" id="mix"></div>
+<div class="row" style="margin-top:10px"><select id="add" aria-label="Add a surface"></select><button id="reset">Reset pixel</button></div>
+<div class="g3" id="par"></div></section>
+
+<section class="band det"><h2>Observing conditions</h2>
+<p class="mut" style="margin-top:6px">Applied to the maps, the pixel and the detection test.</p>
+<div class="g3" id="con"></div>
+<label class="row" style="margin-top:6px;flex-wrap:nowrap"><input type="checkbox" id="off" style="width:22px;height:22px;flex:none"> <span>Forget the −1000 L2A offset (baseline 04.00 and later). Adds 0.1 to every band.</span></label></section>
+
+<style>
+.ctl{margin:14px 0}.ctl label{flex:1 1 200px;font-size:14px}.ctl select,.ctl input{width:100%;display:block}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th{text-align:right;font-size:14px;vertical-align:bottom;padding:8px 6px;border-bottom:2px solid var(--ink)}th:first-child,td:first-child{text-align:left}
+td{text-align:right;padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}td:first-child{overflow-wrap:anywhere}td small{display:block;color:var(--mut);font-size:13px;line-height:1.3}
+tbody tr{cursor:pointer}tr.on{background:var(--zone)}td button{all:unset;cursor:pointer;font-weight:700;color:var(--acc)}td button:focus-visible{outline:3px solid var(--teal)}
+@media(max-width:600px){table{font-size:14px}}
+.big{font-size:clamp(20px,2.6vw,26px);line-height:1.3;margin-top:8px;max-width:40ch}
+</style>
+<section class="band" id="find"><h2>Which index finds it?</h2>
+<p class="big" id="ans"></p>
+<div class="row ctl"><label>Material added to this pixel<select id="tg"></select></label><label>Share of the pixel<select id="fr"></select></label></div>
+<div class="row ctl"><label>Search<input type="search" id="q" placeholder="NDVI, water, moisture"></label><label>Field<select id="dom"></select></label><label>Order<select id="ord"><option value="d">Best at detecting</option><option value="k">Name</option><option value="v">Pixel value</option></select></label></div>
+<table><thead><tr><th>Index</th><th>Pixel value</th><th>Signal ÷ noise</th><th>Smallest share seen</th></tr></thead><tbody id="tb"></tbody></table>
+<div class="row" style="margin-top:14px"><button id="more">Show all</button><button id="up">See selected index on the map</button></div></section>
+
+<section class="band det"><h2>What to trust</h2>
+<p style="margin-top:10px">Detection figures are a best case. The test varies light and sensor noise, but holds the background material fixed. Real dumps and forests vary far more, so real limits will be worse.</p>
+<p style="margin-top:10px">Mineral spectra are pure lab samples and mixing is linear. Field crusts, moisture and grain size change both. Water spectra are lab clay suspensions of 0.5 to 16.5 g/L, not mine water. Neither coal nor dissolved-iron water is included: I found no measured spectrum for them. Carbonaceous shale stands in for dark coal-measure rock.</p>
+<p style="margin-top:10px">Indices use catalogue default constants, with incoming light set to 1 for NIRvP and scene median fixed for RWI. Two indices count as redundant when their rank correlation across the noise-free scene is at least 0.99.</p>
+<p class="mut" style="margin-top:14px">Index formulas: <a href="https://github.com/awesome-spectral-indices/awesome-spectral-indices">Awesome Spectral Indices</a>. Spectra: USGS Spectral Library 06 and ECOSTRESS (via public GitHub copies). Canopy: PROSAIL over Ultisol, sun 30°, view 5°. Bands: Sentinel-2A response functions.</p>
+<p class="mut" style="margin-top:10px">© 2026 Abie Badhurahman – CoRE MEMC. <a href="../LICENSE.txt">Licence</a> and <a href="../THIRD-PARTY-NOTICES.txt">third-party notices</a>.</p></section>
+
+<script src="data.js"></script><script src="indices.js"></script><script src="engine.js"></script>
+<script>
+{const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),clone=o=>JSON.parse(JSON.stringify(o));
+const DOM={vegetation:'Vegetation',water:'Water',soil:'Soil',urban:'Urban',burn:'Burn',snow:'Snow',clouds:'Clouds',kernel:'Kernel'};
+const START=SCENE.findIndex((p,i)=>p.z==='Overburden dump'&&Math.abs(p.il-1)<.02&&i>SW*25);
+let S={ix:'NDVI',px:START,p:clone(SCENE[START]),tg:'jar',fr:.1,q:'',dom:'',ord:'d',all:false,cir:false,c:{haze:0,noise:1,off:false,sun:1,shade:.1}},det=[],OBS=[];
+const cur=()=>IX.findIndex(x=>x.k===S.ix);
+const f3=v=>v!==v?'n/a':Math.abs(v)>=1e5||(v&&Math.abs(v)<1e-3)?v.toExponential(1):Math.abs(v)>=100?v.toFixed(0):Math.abs(v)>=10?v.toFixed(1):v.toFixed(3);
+const pc=f=>+(f*100).toFixed(1)+'%';
+const RAMP=[[68,1,84],[59,82,139],[33,145,140],[94,201,98],[253,231,37]],ramp=t=>{t=Math.max(0,Math.min(.9999,t))*4;const i=t|0,f=t-i;return RAMP[i].map((a,k)=>a+(RAMP[i+1][k]-a)*f)};
+$('ramp').style.background='linear-gradient(90deg,'+RAMP.map(c=>`rgb(${c})`)+')';
+$('hn').textContent=IX.length;$('hf').textContent=FAM.n;
+$('ix').innerHTML=Object.keys(DOM).map(d=>`<optgroup label="${DOM[d]}">`+IX.filter(x=>x.d===d).map(x=>`<option value="${esc(x.k)}">${esc(x.k)}: ${esc(x.n)}</option>`).join('')+'</optgroup>').join('');
+const ORDER=[...$('ix').options].map(o=>o.value);
+$('dom').innerHTML='<option value="">All fields</option>'+Object.keys(DOM).map(d=>`<option value="${d}">${DOM[d]} (${IX.filter(x=>x.d===d).length})</option>`).join('');
+$('tg').innerHTML=['jar','schw','goe','hem','tail','shale','serp','kao','brown','red','muddy','clear','canopy','drygrass','conc','asph','burn','snow'].map(i=>`<option value="${i}">${i==='muddy'?'Sediment-laden water, 5 g/L':i==='canopy'?'Green canopy, LAI 4':NAMES[i]}</option>`).join('');
+$('fr').innerHTML=FR.map(f=>`<option value="${f}">${pc(f)}</option>`).join('');
+const obsPix=()=>observe(mix(S.p),S.c,S.p.il*S.c.sun);
+function scene(){OBS=CLEAN.map((r,i)=>observe(r,S.c,SCENE[i].il*S.c.sun,NOISE[i]))}
+function paint(id,fn){const x=$(id).getContext('2d'),d=x.createImageData(SW,SH);for(let i=0;i<OBS.length;i++){const c=fn(OBS[i],i);d.data.set([c[0],c[1],c[2],255],i*4)}x.putImageData(d,0,0)}
+function drawRGB(){const b=S.cir?[7,3,2]:[3,2,1],g=S.cir?[.6,.45,.38]:[.42,.36,.3];paint('c0',o=>b.map((k,i)=>255*Math.min(1,o[k]/g[i])**.62))}
+function drawIx(){const x=IX[cur()],v=OBS.map(o=>ev(x,o)),s=v.filter(q=>q===q).sort((a,b)=>a-b),lo=s[Math.floor(s.length*.02)],hi=s[Math.floor(s.length*.98)];
+ paint('c1',(o,i)=>v[i]!==v[i]?[130,130,130]:ramp(hi>lo?(v[i]-lo)/(hi-lo):.5));$('lo').textContent=f3(lo);$('hi').textContent=f3(hi);$('here').textContent='Pixel '+f3(ev(x,obsPix()))}
+function pins(){const x=S.px%SW,y=S.px/SW|0;document.querySelectorAll('.pin').forEach(e=>{e.style.left=(x+.5)/SW*100+'%';e.style.top=(y+.5)/SH*100+'%'});$('zone').textContent=S.p.z}
+const BN=Object.fromEntries(K.map((k,i)=>[k,DB.bands[i]]));
+function info(){const i=cur(),x=IX[i],t=FAM.tw[i];$('ix').value=S.ix;$('dn').textContent=x.k+': '+x.n;$('df').textContent=x.f;
+ $('dm').innerHTML=DOM[x.d]+' index. '+x.u.map(k=>`${k} = ${BN[k]}`).join(', ')+`. <a href="${esc(x.r)}">Reference</a>`;
+ $('tw').textContent=t.length?t.map(j=>IX[j].k).join(', '):'None. No other index ranks this scene the same way.'}
+function chart(){const w=$('sp').clientWidth||600,h=290,L=40,B=30,T=26,c=mix(S.p,'s'),o=obsPix(),mx=Math.max(.1,...c,...o)*1.08,X=l=>L+(l-400)/2100*(w-L-12),Y=v=>h-B-v/mx*(h-B-T);
+ const st=mx>.6?.2:mx>.3?.1:mx>.12?.05:.02;let g='';for(let v=0;v<mx;v+=st)g+=`<line x1="${L}" x2="${w-12}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v.toFixed(2)}</text>`;
+ for(const l of w<500?[500,1000,1500,2000,2500]:[400,800,1200,1600,2000,2400])g+=`<text x="${Math.min(X(l),w-28)}" y="${h-8}" text-anchor="middle">${l}${l>=2400?' nm':''}</text>`;
+ g+=`<path fill="none" stroke="var(--teal)" stroke-width="2.5" d="${[...c].map((v,i)=>(i?'L':'M')+X(400+20*i).toFixed(1)+' '+Y(v).toFixed(1)).join('')}"/>`;
+ const lab=w<500?[1,7,10,11]:[1,2,3,5,7,9,10,11];o.forEach((v,i)=>{const x=X(DB.centre[i]);g+=`<circle cx="${x}" cy="${Y(v)}" r="5.5" fill="var(--acc)" stroke="var(--bg)" stroke-width="1.5"/>`;if(lab.includes(i))g+=`<text x="${x}" y="${Y(v)-11}" text-anchor="middle" style="fill:var(--ink)">${DB.bands[i]}</text>`});
+ $('sp').setAttribute('viewBox',`0 0 ${w} ${h}`);$('sp').innerHTML=g}
+const slid=(id,l,v,a,b,s,t,c)=>`<label class="sl" for="${id}"><span>${c?`<i style="background:${c}"></i>`:''}${l}</span><output id="${id}-v">${t}</output><input type="range" id="${id}" min="${a}" max="${b}" step="${s}" value="${v}"></label>`;
+const shares=()=>{const t=S.p.m.reduce((a,m)=>a+m[1],0)||1;return S.p.m.map(m=>m[1]/t)};
+function mixUI(){const sh=shares();$('mix').innerHTML=S.p.m.map(([id,w],i)=>slid('m'+i,NAMES[id],Math.round(sh[i]*100),0,100,1,pc(Math.round(sh[i]*100)/100),COLORS[id])).join('');
+ $('add').innerHTML='<option value="">Add a surface…</option>'+Object.keys(NAMES).filter(k=>!S.p.m.some(m=>m[0]===k)).map(k=>`<option value="${k}">${NAMES[k]}</option>`).join('');parUI()}
+const PAR=[['lai','Leaf area index',0,8,.1,v=>v.toFixed(1),'canopy'],['cab','Leaf chlorophyll, µg/cm²',5,80,1,v=>v.toFixed(0),'canopy'],['cw','Leaf water, mm',.004,.03,.001,v=>(v*10).toFixed(2),'canopy'],['tss','Clay in water, g/L',.5,16.5,.1,v=>v.toFixed(1),'water']];
+function parUI(){$('par').innerHTML=PAR.filter(a=>S.p.m.some(m=>m[0]===a[6])).map(a=>slid('p-'+a[0],a[1],S.p[a[0]],a[2],a[3],a[4],a[5](S.p[a[0]]))).join('')}
+const CON=[['haze','Haze left in blue band',0,.08,.005,v=>v.toFixed(3)],['noise','Sensor noise',0,4,.25,v=>v+'×'],['sun','Light level',.3,1.3,.05,v=>pc(v)],['shade','Light variation between looks',0,.3,.01,v=>pc(v)]];
+function conUI(){$('con').innerHTML=CON.map(a=>slid('c-'+a[0],a[1],S.c[a[0]],a[2],a[3],a[4],a[5](S.c[a[0]]))).join('');$('off').checked=S.c.off}
+const nm=()=>$('tg').selectedOptions[0].textContent.replace(/^([A-Z])(?=[a-z])/,c=>c.toLowerCase()).replace(/,/g,' at');
+function table(){const o=obsPix(),fi=FR.indexOf(S.fr),q=S.q.trim().toLowerCase();let r=IX.map((x,i)=>({x,v:ev(x,o),d:det[i].d[fi],l:det[i].lim}));
+ const good=r.filter(a=>a.d>=3).length,best=r.reduce((a,b)=>b.d>a.d?b:a);
+ $('ans').textContent=best.d<3?`No index reliably detects ${pc(S.fr)} ${nm()} here. The closest is ${best.x.k}, at ${best.d.toFixed(1)} times noise.`:`${good} of ${IX.length} indices detect ${pc(S.fr)} ${nm()} here. The strongest is ${best.x.k}, at ${best.d>=999?'over 999':best.d.toFixed(1)} times noise.`;
+ r=r.filter(a=>(!S.dom||a.x.d===S.dom)&&(!q||(a.x.k+' '+a.x.n+' '+a.x.d).toLowerCase().includes(q)));
+ r.sort(S.ord==='k'?(a,b)=>a.x.k.localeCompare(b.x.k):S.ord==='v'?(a,b)=>(b.v===b.v?b.v:-1/0)-(a.v===a.v?a.v:-1/0)||0:(a,b)=>b.d-a.d);
+ const n=r.length;if(!S.all)r=r.slice(0,15);$('more').textContent=S.all?'Show the first 15':`Show all ${n}`;$('more').hidden=n<=15;
+ $('tb').innerHTML=r.map(a=>`<tr data-k="${esc(a.x.k)}" class="${a.x.k===S.ix?'on':''}"><td><button>${esc(a.x.k)}</button><small>${esc(a.x.n)}</small></td><td>${f3(a.v)}</td><td>${a.d>=999?'>999':a.d.toFixed(1)}</td><td>${a.l===a.l?(a.l===.01?'≤1%':pc(a.l)):'none'}</td></tr>`).join('')||'<tr><td colspan="4">No index matches. Clear the search or choose all fields.</td></tr>'}
+let tm;const redet=()=>{clearTimeout(tm);tm=setTimeout(()=>{det=detect(S.p,S.tg,S.c);table()},90)};
+const pix=()=>{chart();$('here').textContent='Pixel '+f3(ev(IX[cur()],obsPix()));redet()};
+const pick=k=>{S.ix=k;info();drawIx();table()};
+function full(){scene();drawRGB();drawIx();pins();info();mixUI();conUI();chart();$('tg').value=S.tg;$('fr').value=S.fr;$('q').value=S.q;$('dom').value=S.dom;$('ord').value=S.ord;$('cir').checked=S.cir;det=detect(S.p,S.tg,S.c);table()}
+$('ix').onchange=e=>pick(e.target.value);$('prev').onclick=()=>pick(ORDER.at((ORDER.indexOf(S.ix)-1)%ORDER.length));$('next').onclick=()=>pick(ORDER[(ORDER.indexOf(S.ix)+1)%ORDER.length]);
+for(const c of['c0','c1'])$(c).onclick=e=>{const r=e.target.getBoundingClientRect(),x=Math.min(SW-1,Math.max(0,(e.clientX-r.left)/r.width*SW|0)),y=Math.min(SH-1,Math.max(0,(e.clientY-r.top)/r.height*SH|0));S.px=y*SW+x;S.p=clone(SCENE[S.px]);pins();mixUI();pix()};
+$('mix').oninput=e=>{const i=+e.target.id.slice(1),sh=shares(),v=e.target.value/100,rest=1-sh[i];S.p.m.forEach((m,j)=>m[1]=j===i?v:rest>1e-6?sh[j]/rest*(1-v):(1-v)/Math.max(1,sh.length-1));
+ if(S.p.m.length===1)S.p.m[0][1]=1;const n=shares();n.forEach((s,j)=>{const w=Math.round(s*100);if(j!==i||S.p.m.length===1)$('m'+j).value=w;$('m'+j+'-v').textContent=w+'%'});edited();pix()};
+const edited=()=>{if(!S.p.z.endsWith('(edited)'))S.p.z+=' (edited)';$('zone').textContent=S.p.z};
+$('add').onchange=e=>{const k=e.target.value;if(!k)return;const sh=shares();S.p.m=S.p.m.map((m,i)=>[m[0],sh[i]*.8]).filter(m=>m[1]>0);S.p.m.push([k,S.p.m.length?.2:1]);edited();mixUI();pix()};
+$('reset').onclick=()=>{S.p=clone(SCENE[S.px]);pins();mixUI();pix()};
+$('par').oninput=e=>{const a=PAR.find(a=>'p-'+a[0]===e.target.id);S.p[a[0]]=+e.target.value;$(e.target.id+'-v').textContent=a[5](S.p[a[0]]);edited();pix()};
+let raf;const cond=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{scene();drawRGB();drawIx();pix()})};
+$('con').oninput=e=>{const a=CON.find(a=>'c-'+a[0]===e.target.id);S.c[a[0]]=+e.target.value;$(e.target.id+'-v').textContent=a[5](S.c[a[0]]);cond()};
+$('off').onchange=e=>{S.c.off=e.target.checked;cond()};$('cir').onchange=e=>{S.cir=e.target.checked;drawRGB()};
+$('tg').onchange=e=>{S.tg=e.target.value;redet()};$('fr').onchange=e=>{S.fr=+e.target.value;table()};
+$('q').oninput=e=>{S.q=e.target.value;table()};$('dom').onchange=e=>{S.dom=e.target.value;table()};$('ord').onchange=e=>{S.ord=e.target.value;table()};
+$('more').onclick=()=>{S.all=!S.all;table()};$('up').onclick=()=>$('c1').scrollIntoView({block:'center'});
+$('tb').onclick=e=>{const r=e.target.closest('tr[data-k]');if(r)pick(r.dataset.k)};
+$('copy').onclick=async()=>{const x=IX[cur()],t=`// ${x.k}: ${x.n}\n// Use COPERNICUS/S2_SR_HARMONIZED. It already removes the -1000 offset.\nvar ref = image.divide(10000);\nvar index = ref.expression(\n  '${x.e}',\n  {${x.u.map(k=>`${k}: ref.select('${BN[k]}')`).join(', ')}}\n).rename('${x.k.replace(/\W/g,'_')}');`;
+ try{await navigator.clipboard.writeText(t);$('cs').textContent='Copied '+x.k}catch{$('cs').textContent='Copying was blocked. The formula is above.'}};
+const ro=new ResizeObserver(()=>chart());
+const start=d=>{if(d&&d.p&&d.c&&IX.some(x=>x.k===d.ix))S=d;full();ro.observe($('sp'))};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(start):start(hot?.data)}
+</script></body></html>
