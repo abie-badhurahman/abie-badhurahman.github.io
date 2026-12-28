@@ -44,9 +44,9 @@ The on-screen text is in Indonesian and there is no sound.
 
 ## Method and limits
 
-The tool uses the same tank parameters as the [Catchment flood sandbox](../catchment-flood-sandbox/index.qmd), described in its [technical note](../catchment-flood-sandbox/method.qmd). Here the slope and the river are each reduced to one linear reservoir.
+Each land cover has its own column of four tanks. The [technical note](method.qmd) gives the equations and every default parameter. The slope and the river are each reduced to one linear reservoir.
 
-- Discharge depends on how much of each cover there is, not on where it is. For the effect of location, use the Catchment flood sandbox.
+- Discharge depends on how much of each cover there is, not on where it is. For the effect of location, use [FloodSim of Landcover Changes](../floodsim/index.qmd).
 - All cells with the same cover hold the same amount of water, on ridges and valley floors alike.
 - When floodplain storage is on, its capacity is unlimited, so the drop in the peak is an upper bound.
 - There are no pits, dumps, erosion or groundwater exchange between cells.

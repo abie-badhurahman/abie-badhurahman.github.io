@@ -1,0 +1,45 @@
+---
+title: "Ubah tutupan lahan catchment: catatan teknis"
+description: "Persamaan model tangki dan parameter bawaan alat Ubah tutupan lahan catchment."
+toc: true
+lang: id
+aliases:
+  - /id/modelling/catchment-flood-sandbox/method.html
+---
+
+Catatan ini menjelaskan model tangki di balik alat [Ubah tutupan lahan catchment](index.qmd). Semua nilai bawaan bersifat ilustratif dan belum dikalibrasi terhadap debit terukur.
+
+## Model tangki
+
+Setiap tutupan lahan punya susunan empat tangki sendiri yang dihitung setiap 10 menit. Untuk tangki teratas dengan simpanan $S$ (mm):
+
+$$q_1 = a_1 \max(0, S - h_1), \qquad q_2 = a_2 \max(0, S - h_2), \qquad f = a_0 S$$
+
+$q_1$ dan $q_2$ adalah aliran samping, dan $f$ adalah infiltrasi ke tangki kedua, semuanya dalam mm/jam.
+
+| Tutupan | h1 (mm) | h2 (mm) | a1 (1/jam) | a2 (1/jam) | a0 (1/jam) |
+|---|---|---|---|---|---|
+| Hutan | 40 | 80 | 0,08 | 0,25 | 0,22 |
+| Kelapa sawit | 25 | 65 | 0,10 | 0,22 | 0,15 |
+| Reklamasi | 15 | 50 | 0,14 | 0,28 | 0,10 |
+| Ladang | 15 | 45 | 0,15 | 0,30 | 0,12 |
+| Sawah | 50 | 90 | 0,10 | 0,50 | 0,02 |
+| Permukiman | 4 | 20 | 0,35 | 0,60 | 0,02 |
+| Lahan terbuka | 5 | 22 | 0,30 | 0,55 | 0,03 |
+
+Tiga tangki di bawahnya sama untuk semua tutupan lahan:
+
+| Tangki | Tinggi lubang samping (mm) | Aliran samping (1/jam) | Infiltrasi (1/jam) |
+|---|---|---|---|
+| Kedua | 10 | 0,03 | 0,02 |
+| Ketiga | 10 | 0,006 | 0,003 |
+| Keempat | 0 | 0,0008 | – |
+
+Pada awal simulasi, tangki pertama dan kedua terisi sesuai kebasahan yang dipilih, dihitung sebagai bagian dari tinggi lubang terendahnya. Tangki ketiga berisi 14 mm dan tangki keempat 90 mm.
+
+## Batasan
+
+- Parameter untuk beberapa tutupan lahan tidak dapat ditentukan dari satu catatan debit saja.
+- Lereng dan sungai masing-masing disederhanakan menjadi satu reservoir linear, sehingga letak tutupan lahan tidak memengaruhi debit.
+
+© 2026 Abie Badhurahman – CoRE MEMC. Hak cipta dilindungi.

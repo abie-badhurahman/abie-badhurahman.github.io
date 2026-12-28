@@ -1,0 +1,44 @@
+---
+title: "Catchment land cover change: technical note"
+description: "Tank model equations and default parameters of the Catchment land cover change tool."
+toc: true
+aliases:
+  - /modelling/catchment-flood-sandbox/method.html
+---
+
+This note describes the tank model behind the [Catchment land cover change](index.qmd) tool. All default values are illustrative and have not been calibrated against observed discharge.
+
+## Tank model
+
+Each land cover has its own column of four tanks, solved every 10 minutes. For the top tank, with storage $S$ in mm:
+
+$$q_1 = a_1 \max(0, S - h_1), \qquad q_2 = a_2 \max(0, S - h_2), \qquad f = a_0 S$$
+
+Here $q_1$ and $q_2$ are side outflows and $f$ is infiltration to the second tank, all in mm/h.
+
+| Cover | h1 (mm) | h2 (mm) | a1 (1/h) | a2 (1/h) | a0 (1/h) |
+|---|---|---|---|---|---|
+| Forest | 40 | 80 | 0.08 | 0.25 | 0.22 |
+| Oil palm | 25 | 65 | 0.10 | 0.22 | 0.15 |
+| Reclaimed | 15 | 50 | 0.14 | 0.28 | 0.10 |
+| Cropland | 15 | 45 | 0.15 | 0.30 | 0.12 |
+| Paddy | 50 | 90 | 0.10 | 0.50 | 0.02 |
+| Settlement | 4 | 20 | 0.35 | 0.60 | 0.02 |
+| Cleared land | 5 | 22 | 0.30 | 0.55 | 0.03 |
+
+The three lower tanks are the same for every cover:
+
+| Tank | Side outlet height (mm) | Side outflow (1/h) | Infiltration (1/h) |
+|---|---|---|---|
+| Second | 10 | 0.03 | 0.02 |
+| Third | 10 | 0.006 | 0.003 |
+| Fourth | 0 | 0.0008 | – |
+
+At the start, the first and second tanks are filled to the chosen wetness, as a share of their lowest outlet height. The third holds 14 mm and the fourth 90 mm.
+
+## Limits
+
+- Parameters for several land covers cannot be identified from a single discharge record.
+- The slope and the river are each reduced to one linear reservoir, so the place of a land cover does not affect the discharge.
+
+© 2026 Abie Badhurahman – CoRE MEMC. All rights reserved.
