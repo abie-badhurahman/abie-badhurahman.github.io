@@ -22,6 +22,12 @@ Paint land cover, pits and dumps, then run one or more storms and watch the hydr
 
 Change the land cover and follow the water through a live storage-flow flowchart. [Read more and open it](land-cover-change/index.qmd).
 
+## [FloodSim of Landcover Changes](floodsim/index.qmd)
+
+[![](floodsim/floodsim.jpg){fig-alt="3D catchment with forest, plantation, fields and a flooded town whose houses call Heeelp" width="100%" style="max-width:720px"}](floodsim/index.qmd)
+
+Paint forest, plantation, agriculture or settlement, and watch a 2D flood and its hydrographs change in seconds. [Read more and open it](floodsim/index.qmd).
+
 ## [Pyrite oxidation rate laws](pyrite-oxidation/index.qmd)
 
 [![](pyrite-oxidation/pyrite-oxidation.jpg){fig-alt="3D pyrite cube and framboids oxidising beside graphs of the rate constant" width="100%" style="max-width:720px"}](pyrite-oxidation/index.qmd)

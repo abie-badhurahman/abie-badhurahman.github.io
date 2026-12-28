@@ -1,0 +1,72 @@
+---
+title: "FloodSim of Landcover Changes"
+description: "Paint forest, plantation, agriculture or settlement on a fixed 3D catchment and watch a 2D flood and its hydrographs respond."
+image: floodsim.jpg
+toc: true
+resources:
+  - app/index.html
+  - video/
+  - LICENSE.txt
+  - THIRD-PARTY-NOTICES.txt
+  - CITATION.cff
+---
+
+What happens to a flood when the forest goes? Paint the land cover on one fixed catchment and the simulator recalculates the flood after every brush stroke. Settlements grow 3D houses, and flooded neighbourhoods call "Heeelp!".
+
+[Open FloodSim](app/index.html){.btn .btn-primary target="_blank" role="button"}
+
+[![](floodsim.jpg){fig-alt="A 3D catchment with forest, plantation, fields and a town along the river, where flooded houses call Heeelp" width="100%"}](app/index.html){target="_blank"}
+
+**The terrain is generated and nothing is calibrated.** Use it to explain mechanisms and compare scenarios, not for design or flood hazard mapping.
+
+## Watch it in 30 seconds
+
+```{=html}
+<video src="video/floodsim-30s-en.mp4" poster="video/floodsim-30s-en-poster.jpg" controls playsinline preload="none" width="720" height="1280" style="display:block;width:100%;max-width:360px;height:auto;margin:0 auto;border-radius:6px"
+  aria-label="A 30-second video: the cat Moojaboo paints plantation, farms and a town on a forested catchment, and the same rain then gives a higher and earlier flood peak"><a href="video/floodsim-30s-en.mp4">Download the video</a></video>
+```
+
+The only sound is a meow at the end.
+
+## What you can explore
+
+- **Land cover and the peak:** how forest, plantation, agriculture and settlement change the size and timing of the flood under the same storm.
+- **Where you paint:** the same change upstream or beside the river does not give the same flood.
+- **Any river point:** select the outlet, the town or a branch, or add your own point, and compare the hydrographs.
+- **The town:** how many buildings stand in more than 0.3 m of water.
+
+## How to use it
+
+1. Choose a land cover and drag on the catchment. On a phone, one finger paints and two fingers turn and zoom.
+2. Press *Play*, or drag along the hydrograph to move through time.
+3. Choose hydrographs by name, or use *Add hydrograph point* and tap a river.
+4. Change the rain, the soil group and the wetness of the ground.
+5. Press *Keep current as reference* to compare your next change with the current cover. The dashed lines show the reference.
+
+## Method and limits
+
+Rain falls evenly on 20 m cells over 4.8 km². The SCS curve number of each land cover decides how much runs off, with values from the USDA [TR-55](https://ehs.umich.edu/wp-content/uploads/2017/01/TR-55_curve_numbers.pdf) tables.
+
+| Cover | Curve number, soil group C | Manning n |
+|---|---|---|
+| Forest (woods, good) | 70 | 0.15 |
+| Plantation (orchard or tree farm, fair) | 76 | 0.10 |
+| Agriculture (straight row crops, good) | 85 | 0.05 |
+| Settlement (lots of 1/8 acre or less) | 90 | 0.03 |
+
+The runoff then moves over the terrain with the 2D local inertial form of the shallow water equations, the method used in LISFLOOD-FP (Bates, Horritt and Fewtrell, 2010; de Almeida and others, 2012). A built-up cell keeps half its ground for water and lets 30% of its width pass. Discharge at a point is the net flow leaving all the land upstream of it.
+
+In tests, the water balance closed to within 0.001%. For steady rain on a plain slope, depths matched the kinematic wave solution within 2%.
+
+- The ranking of land covers comes mostly from the curve numbers and roughness you choose. The model shows how the flood moves; it does not prove that one cover is worse than another.
+- Rough ground slows and deepens water, so forest can have more land under 0.3 m of water than settlement.
+- There is no groundwater, baseflow, evaporation, storm drainage, erosion or debris.
+- Cells of 20 m cannot show drains or small channels, and flow is capped at critical speed.
+
+## How it differs from the Catchment flood sandbox
+
+The [Catchment flood sandbox](../catchment-flood-sandbox/index.qmd) uses a tank model with a height-above-river map, and it includes pits, dumps and successive storms. FloodSim leaves mining out and solves the flow in two dimensions, so water backs up, spreads and runs between buildings.
+
+## Licence
+
+© 2026 Abie Badhurahman – CoRE MEMC. All rights reserved. See the [licence](LICENSE.txt), [third-party notices](THIRD-PARTY-NOTICES.txt) and [citation file](CITATION.cff).
