@@ -34,3 +34,9 @@ Bandingkan kinetika orde nol, orde satu dan shrinking core pada pirit 3D, dan li
 [![](../../modelling/beaker-lite/beaker-lite.jpg){fig-alt="Gelas beker berisi air tambang jingga di atas pengaduk magnetik di samping pH meter" width="100%" style="max-width:720px"}](beaker-lite/index.qmd)
 
 Olah satu liter air tambang dengan langkah dosis tetap: tambahkan kapur atau koagulan, aduk, endapkan, lalu bandingkan hasil sebelum dan sesudah dengan baku mutu tambang batubara. [Baca selengkapnya dan buka](beaker-lite/index.qmd).
+
+## [Difusi dan adveksi dalam 3D](diffusion-advection/index.qmd)
+
+[![](../../modelling/diffusion-advection/diffusion-advection.jpg){fig-alt="Tiga kotak air transparan dengan tetes magenta yang melebar, terbawa arus, atau keduanya" width="100%" style="max-width:720px"}](diffusion-advection/index.qmd)
+
+Jatuhkan setetes warna ke air diam dan air mengalir, lalu nyalakan atau matikan difusi dan adveksinya. [Baca selengkapnya dan buka](diffusion-advection/index.qmd).

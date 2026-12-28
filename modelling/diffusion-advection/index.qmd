@@ -1,0 +1,70 @@
+---
+title: "Diffusion and advection in 3D"
+description: "Let a drop of tint fall into still and flowing water in 3D, and switch diffusion and advection on or off."
+image: diffusion-advection.jpg
+toc: true
+resources:
+  - app/index.html
+  - video/
+  - LICENSE.txt
+  - THIRD-PARTY-NOTICES.txt
+  - CITATION.cff
+---
+
+Does the drop spread, travel, or both? One tap lets the same drop of tint fall into three transparent water boxes: diffusion only, advection only, and both together.
+
+[Open the simulator](app/index.html){.btn .btn-primary target="_blank" role="button"}
+
+[![](diffusion-advection.jpg){fig-alt="Three transparent water boxes in 3D: in the first a drop of magenta tint has spread in place, in the second it has travelled without spreading, in the third it has done both" width="100%"}](app/index.html){target="_blank"}
+
+**Use it to understand and teach the two processes, not to predict a real spill, tracer test or plume.** In the classroom demo, diffusion is about 16,000 times faster than for real dye, so that you can see it.
+
+## Watch it in 30 seconds
+
+```{=html}
+<video src="video/diffusion-advection-30s-en.mp4" poster="video/diffusion-advection-30s-en-poster.jpg" controls playsinline preload="none" width="720" height="1280" style="display:block;width:100%;max-width:360px;height:auto;margin:0 auto;border-radius:6px"
+  aria-label="A 30-second video: the cat Moojaboo lets a drop of tint fall into still water, where it spreads, into flowing water, where it travels, and then into both"><a href="video/diffusion-advection-30s-en.mp4">Download the video</a></video>
+```
+
+The only sound is a meow at the end.
+
+## What you can explore
+
+- **Diffusion:** the drop stays in place, grows and fades. Spreading twice as far takes four times as long.
+- **Advection:** the drop travels with the water and keeps its size.
+- **Both together:** the drop travels, spreads and fades.
+- **Which one wins:** the Péclet number compares them. Flow at 1.5 cm/s carries tint 10 cm in about 7 seconds. Real dye needs about 4 months to spread that far by diffusion alone.
+- **Dispersion and friction at the walls:** switch each on to see how the flow itself stretches the drop.
+
+## How to use it
+
+1. Tap the water, or press *Let a drop fall*. Drag to turn the view.
+2. Switch *Flow* and *Diffusion* on or off for each box.
+3. Read the graph along the box, or place the sensor and watch the tint pass it. The dashed line is the exact solution.
+4. Start from a ready case: classroom demo, real dye, friction at the walls, stream with dispersion, or groundwater.
+5. Change the flow speed, the diffusion coefficient, the dispersivity, the drop and the speed of time.
+
+## Method
+
+Each box is 36 cm long, 9 cm wide and 9 cm deep. The simulator solves the advection–diffusion equation in three dimensions on cells of 2.5 mm:
+
+$$\frac{\partial C}{\partial t} + u\frac{\partial C}{\partial x} = \nabla\cdot(D\,\nabla C)$$
+
+Here $C$ is the tint concentration, $u$ the flow speed and $D$ the diffusion coefficient. The water moves in whole cells and the remainder is kept, so the flow adds no false spreading. With dispersion on, the coefficient is $D + \alpha u$ along the flow and $D + \alpha u/10$ across it.
+
+In tests, the position and the spread of the drop matched the exact solution to three decimals. With friction at the walls, the spreading rate matched Taylor's theory for flow between plates within 2%.
+
+## Caveats
+
+- **A real drop seldom only diffuses.** Dye is often denser than water, so it sinks and curls, and small temperature differences stir the water. Neither is modelled.
+- **Real dye spreads very slowly,** with $D$ of about 5 × 10⁻⁶ cm²/s. Larger values stand for stirred water.
+- **The flow is always smooth.** In a real channel of this size, eddies start to appear above roughly 1.7 cm/s and would mix the tint much faster.
+- **"Advection only" cannot be made in a laboratory.** Real tint always diffuses at least a little.
+- **Dispersion is overstated close to the drop.** The formula holds once the tint has travelled far enough to mix across the flow.
+- **The groundwater case is clear water at seepage speed,** with no grains, sorption, decay or reactions. Do not read it as a contaminant or mine-water plume.
+
+The *Caveats* button in the simulator gives the full list, and shows which ones apply to your settings.
+
+## Licence
+
+© 2026 Abie Badhurahman – CoRE MEMC. All rights reserved. See the [licence](LICENSE.txt), [third-party notices](THIRD-PARTY-NOTICES.txt) and [citation file](CITATION.cff).

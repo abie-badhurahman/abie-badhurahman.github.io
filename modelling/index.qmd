@@ -33,3 +33,9 @@ Compare 0th order, 1st order and shrinking core kinetics on 3D pyrite, and see w
 [![](beaker-lite/beaker-lite.jpg){fig-alt="A beaker of orange mine water on a magnetic stirrer beside a pH meter" width="100%" style="max-width:720px"}](beaker-lite/index.qmd)
 
 Treat one litre of mine water in fixed steps: add lime or coagulant, stir, settle, and compare before and after with the coal mine limits. [Read more and open it](beaker-lite/index.qmd).
+
+## [Diffusion and advection in 3D](diffusion-advection/index.qmd)
+
+[![](diffusion-advection/diffusion-advection.jpg){fig-alt="Three transparent water boxes with a drop of magenta tint that spreads, travels, or does both" width="100%" style="max-width:720px"}](diffusion-advection/index.qmd)
+
+Let a drop of tint fall into still and flowing water, and switch diffusion and advection on or off. [Read more and open it](diffusion-advection/index.qmd).

@@ -1,0 +1,65 @@
+---
+title: "Difusi dan adveksi dalam 3D"
+description: "Jatuhkan setetes warna ke air diam dan air mengalir dalam 3D, lalu nyalakan atau matikan difusi dan adveksinya."
+image: ../../../modelling/diffusion-advection/diffusion-advection.jpg
+toc: true
+lang: id
+---
+
+Tetesnya melebar, terbawa arus, atau keduanya? Sekali ketuk, tetes warna yang sama jatuh ke tiga kotak air transparan: hanya difusi, hanya adveksi, dan keduanya bersama.
+
+[Buka simulator](/modelling/diffusion-advection/app/index.html){.btn .btn-primary target="_blank" role="button"}
+
+[![](../../../modelling/diffusion-advection/diffusion-advection.jpg){fig-alt="Tiga kotak air transparan dalam 3D: di kotak pertama tetes magenta melebar di tempat, di kotak kedua terbawa arus tanpa melebar, di kotak ketiga keduanya terjadi" width="100%"}](/modelling/diffusion-advection/app/index.html){target="_blank"}
+
+**Gunakan untuk memahami dan mengajarkan kedua proses ini, bukan untuk memprediksi tumpahan, uji pelacak atau plume yang nyata.** Pada demo kelas, difusinya sekitar 16.000 kali lebih cepat daripada pewarna sungguhan supaya terlihat. Tampilan simulator berbahasa Inggris.
+
+## Tonton dalam 30 detik
+
+```{=html}
+<video src="../../../modelling/diffusion-advection/video/diffusion-advection-30s-id.mp4" poster="../../../modelling/diffusion-advection/video/diffusion-advection-30s-id-poster.jpg" controls playsinline preload="none" width="720" height="1280" style="display:block;width:100%;max-width:360px;height:auto;margin:0 auto;border-radius:6px"
+  aria-label="Video 30 detik: kucing Moojaboo meneteskan warna ke air diam sehingga melebar, ke air mengalir sehingga terbawa arus, lalu keduanya"><a href="../../../modelling/diffusion-advection/video/diffusion-advection-30s-id.mp4">Unduh videonya</a></video>
+```
+
+Satu-satunya suara adalah meong di bagian akhir.
+
+## Yang bisa dijelajahi
+
+- **Difusi:** tetes tetap di tempat, melebar dan memudar. Untuk melebar dua kali lebih jauh, waktunya empat kali lebih lama.
+- **Adveksi:** tetes terbawa air dan ukurannya tetap.
+- **Keduanya:** tetes terbawa arus, melebar dan memudar.
+- **Mana yang dominan:** bilangan Péclet membandingkan keduanya. Arus 1,5 cm/s membawa warna sejauh 10 cm dalam sekitar 7 detik. Pewarna sungguhan perlu sekitar 4 bulan untuk melebar sejauh itu hanya dengan difusi.
+- **Dispersi dan gesekan dinding:** nyalakan satu per satu untuk melihat bagaimana aliran meregangkan tetesnya.
+
+## Cara memakai
+
+1. Ketuk airnya, atau tekan *Let a drop fall*. Seret untuk memutar tampilan.
+2. Nyalakan atau matikan *Flow* (aliran) dan *Diffusion* (difusi) di setiap kotak.
+3. Baca grafik di sepanjang kotak, atau letakkan sensor dan lihat warna melewatinya. Garis putus-putus adalah solusi eksak.
+4. Mulai dari kasus yang tersedia: demo kelas, pewarna sungguhan, gesekan dinding, sungai dengan dispersi, atau air tanah.
+5. Ubah kecepatan aliran, koefisien difusi, dispersivitas, ukuran tetes dan laju waktunya.
+
+## Metode
+
+Setiap kotak berukuran panjang 36 cm, lebar 9 cm dan dalam 9 cm. Simulator menyelesaikan persamaan adveksi–difusi dalam tiga dimensi pada sel 2,5 mm:
+
+$$\frac{\partial C}{\partial t} + u\frac{\partial C}{\partial x} = \nabla\cdot(D\,\nabla C)$$
+
+$C$ adalah konsentrasi warna, $u$ kecepatan aliran dan $D$ koefisien difusi. Air bergeser per sel utuh dan sisanya disimpan, sehingga aliran tidak menambah pelebaran semu. Jika dispersi dinyalakan, koefisiennya menjadi $D + \alpha u$ searah aliran dan $D + \alpha u/10$ tegak lurus aliran.
+
+Dalam pengujian, posisi dan lebar tetes cocok dengan solusi eksak sampai tiga desimal. Dengan gesekan dinding, laju pelebarannya cocok dengan teori Taylor untuk aliran di antara dua pelat, dengan selisih di bawah 2%.
+
+## Catatan penting
+
+- **Tetes sungguhan jarang hanya berdifusi.** Pewarna sering lebih berat daripada air sehingga tenggelam dan berpusar, dan beda suhu kecil ikut mengaduk air. Keduanya tidak dimodelkan.
+- **Pewarna sungguhan melebar sangat lambat,** dengan $D$ sekitar 5 × 10⁻⁶ cm²/s. Nilai yang lebih besar mewakili air yang teraduk.
+- **Alirannya selalu mulus.** Di saluran nyata seukuran ini, pusaran mulai muncul di atas sekitar 1,7 cm/s dan akan mencampur warna jauh lebih cepat.
+- **"Hanya adveksi" tidak bisa dibuat di laboratorium.** Warna sungguhan selalu berdifusi, walau sedikit.
+- **Dispersi terlalu besar di dekat titik jatuhnya tetes.** Rumusnya berlaku setelah warna terbawa cukup jauh untuk bercampur melintang aliran.
+- **Kasus air tanah adalah air jernih pada kecepatan rembesan,** tanpa butiran, sorpsi, peluruhan atau reaksi. Jangan dibaca sebagai plume pencemar atau air tambang.
+
+Tombol *Caveats* di simulator memuat daftar lengkapnya, sekaligus menunjukkan catatan yang berlaku untuk pengaturan Anda.
+
+## Lisensi
+
+© 2026 Abie Badhurahman – CoRE MEMC. Hak cipta dilindungi. Lihat [lisensi](/modelling/diffusion-advection/LICENSE.txt), [komponen pihak ketiga](/modelling/diffusion-advection/THIRD-PARTY-NOTICES.txt) dan [berkas sitasi](/modelling/diffusion-advection/CITATION.cff) (dalam bahasa Inggris).
