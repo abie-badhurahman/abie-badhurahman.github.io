@@ -1,0 +1,67 @@
+---
+title: "FloodSim Perubahan Tutupan Lahan"
+description: "Ubah tutupan lahan pada catchment 3D yang tetap menjadi hutan, perkebunan, pertanian atau permukiman, lalu lihat banjir 2D dan hidrografnya berubah."
+image: ../../../modelling/floodsim/floodsim.jpg
+toc: true
+lang: id
+---
+
+Apa yang terjadi pada banjir saat hutan hilang? Ubah tutupan lahan pada satu catchment yang tetap, dan simulator menghitung ulang banjirnya setiap kali Anda selesai menyapukan kuas. Permukiman muncul sebagai rumah 3D, dan lingkungan yang terendam berteriak "Heeelp!".
+
+[Buka FloodSim](/modelling/floodsim/app/index.html){.btn .btn-primary target="_blank" role="button"}
+
+[![](../../../modelling/floodsim/floodsim.jpg){fig-alt="Catchment 3D dengan hutan, perkebunan, lahan pertanian dan kota di tepi sungai; rumah yang terendam berteriak Heeelp" width="100%"}](/modelling/floodsim/app/index.html){target="_blank"}
+
+**Medannya buatan dan belum ada yang dikalibrasi.** Gunakan untuk menjelaskan mekanisme dan membandingkan skenario, bukan untuk desain atau peta bahaya banjir. Tampilan simulator berbahasa Inggris.
+
+## Tonton dalam 30 detik
+
+```{=html}
+<video src="../../../modelling/floodsim/video/floodsim-30s-id.mp4" poster="../../../modelling/floodsim/video/floodsim-30s-id-poster.jpg" controls playsinline preload="none" width="720" height="1280" style="display:block;width:100%;max-width:360px;height:auto;margin:0 auto;border-radius:6px"
+  aria-label="Video 30 detik: kucing Moojaboo mengubah catchment berhutan menjadi perkebunan, pertanian dan kota, lalu hujan yang sama menghasilkan puncak banjir yang lebih tinggi dan lebih cepat"><a href="../../../modelling/floodsim/video/floodsim-30s-id.mp4">Unduh videonya</a></video>
+```
+
+Satu-satunya suara adalah meong di bagian akhir.
+
+## Yang bisa dijelajahi
+
+- **Tutupan lahan dan debit puncak:** bagaimana hutan, perkebunan, pertanian dan permukiman mengubah besar dan waktu banjir untuk hujan yang sama.
+- **Letak perubahan:** perubahan yang sama di hulu dan di tepi sungai tidak menghasilkan banjir yang sama.
+- **Titik sungai mana saja:** pilih outlet, kota atau cabang sungai, atau tambahkan titik sendiri, lalu bandingkan hidrografnya.
+- **Kota:** berapa bangunan yang terendam air lebih dari 0,3 m.
+
+## Cara memakai
+
+1. Pilih tutupan lahan, lalu seret pada catchment. Di ponsel, satu jari untuk mengubah lahan dan dua jari untuk memutar dan memperbesar.
+2. Tekan *Play*, atau seret pada hidrograf untuk berpindah waktu.
+3. Pilih hidrograf dari namanya, atau pakai *Add hydrograph point* (di ponsel: *Add point*) lalu ketuk sungainya.
+4. Ubah hujan, kelompok tanah dan kebasahan awal tanah.
+5. Tekan *Keep current as reference* untuk membandingkan perubahan berikutnya dengan tutupan saat ini. Garis putus-putus menunjukkan acuannya.
+
+## Metode dan batasan
+
+Hujan jatuh merata pada sel 20 m di area seluas 4,8 km². *Curve number* SCS setiap tutupan lahan menentukan berapa banyak hujan yang melimpas, dengan nilai dari tabel USDA [TR-55](https://ehs.umich.edu/wp-content/uploads/2017/01/TR-55_curve_numbers.pdf).
+
+| Tutupan | *Curve number*, kelompok tanah C | Manning n |
+|---|---|---|
+| Hutan (*woods, good*) | 70 | 0,15 |
+| Perkebunan (*orchard or tree farm, fair*) | 76 | 0,10 |
+| Pertanian (*straight row crops, good*) | 85 | 0,05 |
+| Permukiman (kaveling 1/8 acre, sekitar 500 m², atau kurang) | 90 | 0,03 |
+
+Limpasan lalu bergerak di atas medan dengan persamaan air dangkal 2D bentuk *local inertial*, metode yang dipakai LISFLOOD-FP (Bates, Horritt dan Fewtrell, 2010; de Almeida dkk., 2012). Sel berisi bangunan menyisakan separuh luasnya untuk air dan meloloskan 30% lebarnya. Debit di suatu titik adalah aliran bersih yang keluar dari seluruh lahan di hulunya.
+
+Dalam pengujian, neraca airnya menutup dengan galat di bawah 0,001%. Untuk hujan tetap pada lereng rata, kedalamannya cocok dengan solusi gelombang kinematik dengan selisih di bawah 2%.
+
+- Urutan antartutupan lahan terutama ditentukan oleh *curve number* dan kekasaran yang dipilih. Model ini menunjukkan cara banjir bergerak, bukan membuktikan bahwa satu tutupan lebih buruk daripada yang lain.
+- Permukaan kasar memperlambat dan memperdalam air, sehingga di hutan luas genangan di atas 0,3 m bisa lebih besar daripada di permukiman.
+- Air tanah, aliran dasar, evaporasi, drainase kota, erosi dan debris tidak dimodelkan.
+- Sel 20 m tidak bisa menggambarkan selokan atau alur kecil, dan kecepatan aliran dibatasi pada kecepatan kritis.
+
+## Bedanya dengan Catchment flood sandbox
+
+[Catchment flood sandbox](../catchment-flood-sandbox/index.qmd) memakai model tangki dan peta ketinggian di atas sungai, serta mencakup pit, timbunan dan hujan beruntun. FloodSim tidak memuat tambang dan menghitung aliran dalam dua dimensi, sehingga air bisa tertahan balik, menyebar dan mengalir di antara bangunan.
+
+## Lisensi
+
+© 2026 Abie Badhurahman – CoRE MEMC. Hak cipta dilindungi. Lihat [lisensi](/modelling/floodsim/LICENSE.txt), [komponen pihak ketiga](/modelling/floodsim/THIRD-PARTY-NOTICES.txt) dan [berkas sitasi](/modelling/floodsim/CITATION.cff) (dalam bahasa Inggris).

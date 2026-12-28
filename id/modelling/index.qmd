@@ -23,6 +23,12 @@ Cat tutupan lahan, pit dan timbunan, lalu jalankan satu hujan atau lebih dan lih
 
 Ubah tutupan lahan dan ikuti airnya lewat diagram alur simpanan-aliran. [Baca selengkapnya dan buka](land-cover-change/index.qmd).
 
+## [FloodSim Perubahan Tutupan Lahan](floodsim/index.qmd)
+
+[![](../../modelling/floodsim/floodsim.jpg){fig-alt="Catchment 3D dengan hutan, perkebunan, lahan pertanian dan kota terendam yang rumahnya berteriak Heeelp" width="100%" style="max-width:720px"}](floodsim/index.qmd)
+
+Ubah lahan menjadi hutan, perkebunan, pertanian atau permukiman, lalu lihat banjir 2D dan hidrografnya berubah dalam hitungan detik. [Baca selengkapnya dan buka](floodsim/index.qmd).
+
 ## [Hukum laju oksidasi pirit](pyrite-oxidation/index.qmd)
 
 [![](../../modelling/pyrite-oxidation/pyrite-oxidation.jpg){fig-alt="Kubus dan framboid pirit 3D yang teroksidasi di samping grafik konstanta laju" width="100%" style="max-width:720px"}](pyrite-oxidation/index.qmd)
