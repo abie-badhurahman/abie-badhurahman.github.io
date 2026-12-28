@@ -3,6 +3,9 @@ title: "FloodSim of Landcover Changes"
 description: "Paint forest, plantation, agriculture or settlement on a fixed 3D catchment and watch a 2D flood and its hydrographs respond."
 image: floodsim.jpg
 toc: true
+aliases:
+  - /modelling/catchment-flood-sandbox/index.html
+  - /modelling/catchment-flood-sandbox/app/index.html
 resources:
   - app/index.html
   - video/
@@ -62,10 +65,6 @@ In tests, the water balance closed to within 0.001%. For steady rain on a plain 
 - Rough ground slows and deepens water, so forest can have more land under 0.3 m of water than settlement.
 - There is no groundwater, baseflow, evaporation, storm drainage, erosion or debris.
 - Cells of 20 m cannot show drains or small channels, and flow is capped at critical speed.
-
-## How it differs from the Catchment flood sandbox
-
-The [Catchment flood sandbox](../catchment-flood-sandbox/index.qmd) uses a tank model with a height-above-river map, and it includes pits, dumps and successive storms. FloodSim leaves mining out and solves the flow in two dimensions, so water backs up, spreads and runs between buildings.
 
 ## Licence
 

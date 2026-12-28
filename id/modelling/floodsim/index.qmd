@@ -3,6 +3,8 @@ title: "FloodSim Perubahan Tutupan Lahan"
 description: "Ubah tutupan lahan pada catchment 3D yang tetap menjadi hutan, perkebunan, pertanian atau permukiman, lalu lihat banjir 2D dan hidrografnya berubah."
 image: ../../../modelling/floodsim/floodsim.jpg
 toc: true
+aliases:
+  - /id/modelling/catchment-flood-sandbox/index.html
 lang: id
 ---
 
@@ -57,10 +59,6 @@ Dalam pengujian, neraca airnya menutup dengan galat di bawah 0,001%. Untuk hujan
 - Permukaan kasar memperlambat dan memperdalam air, sehingga di hutan luas genangan di atas 0,3 m bisa lebih besar daripada di permukiman.
 - Air tanah, aliran dasar, evaporasi, drainase kota, erosi dan debris tidak dimodelkan.
 - Sel 20 m tidak bisa menggambarkan selokan atau alur kecil, dan kecepatan aliran dibatasi pada kecepatan kritis.
-
-## Bedanya dengan Catchment flood sandbox
-
-[Catchment flood sandbox](../catchment-flood-sandbox/index.qmd) memakai model tangki dan peta ketinggian di atas sungai, serta mencakup pit, timbunan dan hujan beruntun. FloodSim tidak memuat tambang dan menghitung aliran dalam dua dimensi, sehingga air bisa tertahan balik, menyebar dan mengalir di antara bangunan.
 
 ## Lisensi
 

@@ -79,14 +79,14 @@ svg.ch{width:100%;display:block;cursor:ew-resize;touch-action:pan-y}svg.ch text{
 @media(max-width:640px){.eb{grid-template-columns:minmax(0,1fr) 5em}.eb .t{grid-column:1/3;grid-row:2}}
 </style>
 <section id="eff" class="band"><h2>Asumsi mana yang paling mengubah puncak?</h2>
-<p>Setiap baris mengubah satu asumsi saja dari asumsi sandbox, dengan lahan pilihan Anda, isi awal dan jeda yang dipilih. Angkanya adalah perubahan puncak hujan kedua.</p><div id="ef" style="margin-top:20px"></div><p id="es" style="margin-top:14px"></p></section>
+<p>Setiap baris mengubah satu asumsi saja dari model tangki dasar, dengan lahan pilihan Anda, isi awal dan jeda yang dipilih. Angkanya adalah perubahan puncak hujan kedua.</p><div id="ef" style="margin-top:20px"></div><p id="es" style="margin-top:14px"></p></section>
 <section class="band"><h2>Ke mana air hujannya pergi</h2>
 <p>Tinggi total grafik adalah isi awal ditambah hujan yang sudah turun. Semua air harus ada di salah satu warna. Kalau tidak, neracanya bocor.</p>
 <svg id="st" class="ch" height="320" role="img" aria-label="Pembagian air ke setiap simpanan dari waktu ke waktu"></svg><p id="bal" style="font-size:15px;color:var(--mut);margin-top:10px"></p></section>
 <style>#lg th{text-align:start;font-weight:600;padding:8px 14px 8px 0;border-bottom:2px solid var(--ink)}#lg td{padding:12px 14px 12px 0;border-bottom:1px solid var(--line);vertical-align:top;font-size:16px}#lg table{border-collapse:collapse;width:100%}#lg td:first-child{font-weight:700}
 @media(max-width:760px){#lg thead{display:none}#lg tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}#lg td{display:block;border:0;padding:2px 0}#lg td[data-l]::before{content:attr(data-l) ": ";font-weight:600}#lg td:first-child{font-size:19px}}</style>
 <section id="lg" class="band" style="border-top:1px solid var(--line)"><h2>Logika setiap simpanan</h2>
-<table><thead><tr><th>Simpanan</th><th>Kapan melepas air</th><th>Asumsi di Catchment flood sandbox</th><th>Akibat bila keliru</th></tr></thead><tbody id="tb"></tbody></table></section>
+<table><thead><tr><th>Simpanan</th><th>Kapan melepas air</th><th>Asumsi model tangki dasar</th><th>Akibat bila keliru</th></tr></thead><tbody id="tb"></tbody></table></section>
 <style>
 #chk{background:var(--field);color:#fff}#chk ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 48px}#chk li{font-size:17px}#chk b{display:block;font-size:20px;line-height:1.25;margin-bottom:3px}#chk li p{color:#dcebf0;margin:0}
 @media(max-width:760px){#chk ol{grid-template-columns:minmax(0,1fr)}}
@@ -104,7 +104,7 @@ svg.ch{width:100%;display:block;cursor:ew-resize;touch-action:pan-y}svg.ch text{
 </ol>
 </section>
 <section id="ref" class="band"><h2 style="color:var(--ink);font-size:24px">Cara hitung</h2>
-<p>Halaman ini memakai parameter tangki yang sama dengan Catchment flood sandbox untuk catchment 16,1 km², dengan luas tutupan lahan yang Anda atur. Letak lahan tidak memengaruhi debit di halaman ini, hanya luasnya. Semua sel dengan tutupan yang sama dianggap punya isi yang sama. Itu juga asumsi sandbox. Genangan di peta digambar dari debit di outlet, dibagi menurut luas tangkapan tiap ruas. Penelusuran lereng (0,7 jam) dan sungai (1 jam) masing-masing disederhanakan menjadi satu reservoir linear, sehingga debitnya tidak sama dengan debit di sandbox. Dua hujan masing-masing 120 mm dalam 4 jam, langkah waktu 10 menit.</p>
+<p>Halaman ini memakai parameter tangki di catatan teknisnya untuk catchment 16,1 km², dengan luas tutupan lahan yang Anda atur. Letak lahan tidak memengaruhi debit di halaman ini, hanya luasnya. Semua sel dengan tutupan yang sama dianggap punya isi yang sama. Itu juga asumsi model tangki dasar. Genangan di peta digambar dari debit di outlet, dibagi menurut luas tangkapan tiap ruas. Penelusuran lereng (0,7 jam) dan sungai (1 jam) masing-masing disederhanakan menjadi satu reservoir linear, sehingga debitnya tidak sama dengan debit model yang menghitung tiap ruas sungai. Dua hujan masing-masing 120 mm dalam 4 jam, langkah waktu 10 menit.</p>
 <p>Bila dinyalakan, dataran banjir menampung debit di atas 25 m³/s dan melepasnya setelah sungai surut. Kapasitasnya dianggap tak terbatas, jadi penurunan puncaknya adalah batas atas, bukan perkiraan. ET diambil 4 mm/hari dari tanah atas. Semua nilai ilustratif dan belum dikalibrasi.</p>
 <p>© 2026 Abie Badhurahman – CoRE MEMC. Hak cipta dilindungi.</p></section>
 <script>
@@ -116,8 +116,8 @@ const SW=[
  {k:'th',on:1,n:'Tanah atas menahan sebelum melimpas',d:'Ambang h1 dan h2 pada tangki teratas',e:'Tanah atas tanpa ambang'},
  {k:'pe',on:1,n:'Tanah atas mengisi lapisan bawah',d:'Infiltrasi dari tangki teratas ke tangki kedua',e:'Tanpa infiltrasi ke bawah'},
  {k:'ch',on:1,n:'Sungai menahan sementara',d:'Penelusuran sungai',e:'Tanpa simpanan sungai'},
- {k:'fp',on:0,n:'Dataran banjir menampung luapan',d:'Tidak ada di sandbox. Di sini kapasitasnya dianggap tak terbatas',e:'Dataran banjir ikut menampung'},
- {k:'et',on:0,n:'Tanah mengering lewat ET',d:'Tidak ada di sandbox',e:'ET 4 mm/hari dihitung'}];
+ {k:'fp',on:0,n:'Dataran banjir menampung luapan',d:'Tidak ada di model dasar. Di sini kapasitasnya dianggap tak terbatas',e:'Dataran banjir ikut menampung'},
+ {k:'et',on:0,n:'Tanah mengering lewat ET',d:'Tidak ada di model dasar',e:'ET 4 mm/hari dihitung'}];
 const BASE=Object.fromEntries(SW.map(s=>[s.k,!!s.on]));
 let O={...BASE},W=50,gap=12,NT,rain,s2,cur,ref,bas,t=0,on=false,last=0;
 function setup(){s2=6+24+gap*6;NT=s2+24+108;rain=new Array(NT).fill(0);const c=[1,2,3,4].map(i=>120*(Math.cbrt(i/4)-Math.cbrt((i-1)/4))),h=[c[3],c[1],c[0],c[2]];for(const a of[6,s2])h.forEach((v,j)=>{for(let i=0;i<6;i++)rain[a+j*6+i]=v/6})}
@@ -208,7 +208,7 @@ const all=()=>{setup();cur=sim(O);ref=sim(BASE,RX);bas=sim(BASE);$('t').max=NT-1
 $('sws').innerHTML=SW.map(s=>`<label class="sw"><input type="checkbox" id="s_${s.k}" ${s.on?'checked':''}><span><b>${s.n}</b><span>${s.d}</span></span></label>`).join('')+'<button id="rs" style="margin-top:14px">Kembali ke asumsi sandbox</button>';
 SW.forEach(s=>$('s_'+s.k).onchange=e=>{O[s.k]=e.target.checked;all()});$('rs').onclick=()=>{O={...BASE};SW.forEach(s=>$('s_'+s.k).checked=O[s.k]);all()};
 $('layer').onchange=e=>{layer=e.target.value;map3()};$('lc').onchange=e=>{if(e.target.value)cmd('preset',e.target.value);e.target.value=''};$('w').oninput=e=>{W=+e.target.value;all()};$('gap').oninput=e=>{gap=+e.target.value;all()};
-$('tb').innerHTML=[['Tanah atas','Setelah isinya melewati ambang','Ambang berbeda tiap tutupan: hutan 40 mm, lahan terbuka 5 mm','Hujan kecil tampak tidak berbahaya, atau sebaliknya selalu melimpas'],['Tanah bawah','Perlahan, setelah melewati 10 mm','Sama untuk semua tutupan lahan','Resesi terlalu cepat atau terlalu lambat'],['Air tanah','Sangat lambat. Masih terus terisi setelah hujan berhenti','Isi awal 104 mm','Aliran dasar meleset'],['Sungai','Terus-menerus, dalam hitungan jam','Reservoir linear per ruas','Waktu banjir tiba meleset'],['Dataran banjir','Setelah sungai surut','Digambar, tetapi tidak mengurangi debit','Puncak di hilir terlalu tinggi']].map(r=>`<tr><td>${r[0]}</td><td data-l="Melepas air">${r[1]}</td><td data-l="Asumsi sandbox">${r[2]}</td><td data-l="Bila keliru">${r[3]}</td></tr>`).join('');
+$('tb').innerHTML=[['Tanah atas','Setelah isinya melewati ambang','Ambang berbeda tiap tutupan: hutan 40 mm, lahan terbuka 5 mm','Hujan kecil tampak tidak berbahaya, atau sebaliknya selalu melimpas'],['Tanah bawah','Perlahan, setelah melewati 10 mm','Sama untuk semua tutupan lahan','Resesi terlalu cepat atau terlalu lambat'],['Air tanah','Sangat lambat. Masih terus terisi setelah hujan berhenti','Isi awal 104 mm','Aliran dasar meleset'],['Sungai','Terus-menerus, dalam hitungan jam','Reservoir linear per ruas','Waktu banjir tiba meleset'],['Dataran banjir','Setelah sungai surut','Digambar, tetapi tidak mengurangi debit','Puncak di hilir terlalu tinggi']].map(r=>`<tr><td>${r[0]}</td><td data-l="Melepas air">${r[1]}</td><td data-l="Asumsi dasar">${r[2]}</td><td data-l="Bila keliru">${r[3]}</td></tr>`).join('');
 $('t').oninput=e=>{stop();setT(+e.target.value)};
 function tick(n){if(!on)return;t+=Math.min(100,n-last)/1000*NT/18;last=n;if(t>=NT-1){t=NT-1;stop()}setT(t);if(on)requestAnimationFrame(tick)}
 $('play').onclick=()=>{on=!on;if(on&&t>=NT-1)t=0;$('play').textContent=on?'Jeda':'Mulai';if(on){last=performance.now();requestAnimationFrame(tick)}};

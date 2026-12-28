@@ -39,9 +39,9 @@ Video ini tanpa suara.
 
 ## Metode dan batasan
 
-Parameter tangkinya sama dengan [Catchment flood sandbox](../catchment-flood-sandbox/index.qmd) dan dijelaskan di [catatan teknisnya](../catchment-flood-sandbox/method.qmd). Di sini lereng dan sungai masing-masing disederhanakan menjadi satu reservoir linear.
+Setiap tutupan lahan punya susunan empat tangki sendiri. Persamaan dan semua parameter bawaannya ada di [catatan teknis](method.qmd). Lereng dan sungai masing-masing disederhanakan menjadi satu reservoir linear.
 
-- Debit bergantung pada luas setiap tutupan, bukan letaknya. Untuk pengaruh letak, gunakan Catchment flood sandbox.
+- Debit bergantung pada luas setiap tutupan, bukan letaknya. Untuk pengaruh letak, gunakan [FloodSim Perubahan Tutupan Lahan](../floodsim/index.qmd).
 - Semua sel dengan tutupan yang sama dianggap berisi air sama banyak, baik di punggungan maupun di dasar lembah.
 - Bila simpanan dataran banjir dinyalakan, kapasitasnya tak terbatas, sehingga penurunan puncaknya adalah batas atas.
 - Pit, timbunan, erosi dan aliran air tanah antarsel tidak dimodelkan.
