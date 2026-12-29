@@ -18,4 +18,4 @@ Penjelasan singkat mingguan tentang pertambangan dan lingkungan, bersama Moojabo
 
 [![](../../moojaboo/quiz/quiz.jpg){fig-alt="Moojaboo dengan api menyembur dari matanya di atas sebuah soal kuis" width="100%" style="max-width:720px"}](quiz/index.qmd)
 
-Lima babak, 25 soal, tujuh detik per soal. [Baca selengkapnya dan main](quiz/index.qmd).
+Lima babak, 25 soal, berpacu dengan waktu. [Baca selengkapnya dan main](quiz/index.qmd).

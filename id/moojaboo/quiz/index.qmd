@@ -1,12 +1,12 @@
 ---
 title: "Kuis Trivia Tambang bersama Moojaboo"
-description: "Lima babak trivia tambang bersama Moojaboo: 25 soal, tujuh detik per soal, dan kucing yang tidak sabaran kalau kamu salah."
+description: "Lima babak trivia tambang bersama Moojaboo: 25 soal berpacu dengan waktu, dan kucing yang tidak sabaran kalau kamu salah."
 image: ../../../moojaboo/quiz/quiz.jpg
 toc: true
 lang: id
 ---
 
-Seberapa kenal kamu dengan dunia tambang? Moojaboo bertanya, kamu punya tujuh detik, lalu ia menunjukkan pendapatnya tentang jawabanmu.
+Seberapa kenal kamu dengan dunia tambang? Moojaboo bertanya, waktu berjalan, lalu ia menunjukkan pendapatnya tentang jawabanmu.
 
 [Main kuisnya](/moojaboo/quiz/app/index.html){.btn .btn-primary target="_blank" role="button"}
 
@@ -23,7 +23,7 @@ Seberapa kenal kamu dengan dunia tambang? Moojaboo bertanya, kamu punya tujuh de
 ## Cara mainnya
 
 - Setiap babak berisi lima soal dengan empat pilihan. Jawaban benar bernilai satu poin.
-- Hitung mundurnya tujuh detik dan berhenti begitu kamu menjawab. Fitur ini bisa dimatikan di layar awal, berguna untuk soal yang perlu hitungan.
+- Kebanyakan soal memberi waktu 7 detik. Soal panjang 15 detik dan soal hitungan 20 detik. Hitung mundurnya berhenti begitu kamu menjawab, dan bisa dimatikan di layar awal.
 - Setelah menjawab, kamu mendapat penjelasan singkat, gambar atau simulasi kecil, dan sumbernya.
 - Skor terbaik tersimpan di perambanmu sendiri. Jawaban dan skormu tidak dikirim ke mana pun.
 - Tombol di bagian atas mengganti bahasa Indonesia dan Inggris.
@@ -32,7 +32,7 @@ Seberapa kenal kamu dengan dunia tambang? Moojaboo bertanya, kamu punya tujuh de
 
 - **Angka produksi adalah data 2025** dan akan berubah. Data batu bara dari Kementerian ESDM, data nikel dari USGS.
 - **"Terendah", "tertua" dan "terbesar"** berarti yang sudah dilaporkan sampai sekarang.
-- **Kadar gas pada gambar burung kenari adalah contoh.** Kenari terutama dipakai untuk memperingatkan adanya karbon monoksida.
+- **Kadar gas pada gambar burung kenari adalah contoh.** Waktu untuk karbon monoksida berasal dari uji Bureau of Mines oleh Burrell dan Seibert (1914). Kenari terutama dipakai untuk memperingatkan gas itu.
 - **Nilai pH pengendapan adalah perkiraan.** Nilainya bergeser menurut kadar dan kimia air.
 
 Menemukan kesalahan? Silakan [kirim surel](mailto:abiebadhurahman@gmail.com).
