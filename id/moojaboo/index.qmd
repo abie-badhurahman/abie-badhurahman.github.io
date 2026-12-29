@@ -12,3 +12,10 @@ lang: id
 ```
 
 Penjelasan singkat mingguan tentang pertambangan dan lingkungan, bersama Moojaboo. Unggahan baru muncul lebih dulu di Instagram: [@abie_badhurahman](https://www.instagram.com/abie_badhurahman/).
+
+
+## [Kuis Trivia Tambang bersama Moojaboo](quiz/index.qmd)
+
+[![](../../moojaboo/quiz/quiz.jpg){fig-alt="Moojaboo dengan api menyembur dari matanya di atas sebuah soal kuis" width="100%" style="max-width:720px"}](quiz/index.qmd)
+
+Lima babak, 25 soal, tujuh detik per soal. [Baca selengkapnya dan main](quiz/index.qmd).

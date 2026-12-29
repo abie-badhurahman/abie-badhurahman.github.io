@@ -1,0 +1,38 @@
+Moojaboo's Mining Trivia Quiz uses these photos and typefaces. They keep their
+own licences. All photos come from Wikimedia Commons and were cropped.
+
+PHOTOS
+
+app/ngwenya.jpg       "Ngwenya Mine" by Heather Dowd, CC BY-SA 2.0
+  https://commons.wikimedia.org/wiki/File:Ngwenya_Mine.jpg
+app/ochre-rock.jpg    "Redochre1467" by Bob Richmond, CC BY 2.0
+  https://commons.wikimedia.org/wiki/File:Redochre1467_(5985522194).jpg
+app/ochre-egypt.jpg   "Fragment of red pigment Ochre", Museo Egizio, Turin, S. 9927, CC0
+  https://commons.wikimedia.org/wiki/File:Fragment_of_red_pigment_Ochre_-_Museo_Egizio,_Turin_S_9927_p03.jpg
+app/ochre-art.jpg     "ELANDS - Detail of San rock paintings at Eland Cave" by Josep M. Gracia, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:ELANDS_-_Detail_of_San_rock_paintings_at_Eland_Cave,_South_Africa,_2017.jpg
+app/pyrite.jpg        "Pyrite from Ampliacion a Victoria Mine, Navajun" by JJ Harrison, CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Pyrite_from_Ampliaci%C3%B3n_a_Victoria_Mine,_Navaj%C3%BAn,_La_Rioja,_Spain_2.jpg
+app/berkeley.jpg      "Berkeley Pit (Butte, Montana, USA) 1" by James St. John, CC BY 2.0
+  https://commons.wikimedia.org/wiki/File:Berkeley_Pit_(Butte,_Montana,_USA)_1.jpg
+app/graphite.jpg      "Diamond and graphite without structures" by Robert M. Lavinsky, CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Diamond_and_graphite_without_structures.jpg
+app/talc.jpg          "Talc-386099" by John Krygier, public domain
+  https://commons.wikimedia.org/wiki/File:Talc-386099.jpg
+app/cempaka.jpg       "Pendulangan Tradisional Intan Cempaka 005" by Ilham Mufti Laksono, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Pendulangan_Tradisional_Intan_Cempaka_005.jpg
+
+Licence texts
+  CC BY 2.0     https://creativecommons.org/licenses/by/2.0/
+  CC BY-SA 2.0  https://creativecommons.org/licenses/by-sa/2.0/
+  CC BY-SA 3.0  https://creativecommons.org/licenses/by-sa/3.0/
+  CC BY-SA 4.0  https://creativecommons.org/licenses/by-sa/4.0/
+  CC0 1.0       https://creativecommons.org/publicdomain/zero/1.0/
+
+app/copper.jpg is a 3D render made for this quiz, not a photo.
+
+TYPEFACES (SIL Open Font License 1.1, full text in FONT-LICENSES.txt)
+
+Anton            Copyright 2020 The Anton Project Authors, https://github.com/googlefonts/AntonFont
+Inter            Copyright 2020 The Inter Project Authors, https://github.com/rsms/inter
+Space Grotesk    Copyright 2020 The Space Grotesk Project Authors, https://github.com/floriankarsten/space-grotesk

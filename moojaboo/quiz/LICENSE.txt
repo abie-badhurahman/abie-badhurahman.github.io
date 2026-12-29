@@ -1,0 +1,20 @@
+Moojaboo's Mining Trivia Quiz
+Copyright (c) 2026 Abie Badhurahman - CoRE MEMC. All rights reserved.
+
+This notice covers the files in this folder (moojaboo/quiz), except the
+third-party photos and typefaces listed in THIRD-PARTY-NOTICES.txt, which
+keep their own licences.
+
+You may open and play the quiz in your browser, use it in class, and use
+screenshots of it if you credit "Moojaboo's Mining Trivia Quiz, Abie
+Badhurahman, CoRE MEMC" and the photographers named in the quiz.
+
+Without prior written permission you may not copy, modify, redistribute, host
+or sell the code, in whole or in part, or remove this notice. Rights that
+GitHub's Terms of Service give to its users for public repositories, such as
+viewing and forking on GitHub, are not affected.
+
+The quiz is provided "as is", without warranty of any kind. It is for learning
+and fun. It is not professional advice.
+
+For permission: abiebadhurahman@gmail.com
