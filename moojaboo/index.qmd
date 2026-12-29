@@ -18,3 +18,10 @@ listing:
 ```
 
 Short weekly explainers on mining and the environment, with Moojaboo. New posts appear on Instagram first: [@abie_badhurahman](https://www.instagram.com/abie_badhurahman/).
+
+
+## [Moojaboo's Mining Trivia Quiz](quiz/index.qmd)
+
+[![](quiz/quiz.jpg){fig-alt="Moojaboo with fire shooting from his eyes above a quiz question" width="100%" style="max-width:720px"}](quiz/index.qmd)
+
+Five rounds, 25 questions, seven seconds each. [Read more and play](quiz/index.qmd).

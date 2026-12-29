@@ -1,0 +1,48 @@
+---
+title: "Moojaboo's Mining Trivia Quiz"
+description: "Five rounds of mining trivia with Moojaboo: 25 questions, seven seconds each, and a cat who does not take wrong answers well."
+image: quiz.jpg
+toc: true
+title-block-banner: false
+resources:
+  - app/
+  - LICENSE.txt
+  - THIRD-PARTY-NOTICES.txt
+  - FONT-LICENSES.txt
+  - CITATION.cff
+---
+
+How well do you know the mining world? Moojaboo asks, you have seven seconds, and he lets you know what he thinks of your answer.
+
+[Play the quiz](app/index.html#en){.btn .btn-primary target="_blank" role="button"}
+
+[![](quiz.jpg){fig-alt="Three quiz screens with Moojaboo the cat in a hard hat: a question with the countdown, a right answer, and a wrong one with fire shooting from his eyes" width="100%"}](app/index.html#en){target="_blank"}
+
+## The five rounds
+
+1. **The mining world:** canaries, a UNESCO mine, copper ore, ochre and extreme pH.
+2. **Mine water:** pyrite, the pH scale, rain on a pit, the Berkeley Pit and microbes.
+3. **Minerals around us:** pencils, the Mohs scale, karats, recycled aluminium and all the gold ever mined.
+4. **Mining in Indonesia:** nickel, the Trisakti diamond, laterite, AMDAL and coal.
+5. **Expert level:** NAG pH, pit lake layers, metal precipitation, acid potential and pyrite stoichiometry.
+
+## How it works
+
+- Each round has five questions with four choices. A right answer is worth one point.
+- The countdown is seven seconds and stops once you answer. You can switch it off on the start screen, which helps with the questions that need a calculation.
+- After each answer you get a short explanation, a picture or a small interactive, and the source.
+- Your best scores stay in your own browser. Your answers and scores are not sent anywhere.
+- The button at the top switches between English and Indonesian.
+
+## Good to know
+
+- **Production figures are for 2025** and will change. Coal comes from the Ministry of Energy and Mineral Resources, nickel from the USGS.
+- **"Lowest", "oldest" and "largest"** mean what has been reported so far.
+- **The gas levels in the canary picture are examples.** Canaries were used mainly to warn of carbon monoxide.
+- **Precipitation pH values are approximate.** They shift with concentration and water chemistry.
+
+Found a mistake? Please [email me](mailto:abiebadhurahman@gmail.com).
+
+## Licence
+
+© 2026 Abie Badhurahman – CoRE MEMC. All rights reserved. The photos and typefaces keep their own licences. See the [licence](LICENSE.txt), [third-party notices](THIRD-PARTY-NOTICES.txt), [font licences](FONT-LICENSES.txt) and [citation file](CITATION.cff).
