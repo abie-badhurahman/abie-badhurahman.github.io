@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<!-- Acid mine drainage, Fe and Mn in a river. Copyright (c) 2026 Abie Badhurahman - CoRE MEMC. All rights reserved. See ../LICENSE.txt -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Acid mine drainage, Fe and Mn in a river</title>
+<meta name="description" content="Interactive 3D river simulator of acid mine drainage. Iron, aluminium, manganese and pH spread downstream by flow and turbulent mixing while iron oxidises, forms orange floc and settles and manganese stays dissolved. Change river flow, alkalinity, AMD quality and lime, and read graphs along and across the river.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191c);--ink:light-dark(#11211f,#e8f0ee);--mut:light-dark(#4c5d5a,#a3b5b1);--line:light-dark(#d3dddb,#2c3b3e);--soft:light-dark(#eef4f3,#1a272a);--acc:light-dark(#0868b8,#5cb4f5);--a:light-dark(#7c3aed,#b794ff);--b:light-dark(#c2410c,#ff9a6b);--c:light-dark(#0b7a75,#4fd1c5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+h1{font-size:28px;line-height:1.1;margin:0;font-weight:700}h2{font-size:19px;line-height:1.2;margin:0 0 8px;font-weight:700}
+p{margin:0 0 10px;max-width:68ch}
+button,select,input{font:inherit;color:inherit}
+button,select{min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:0 13px;font-weight:500;cursor:pointer;touch-action:manipulation}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input[type=range]{width:100%;height:32px;accent-color:var(--acc);margin:0;display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+
+#app{display:grid;height:100dvh}
+#stage{position:relative;background:#dfe8ea;overflow:hidden;user-select:none;-webkit-user-select:none}
+#gl{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;cursor:pointer}
+#stage header{position:absolute;z-index:1;left:10px;top:10px;max-width:calc(100% - 90px);pointer-events:none;background:color-mix(in srgb,var(--bg) 88%,transparent);border-radius:10px;padding:8px 12px}
+#clock{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}#copy{font-size:13px}
+#msg{position:absolute;inset:45% 16px auto;text-align:center;font-weight:600;color:#11211f}
+#cam{position:absolute;right:10px;top:10px;display:grid;gap:6px;z-index:1}
+#hint{position:absolute;left:12px;bottom:12px;max-width:calc(100% - 24px);background:var(--bg);border-radius:8px;padding:6px 11px;font-size:14px;line-height:1.35}
+.tag{position:absolute;left:0;top:0;pointer-events:none;background:var(--bg);border-left:6px solid var(--k);border-radius:6px;padding:3px 10px;font-size:15px;font-weight:700;line-height:1.35;white-space:nowrap}
+#side section{padding:14px 16px;border-bottom:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.box{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.box:first-of-type{border-top:0}.box b{border-left:6px solid var(--k);padding-left:9px;line-height:1.2}
+.sw{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 10px 0 8px;font-size:15px}
+.sw[hidden]{display:none}.sw::before{content:"";flex:none;width:34px;height:20px;border-radius:10px;background:radial-gradient(circle at 10px 10px,#fff 7px,transparent 7.6px),#7d8d8a}
+.sw[aria-pressed=true]{background:var(--soft);color:var(--ink);border-color:var(--acc)}.sw[aria-pressed=true]::before{background:radial-gradient(circle at 24px 10px,#fff 7px,transparent 7.6px),var(--acc)}
+#dyes button{width:44px;padding:0;border-radius:50%;border:3px solid var(--bg);box-shadow:0 0 0 1px var(--line);background:var(--d)}#dyes button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+#drop{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#06202f);font-weight:700}
+#time{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px}
+#tabs,#tslot{display:none}
+@media(min-width:900px) and (min-height:521px){
+#app{grid-template:minmax(0,1fr)/minmax(0,1fr) 430px}#stage{grid-area:1/1}#side{grid-area:1/2;overflow-y:auto;border-left:1px solid var(--line)}}
+
+
+#chart{width:100%;height:230px;display:block}#chart text{font-size:13px;fill:var(--mut)}
+.hint{font-size:14px;color:var(--mut);margin:6px 0 8px}
+table{border-collapse:collapse;width:100%;font-size:15px}th{font-weight:600;text-align:right;padding:4px 0 4px 8px;line-height:1.2;vertical-align:bottom}td{text-align:right;padding:6px 0 6px 8px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left;padding-left:0}td:first-child{font-weight:600;line-height:1.2}td:first-child::before{content:"";display:inline-block;width:12px;height:4px;border-radius:2px;background:var(--k);margin-right:7px;vertical-align:middle}
+.ctl{display:grid;gap:10px}.ctl label{display:block;font-size:15px}.ctl output{float:right;font-weight:600;font-variant-numeric:tabular-nums}.ctl select{width:100%;margin-top:3px}
+.off{opacity:.45}
+summary{min-height:44px;display:flex;align-items:center;font-weight:700;font-size:19px;cursor:pointer}summary::before{content:"+";width:22px}details[open] summary::before{content:"–"}
+
+#side .cav h2{display:block}ul{margin:0 0 10px;padding-left:20px}li{margin-bottom:6px;font-size:15px;line-height:1.4}.cav{background:light-dark(#fff6dc,#2b2614)}
+dialog{border:0;border-radius:12px;padding:0;background:var(--bg);color:var(--ink);width:min(640px,calc(100vw - 24px));max-height:min(84dvh,720px)}dialog::backdrop{background:#0009}dialog>div{padding:18px 20px;overflow-y:auto;max-height:min(84dvh,720px)}dialog h2{font-size:22px}dialog h3{font-size:17px;margin:14px 0 4px}
+
+@media(max-width:899px),(max-height:520px){
+html,body{overflow:hidden;overscroll-behavior:none}
+#app{grid-template:minmax(0,1fr) auto clamp(226px,37dvh,350px) auto/minmax(0,1fr)}
+#app.shut{grid-template-rows:minmax(0,1fr) auto 0 auto}#app.shut #side{visibility:hidden}
+#stage{grid-area:1/1}#tslot{grid-area:2/1;display:block;padding:4px 10px;border-top:1px solid var(--line)}#time{margin:0!important}
+#side{grid-area:3/1;overflow-y:auto;overscroll-behavior:contain;border-top:1px solid var(--line)}
+#tabs{grid-area:4/1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+#tabs button{border:0;border-radius:0;min-height:50px;padding:0 2px;font-size:15px;font-weight:600;color:var(--mut);border-top:3px solid transparent;background:none}#tabs button[aria-pressed=true]{color:var(--acc);border-top-color:var(--acc)}
+#side section{display:none;padding:10px 12px;border:0}
+#app[data-tab=drop] .s-d,#app[data-tab=graph] .s-g,#app[data-tab=num] .s-n,#app[data-tab=set] .s-s{display:block}
+#side h2{font-size:16px;margin-bottom:4px}.box{padding:3px 0;border:0}.box b{font-size:15px}.sw{padding:0 8px 0 6px;gap:6px;font-size:14px}
+.s-d+.s-d{padding-top:0!important}.s-d h2{display:none}.box .sw{min-height:42px}#dyes{gap:9px}#dyes button{width:38px;min-height:38px}
+#gk{flex:1 1 90px!important;padding:0 6px}#stage header{padding:3px 9px 4px;left:0;top:0;right:0;max-width:none;border-radius:0}h1{font-size:16px}#clock,#copy{display:inline;font-size:13px}#stage header{line-height:1.3}#clock:not(:empty)::after{content:' · '}
+#cam{right:8px;top:auto;bottom:6px;display:flex}#cam button{padding:0 9px;font-size:13px;min-height:40px;opacity:.94}#hint{font-size:13px;padding:4px 9px;left:8px;bottom:52px}.tag{font-size:13px;padding:1px 7px}#chart{height:176px}
+}
+@media(max-height:520px) and (orientation:landscape){
+#app,#app.shut{grid-template:minmax(0,1fr) auto auto/minmax(0,1fr) min(46vw,380px)}#app.shut{grid-template-columns:minmax(0,1fr) 220px}
+#stage{grid-area:1/1/4/2}#side{grid-area:1/2;border-top:0;border-left:1px solid var(--line)}#tslot{grid-area:2/2;border-left:1px solid var(--line)}#tabs{grid-area:3/2;border-left:1px solid var(--line)}#tabs button{font-size:14px;min-height:44px}}
+
+:root{--al:light-dark(#1f6fb8,#7db8f2);--fe:light-dark(#b3541e,#ff9d5c);--mn:light-dark(#7a2ea6,#d09bf5);--fl:light-dark(#d98a1f,#f2b04a);--f2:light-dark(#2f7f8f,#6cc3d3);--bd:light-dark(#6b4a33,#b48a6c);--ph:light-dark(#c22f2f,#ff8a80);--p2:light-dark(#1d7a52,#63d09c);--p3:light-dark(#2b62b0,#86b6f5)}
+[hidden]{display:none!important}#gl{cursor:grab}
+#leg{position:absolute;left:10px;bottom:10px;background:var(--bg);border-radius:10px;padding:7px 14px;font-size:14px;z-index:1;pointer-events:none;width:320px;max-width:calc(100% - 20px)}#leg .k{display:flex;align-items:center;gap:5px;flex-wrap:wrap}#leg .k{gap:3px 12px}#leg .k span{white-space:nowrap}#leg i{display:inline-block;width:13px;height:13px;border-radius:4px;margin-right:5px;vertical-align:-2px}#leg .bar{height:12px;border-radius:4px;margin:4px 0 2px}#leg .tk{position:relative;height:18px;font-size:13px}#leg .tk span{position:absolute;transform:translateX(-50%);white-space:nowrap}#leg .tk span:first-child{transform:none}#leg .tk span:last-child{transform:translateX(-85%)}
+.tag{border-left:0;font-size:14px;font-weight:600;padding:2px 8px}.tag.q{background:none;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;font-size:14px}.tag.w{font-size:12px;padding:1px 6px;background:#11211f;color:#fff}.tag.s{background:#ffd23f;color:#11211f}
+td:first-child::before{background:var(--k)}#num td:first-child{font-size:15px}
+#wh,#gk,#fs{max-width:100%}
+.ch{width:100%;height:210px;display:block}.ch.eh{height:330px}.ch text{font-size:13px;fill:var(--mut)}:root{--sc:light-dark(#7a1e8c,#d79be6)}.mt{font-size:14px}.mt th{font-size:13px;padding-left:5px}.mt td{padding-left:5px}
+@media(min-width:900px) and (min-height:521px){#app{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 430px}#stage{grid-area:1/1/3/2}#side{grid-area:2/2}#tabs{grid-area:1/2;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-left:1px solid var(--line);border-bottom:1px solid var(--line)}#tabs button{border:0;border-radius:0;padding:0;font-size:15px;font-weight:600;color:var(--mut);background:none;border-bottom:3px solid transparent}#tabs button[aria-pressed=true]{color:var(--acc);border-bottom-color:var(--acc)}}#chart.eh{height:330px}
+@media(max-width:899px),(max-height:520px){#cam button{padding:0 7px!important}#leg{left:8px;bottom:52px;width:230px;padding:4px 10px;font-size:13px}#leg .k{font-size:12px}#leg:has(.k){width:auto}#clock,#copy{font-size:12px!important}#gk{flex:1 1 100%!important}#chart{height:160px}#chart.eh,.ch.eh{height:270px}.ch{height:170px}#tabs{grid-template-columns:repeat(5,minmax(0,1fr))!important}#tabs button{font-size:14px!important}#app[data-tab=mix] .s-m{display:block}.tag{font-size:12px}#views button{padding:0 9px;font-size:14px;min-height:40px}#side section.cav{padding-top:10px!important}#wh{flex:1 1 90px!important}}
+</style>
+</head>
+<body>
+<main id="app" data-tab="drop">
+<div id="stage">
+<canvas id="gl" tabindex="0" aria-label="A river in 3D with a coal mine on its bank. Acid mine drainage enters on the left. Tap the river to move the sensor. Drag to turn the view."></canvas>
+<header><h1>Acid mine drainage, Fe and Mn in a river</h1><div id="clock"></div><div id="copy">© 2026 Abie Badhurahman – CoRE MEMC</div></header>
+<div id="tags"></div><div id="msg">Filling the river…</div>
+<div id="cam"><button id="vr">Reset view</button><button id="vt">From above</button><button id="vm">See the mine</button><button id="cv">Caveats</button></div>
+<div id="leg"></div>
+</div>
+<div id="side">
+<section class="s-d"><h2>What to show on the river</h2><div class="row" id="views" role="group" aria-label="What to show"></div></section>
+<section class="s-d"><h2>Switch the processes</h2><div class="row"><button id="flo" class="sw" aria-pressed="true">Advection</button><button id="tur" class="sw" aria-pressed="true">Diffusion</button><button id="rea" class="sw" aria-pressed="true">Reactions</button><button id="amd" class="sw" aria-pressed="true">AMD inflow</button></div>
+<div id="time" style="margin-top:12px"><button id="play">Pause</button><select id="spd" aria-label="Time speed"><option value="60">1 min per second</option><option value="300" selected>5 min per second</option><option value="1200">20 min per second</option></select><button id="again">Restart</button></div></section>
+<section class="s-g"><div class="row" style="margin-bottom:6px"><select id="gk" aria-label="Graph" style="flex:1 1 100%"><option value="x">Fe, Al and Mn along the river</option><option value="c">Advection, diffusion and both</option><option value="p">pH along the river</option><option value="r">Fe, Al and Mn left, against mixing only</option><option value="w">Where the iron goes</option><option value="ef">Eh–pH diagram, iron</option><option value="em">Eh–pH diagram, manganese</option><option value="z">Across the river at the sensor</option><option value="t">Fe, Al and Mn at the sensor, over time</option></select>
+<select id="wh" aria-label="Position across the river" style="flex:1 1 150px"><option value="0">At the AMD bank</option><option value="m">Average across the river</option><option value="1">At the far bank</option></select><select id="fs" aria-label="Iron solids in the diagram" style="flex:1 1 100%"><option value="b" selected>Solids: Fe(OH)₃, jarosite, schwertmannite</option><option value="0">Solids: Fe(OH)₃ only, as in the river model</option><option value="j">Solids: Fe(OH)₃ and jarosite</option><option value="s">Solids: Fe(OH)₃ and schwertmannite</option></select><button id="lm" class="sw" aria-pressed="true">Limits</button></div>
+<svg id="chart" role="img" aria-label="Graph of water quality in the river"></svg><p class="hint" id="gh"></p>
+<div class="ctl"><label>Sensor, distance downstream<output id="So"></output><input type="range" id="S" min="0.02" max="2.98" step="0.02" value="1"></label></div></section>
+<section class="s-m"><h2>Mix the starting AMD with the starting river</h2><p class="hint" style="margin-top:0">A beaker test: only the two starting waters, no distance and no settling.</p>
+<div class="ctl"><label>Mixing ratio<output id="Mo"></output><input type="range" id="MF" min="0" max="100" step="0.5"></label></div><button id="mr" style="margin:4px 0 10px">Use the river’s own ratio</button>
+<select id="mk" aria-label="Mixing graph" style="width:100%"><option value="ph">pH against mixing ratio</option><option value="eh">Eh against mixing ratio</option><option value="me">Fe, Al and Mn against mixing ratio</option></select>
+<svg id="mx1" class="ch" role="img" aria-label="Graph against mixing ratio"></svg><p class="hint" id="mh"></p>
+<table class="mt"><thead><tr><th>mg/L, Eh in V</th><th>Start river</th><th>Just mixed</th><th>Fe²⁺ oxidised</th><th>Start AMD</th></tr></thead><tbody id="mt"></tbody></table>
+<div class="row" style="margin-top:14px"><select id="me" aria-label="Metal in the mixing diagram" style="flex:1 1 100%"><option value="ef">Eh–pH path of the mixture, iron</option><option value="em">Eh–pH path of the mixture, manganese</option></select><select id="ms" aria-label="Iron solids" style="flex:1 1 100%;max-width:100%"><option value="b" selected>Solids: Fe(OH)₃, jarosite, schwertmannite</option><option value="0">Solids: Fe(OH)₃ only, as in the river model</option><option value="j">Solids: Fe(OH)₃ and jarosite</option><option value="s">Solids: Fe(OH)₃ and schwertmannite</option></select></div>
+<svg id="mx2" class="ch eh" role="img" aria-label="Eh–pH diagram with the mixing path"></svg><p class="hint" id="mg"></p></section>
+<section class="s-n"><h2 id="nh"></h2><table><thead><tr><th>At the sensor</th><th>AMD bank</th><th>Middle</th><th>Far bank</th></tr></thead><tbody id="num"></tbody></table><p class="hint" id="cmp" style="font-size:16px;color:var(--ink);margin-top:12px"></p></section>
+<section class="s-d s-n cav"><h2>Caveats for these settings</h2><ul id="now"></ul><button id="cv2">All caveats</button></section>
+<section class="s-s"><h2>Parameters</h2><div class="ctl">
+<label>Start from a case<select id="case"></select></label>
+<label>River flow<output></output><input type="range" id="Q" min="-0.3" max="1.7" step="0.02"></label>
+<label>AMD flow<output></output><input type="range" id="Qa" min="-2" max="0.5" step="0.02"></label>
+<label>River alkalinity<output></output><input type="range" id="alk" min="1" max="150" step="1"></label>
+<label>River pH<output></output><input type="range" id="pHr" min="4.5" max="8.4" step="0.1"></label>
+<label>AMD pH<output></output><input type="range" id="pHa" min="2.2" max="6" step="0.1"></label>
+<label>AMD iron, total dissolved<output></output><input type="range" id="fe" min="0" max="300" step="1"></label>
+<label>Share of that iron as Fe²⁺<output></output><input type="range" id="sh" min="0" max="1" step="0.05"></label>
+<label>AMD manganese<output></output><input type="range" id="mn" min="0" max="60" step="0.5"></label>
+<label>AMD aluminium<output></output><input type="range" id="al" min="0" max="100" step="1"></label>
+<label>Lime mixed into the AMD<output></output><input type="range" id="lime" min="0" max="600" step="5"></label>
+<label>Sideways mixing, β<output></output><input type="range" id="be" min="0.1" max="2" step="0.05"></label>
+<label>Iron oxidation speed<output></output><input type="range" id="kf" min="0" max="2" step="0.05"></label>
+<label>Manganese removal by the bed<output></output><input type="range" id="km" min="0" max="20" step="0.5"></label>
+<label>Floc settling speed<output></output><input type="range" id="ws" min="0" max="0.6" step="0.01"></label>
+</div></section>
+<section class="s-s"><details><summary>How it works</summary>
+<p><b>River.</b> 3 km long and 20 m wide. Depth and speed follow from the flow with Manning’s equation (slope 0.0008, n = 0.035). The water is mixed over its depth; the page solves transport along and across the river on 240 × 20 cells.</p>
+<p><b>Advection</b> carries everything downstream at the river speed. <b>Turbulent mixing</b> spreads it sideways with ε = β·h·u*, where h is depth and u* is shear velocity. β is about 0.15 in straight channels and 0.6 or more in natural bends (Fischer et al., 1979). <b>Molecular diffusion</b> is about 7 × 10⁻¹⁰ m²/s, tens of millions of times weaker.</p>
+<p><b>Diffusion only</b> stops the river and lets AMD spread along it from the inlet, where it fills the whole width, with the same ε. The clock then runs in days, because spreading over a distance L takes about L²/2ε.</p><p><b>pH</b> is not mixed directly. The page mixes alkalinity, CO₂, iron, aluminium and sulfate, then solves the acid–base balance in every cell, with ferric hydroxide (log K 4.891) and aluminium hydroxide (log K 10.8) allowed to form. It was checked against PHREEQC for 66 mixtures: pH agreed within 0.15.</p>
+<p><b>Iron.</b> Fe²⁺ + ¼O₂ + 2½H₂O → Fe(OH)₃ + 2H⁺. Rate = k·[Fe²⁺]·[OH⁻]²·pO₂ with k = 8 × 10¹³ (Stumm and Morgan), so one pH unit changes it 100 times. Fe³⁺ drops out once pH passes about 3.5. The floc then settles on the bed.</p>
+<p><b>Aluminium.</b> Al³⁺ + 3H₂O → Al(OH)₃ + 3H⁺. No oxidation is needed, so white floc forms as soon as pH rises to about 5. It releases acid while it forms, which holds the pH near 4.5–5.</p><p><b>Manganese.</b> Mn²⁺ + ½O₂ + H₂O → MnO₂ + 2H⁺. First-order rate 1.7 × 10⁻⁵ per second at pH 7.5, rising about 6 times per pH unit and zero below pH 6.2. This follows laboratory tests with mine-affected streambed sediment from Pinal Creek, Arizona.</p>
+<p><b>Eh–pH diagrams</b> show which form of the metal is stable at equilibrium, for the iron, manganese, sulfate and inorganic carbon at the sensor. Constants come from the PHREEQC database: ferric hydroxide (amorphous), siderite and pyrite for iron; pyrolusite, manganite, hausmannite, Mn(OH)₂ and rhodochrosite for manganese. The river Eh is calculated from Fe²⁺ and Fe³⁺, against the standard hydrogen electrode.</p><p><b>Gases.</b> Oxygen enters and CO₂ leaves through the surface at the O’Connor–Dobbins rate.</p></details></section>
+</div>
+<div id="tslot"></div>
+<nav id="tabs" aria-label="Panels"><button data-t="drop">River</button><button data-t="graph">Graph</button><button data-t="mix">Mixing</button><button data-t="num">Numbers</button><button data-t="set">Settings</button></nav>
+<dialog id="dlg" aria-labelledby="dh"><div><h2 id="dh">Caveats</h2><p>Use this to understand and teach how AMD behaves in a river. Do not use it for a permit, a mixing-zone study or a compliance decision. Those need site data and a calibrated model.</p>
+<h3>Chemistry</h3><ul><li><b>Aluminium forms one solid, amorphous Al(OH)₃</b> (log K 10.8). Real AMD often forms basaluminite, which lets less Al stay dissolved near pH 4.5. Fluoride and organic matter can keep Al dissolved. Sulfate stays at 900 mg/L whatever Al you choose.</li><li><b>No schwertmannite, jarosite, adsorption or organic complexes.</b> Iron solids are one amorphous ferric hydroxide. In peat water, organic matter can keep iron dissolved.</li><li><b>Iron oxidation speed is uncertain by orders of magnitude.</b> Field constants at UK mine discharges were about 3 to 300 times the default. Below about pH 4, bacteria control the rate, and they are not modelled. Use the slider to test the range.</li><li><b>Manganese removal is the least certain part.</b> The rate comes from sediment tests, not from open water. Without a coated, biologically active bed it can be close to zero.</li><li><b>Very high lime doses</b> would also form Fe(OH)₂ and Mn(OH)₂ directly, which is not modelled. Water stays at 25 °C.</li></ul>
+<h3>Eh–pH diagrams</h3><ul><li><b>They show equilibrium, not speed.</b> River water is seldom at redox equilibrium, so one “Eh of the water” does not really exist. The gap between the red and blue lines is that disequilibrium.</li><li><b>Compare with field readings carefully.</b> A meter with an Ag/AgCl electrode reads about 0.2 V lower than the values here. In water with little iron, field Eh is hard to interpret.</li><li><b>The fields depend on concentration</b> and on the solids allowed. Goethite is left out; it would replace all the other iron(III) solids, but it forms slowly.</li><li><b>Schwertmannite has no single solubility.</b> The diagram uses log K 18.0 ± 2.5 for Fe₈O₈(OH)₆SO₄ (Bigham et al., 1996). Other studies report values from about 6 to 40, with different formulas. In mine drainage it usually forms at pH 2.8–4.5; the wider field here is only what the constant allows.</li><li><b>Jarosite</b> is the potassium form (log K −9.21) with K⁺ set at 10⁻⁴ mol/L, about 4 mg/L. It also forms slowly.</li><li><b>The river and the mixing table use only Fe(OH)₃.</b> With jarosite or schwertmannite, less Fe³⁺ would stay dissolved at low pH.</li></ul>
+<h3>Mixing tab</h3><ul><li><b>“Fe²⁺ oxidised” is the end point, not a time.</b> It assumes enough oxygen and that CO₂ stays in the water. If CO₂ escapes, pH ends higher.</li><li><b>Net alkalinity</b> is alkalinity minus the acidity of H⁺, Fe²⁺, Fe³⁺ and Al. Mn acidity is not counted.</li></ul>
+<h3>River</h3><ul><li><b>Uniform straight channel.</b> The bends you see are for looks. Pools, riffles, tributaries, groundwater and dead zones are left out.</li><li><b>The river is drawn far wider than true scale,</b> so that you can see across it.</li><li><b>The AMD joins as a strip along its bank.</b> Jet mixing at the outfall and sinking of denser water are not modelled.</li><li><b>Spreading along the river is left out.</b> It matters for a short pulse, not for a steady inflow, so a pulse here keeps too sharp an edge.</li><li><b>Flow is steady.</b> Rain, first flush and floc stirred up again in floods are not included.</li></ul>
+<h3>Limits</h3><ul><li><b>No aluminium limit is drawn,</b> because Decree 113/2003 does not set one for coal mining. Dissolved Al is still harmful to fish, often well below 1 mg/L.</li><li><b>The dashed limits are for mine effluent,</b> not for river water: Fe 7 mg/L, Mn 4 mg/L, pH 6–9 (Indonesia, coal mining, Decree 113/2003). River-water standards are much stricter. Check which rule applies to your site today.</li><li><b>The limits are for total metal.</b> The graph shows dissolved metal unless it says floc.</li></ul>
+<button id="dx">Close</button></div></dialog>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script>
+{
+/* ---------- chemistry, 25 °C. Concentrations in mol/L ---------- */
+const K1=10**-6.35,K2=10**-10.33,KW=1e-14,KS4=10**-1.99,KFS=10**4.04,H1=10**-2.19,H2=10**-5.67,H4=10**-21.6,KFE=10**4.891,O2S=2.58e-4,CO2S=1.36e-5;
+/* A = alkalinity counted as if every Fe(III) and Al were already a hydroxide, so it does not change when they precipitate */
+/* g: activity coefficient of a singly charged ion (Davies), from sulfate */
+const gam=s=>{const I=.001+3*s,r=Math.sqrt(I);return 10**(-.509*(r/(1+r)-.3*I))};
+let fD=0; /* dissolved Fe(III) found by the last call */
+let gS=-1,g=1,g2,g3,k1,k2a,a1,a2,a4,aS,kfe,kh,koh; /* constants for the current sulfate level */
+function ion(s4){if(Math.abs(s4-gS)<1e-6+.004*s4)return;gS=s4;g=gam(s4);g2=g**4;g3=g**9;k1=K1/g;k2a=K2/g2*g;a1=H1*g3/g2;a2=H2*g3/g;a4=H4*g3/g;aS=KFS*g3*g2/g;kfe=KFE/g3;kh=g2/(KS4*g);koh=KW/g;b1=1e-5*g3/g2;b2=10**-10.1*g3/g;b3=10**-16.9*g3;b4=10**-22.7*g3/g;bS=10**3.5*g3*g2/g;bT=1e5*g3*g2*g2/g;kal=10**10.8/g3}
+let dB=0,fA=0,aD=0; /* fA: activity of Fe3+; aD: dissolved Al found by the last call */
+/* Al(OH)3 amorphous, log K 10.8; hydrolysis and sulfate complexes from phreeqc.dat */
+let b1,b2,b3,b4,bS,bT,kal;
+/* dissolved part of a metal that hydrolyses: charge it carries (against its hydroxide), and the slope of that charge */
+let mT=0,mC=0,mS=0,mF=0;
+function met(tot,sat,c3,x1,x2,x3,x4){const sum=c3+x1+x2+x3+x4,w=3*c3+2*x1+x2-x4,w2=9*c3+4*x1+x2+x4;let f=sat;if(sat*sum>tot){f=tot/sum;mS=tot*Math.max(0,w2/sum-w*w/sum/sum)}else mS=f*w2;mT=f*sum;mC=f*w;mF=f}
+function bal(p,ct,f3,s4,al){const h=Math.exp(-2.302585093*p),d=h*h+k1*h+k1*k2a,hc=ct*k1*h/d,c3=ct*k1*k2a/d,oh=koh/h,hf=h/g,s=s4/(1+h*kh),hs=s4-s,h3=h*h*h;
+ met(f3,kfe*h3,1+aS*s,a1/h,a2/h/h,0,a4/h3/h);fD=mT;fA=mF*g3;let q=mC,ds=mS;aD=0;if(al>0){met(al,kal*h3,1+bS*s+bT*s*s,b1/h,b2/h/h,b3/h3,b4/h3/h);aD=mT;q+=mC;ds+=mS}
+ const c2=ct-hc-c3;dB=2.303*((hc*c2+hc*c3+4*c2*c3)/ct+oh+hf+hs*s/s4+ds);return hc+2*c3+oh-hf-hs-q}
+function solve(A,ct,f3,s4,al,p0){ion(s4);let lo=1.5,hi=12.5,p=p0;for(let i=0;i<50;i++){const v=bal(p,ct,f3,s4,al)-A;if(v>0)hi=p;else lo=p;let n=dB>0?p-v/dB:0;if(!(n>lo&&n<hi)||(i>4&&i%2))n=(lo+hi)/2; /* the bisection steps stop Newton from cycling where a solid starts to form */ const e=Math.abs(n-p);p=n;if(e<2e-3)break}return p}
+const MF=55.845e3,MA=26.982e3,MM=54.938e3,MS=96.06e3; /* mg per mol */
+/* water from what you measure in the field: pH, alkalinity (mg/L CaCO3), Fe(II), Fe(III), Al, Mn, SO4 in mg/L; lime in mg/L CaCO3 equivalent */
+function water(o){const h=10**-o.pH,s=o.so4/MS;ion(s);const f3=o.fe3/MF,at=(o.al||0)/MA,al=(o.alk||0)/5e4;let ct=CO2S;if(al>0){const d=h*h+k1*h+k1*k2a;ct=Math.max(1e-6,(al-KW/h+h)*d/(k1*h+2*k1*k2a))}
+ const A=bal(o.pH,ct,f3,s,at)+(o.lime||0)/5e4;return{A,ct,f2:o.fe2/MF,f3,al:at,m2:o.mn/MM,s,o2:o.o2??O2S}}
+/* rates per second */
+const kFe=(pH,o2,x)=>8e13/60*10**(2*(Math.min(pH,8)-14))*.21*o2/O2S*x;
+const kMn=(pH,x)=>pH<6.2?0:1.7e-5*10**(.8*(Math.min(pH,9.5)-7.5))*x;
+
+const $=i=>document.getElementById(i),cl=(v,a=0,b=1)=>v<a?a:v>b?b:v,mix=(a,b,k)=>a+(b-a)*k,ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)};
+const small=matchMedia('(max-width:899px),(max-height:520px)'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const NX=240,NZ=20,N=NX*NZ,LX=3000,WD=20,DX=LX/NX,DZ=WD/NZ;
+const CASES={coal:['Coal mine AMD into a clean river',{Q:6,Qa:.4,alk:40,pHr:7.2,pHa:3.2,fe:80,sh:.8,mn:12,al:15,lime:0}],dry:['Dry season, little dilution',{Q:1.5,Qa:.4,alk:40,pHr:7.2,pHa:3.2,fe:80,sh:.8,mn:12,al:15,lime:0}],wet:['Wet season, high river flow',{Q:30,Qa:1,alk:25,pHr:7,pHa:3.6,fe:40,sh:.7,mn:7,al:8,lime:0}],soft:['Peat river with almost no alkalinity',{Q:6,Qa:.4,alk:2,pHr:5,pHa:3.2,fe:80,sh:.8,mn:12,al:15,lime:0}],lime:['Lime mixed into the AMD',{Q:6,Qa:.4,alk:40,pHr:7.2,pHa:3.2,fe:80,sh:.8,mn:12,al:15,lime:220}],adv:['Advection only',{Q:6,Qa:.4,alk:40,pHr:7.2,pHa:3.2,fe:80,sh:.8,mn:12,al:15,lime:0,tur:false}],dif:['Diffusion only, still water',{Q:6,Qa:.4,alk:40,pHr:7.2,pHa:3.2,fe:80,sh:.8,mn:12,al:15,lime:0,flow:false}]};
+const BASE={be:.6,kf:1,km:1,ws:.12,flow:true,tur:true,rea:true},P={...CASES.coal[1],...BASE};
+let on=true,play=true,simT=0,since=0,view='real',dirty=true,hist=[],R0,Aw,h,u,us,eps,k2;
+const F={};for(const k of['A','ct','f2','f3','m2','m4','o2','s','t','pH','d3','al','da','bf','bm','ba'])F[k]=new Float64Array(N);const KEY=['A','ct','f2','f3','m2','m4','o2','s','t','al'];
+function setup(){const Q=P.Q+(on?P.Qa:0);h=(Q*.035/(WD*Math.sqrt(8e-4)))**.6;u=Q/WD/h;us=Math.sqrt(9.81*h*8e-4);eps=P.tur?P.be*h*us:7e-10;k2=P.flow?3.93*Math.sqrt(u)/h**1.5/86400:.5/h/86400;
+ R0={...water({pH:P.pHr,alk:P.alk,fe2:0,fe3:0,al:0,mn:0,so4:10}),m4:0,t:0};Aw={...water({pH:P.pHa,fe2:P.fe*P.sh,fe3:P.fe*(1-P.sh),mn:P.mn,al:P.al,so4:900,lime:P.lime,o2:O2S*.4}),m4:0,t:1};R0.pH=P.pHr}
+function fresh(){setup();for(const k of KEY)F[k].fill(R0[k]);F.pH.fill(P.pHr);F.d3.fill(0);F.da.fill(0);F.ba.fill(0);F.bf.fill(0);F.bm.fill(0);simT=0;since=0;hist=[];dirty=true}
+const cp=new Float64Array(NZ);
+/* one step moves the water by exactly one cell, so the flow itself causes no false spreading */
+function step(){if(!P.flow)return still();const dt=DX/u;if(since>1.3*LX/u+4000){simT+=dt;since+=dt;return} /* steady, nothing changes any more */
+ const f=on?P.Qa/(P.Q+P.Qa)*NZ:0,r=eps*dt/DZ/DZ;
+ for(const k of KEY){const a=F[k];a.copyWithin(NZ,0,N-NZ);for(let j=0;j<NZ;j++){const w=cl(f-j);a[j]=Aw[k]*w+R0[k]*(1-w)}}
+ F.pH.copyWithin(NZ,0,N-NZ);for(let j=0;j<NZ;j++)F.pH[j]=F.pH[NZ+j];
+ /* sideways mixing, implicit */
+ if(r>1e-9){for(let j=0;j<NZ;j++){const b=1+r*(j&&j<NZ-1?2:1);cp[j]=-r/(b+r*(j?cp[j-1]:0))}
+  for(const k of KEY){const a=F[k];for(let i=0;i<NX;i++){const o=i*NZ;for(let j=0;j<NZ;j++){const b=1+r*(j&&j<NZ-1?2:1);a[o+j]=j?(a[o+j]+r*a[o+j-1])/(b+r*cp[j-1]):a[o]/b}for(let j=NZ-2;j>=0;j--)a[o+j]-=cp[j]*a[o+j+1]}}}
+ react(dt)}
+function react(dt){const{A,ct,f2,f3,m2,m4,o2,s,t,pH,d3,al,da,bf,bm,ba}=F,g=1-Math.exp(-k2*dt),st=P.rea?1-Math.exp(-P.ws/1000/h*dt):0,lag=on?1-Math.exp(-dt/600):0; /* the stain stays when the AMD stops */
+ for(let q=0;q<N;q++){if(t[q]<1e-5){pH[q]=P.pHr;d3[q]=0;da[q]=0;ba[q]*=1-lag;bf[q]*=1-lag;bm[q]*=1-lag;continue}
+  let p=q<NZ||!P.rea||!P.flow?solve(A[q],ct[q],f3[q],s[q],al[q],pH[q]):pH[q];pH[q]=p;d3[q]=fD;da[q]=aD;let fe=0,mn=0,ax=0;
+  if(P.rea){const n=Math.min(P.flow?6:14,Math.ceil(kFe(p,o2[q],P.kf)*dt/.5)||1),e=dt/n;for(let i=0;i<n;i++){let x=f2[q]*(1-Math.exp(-kFe(p,o2[q],P.kf)*e));x=Math.min(x,o2[q]*3.6);const y=m2[q]*(1-Math.exp(-kMn(p,P.km)*e));f2[q]-=x;f3[q]+=x;m2[q]-=y;m4[q]+=y;A[q]-=2*x+2*y;o2[q]-=x/4+y/2;if(o2[q]<0)o2[q]=0;if(n>1&&i<n-1)p=solve(A[q],ct[q],f3[q],s[q],al[q],p)}
+   p=pH[q]=solve(A[q],ct[q],f3[q],s[q],al[q],p);d3[q]=fD;da[q]=aD;o2[q]+=(O2S-o2[q])*g;const c2=ct[q]/(1+K1/10**-p*(1+K2/10**-p));if(p<8.3)ct[q]-=(c2-CO2S)*g*.9;
+   const fl=Math.max(0,f3[q]-d3[q]);fe=fl*st;f3[q]-=fe;mn=m4[q]*st;m4[q]-=mn;ax=Math.max(0,al[q]-da[q])*st;al[q]-=ax}
+  /* deposit in g of metal per m² per day */
+  bf[q]+=(fe*MF*h/dt*86400-bf[q])*lag;bm[q]+=(mn*MM*h/dt*86400-bm[q])*lag;ba[q]+=(ax*MA*h/dt*86400-ba[q])*lag}
+ simT+=dt;since+=dt}
+/* still water: nothing is carried, AMD held across the inlet section spreads along the river by mixing alone */
+let dtS=3600;const cx=new Float64Array(NX);
+function still(){const dt=dtS,src=()=>{if(on)for(const k of KEY)F[k].fill(Aw[k],0,NZ)};src();
+ if(P.tur){const rz=eps*dt/DZ/DZ,rx=eps*dt/DX/DX,B=(j,n,q)=>1+q*(j&&j<n-1?2:1);for(let j=0;j<NZ;j++)cp[j]=-rz/(B(j,NZ,rz)+rz*(j?cp[j-1]:0));for(let i=0;i<NX;i++)cx[i]=!i&&on?0:-rx/(B(i,NX,rx)+rx*(i?cx[i-1]:0));
+  for(const k of KEY){const a=F[k];for(let j=0;j<NZ;j++){for(let i=0;i<NX;i++){const q=i*NZ+j;a[q]=i?(a[q]+rx*a[q-NZ])/(B(i,NX,rx)+rx*cx[i-1]):on?a[q]:a[q]/B(0,NX,rx)}for(let i=NX-2;i>=0;i--)a[i*NZ+j]-=cx[i]*a[(i+1)*NZ+j]}
+   for(let i=0;i<NX;i++){const o=i*NZ;for(let j=0;j<NZ;j++)a[o+j]=j?(a[o+j]+rz*a[o+j-1])/(B(j,NZ,rz)+rz*cp[j-1]):a[o]/B(0,NZ,rz);for(let j=NZ-2;j>=0;j--)a[o+j]-=cp[j]*a[o+j+1]}}
+  src()}
+ react(dt)}
+const at=(k,i,w)=>{const a=F[k],o=i*NZ;if(w==='m'){let s=0;for(let j=0;j<NZ;j++)s+=a[o+j];return s/NZ}return a[o+(w==='h'?NZ/2:+w?NZ-1:0)]};
+const feD=(i,w)=>(at('f2',i,w)+at('d3',i,w))*MF,mnD=(i,w)=>at('m2',i,w)*MM,alD=(i,w)=>at('da',i,w)*MA,alF=(i,w)=>(at('al',i,w)-at('da',i,w))*MA,feF=(i,w)=>(at('f3',i,w)-at('d3',i,w))*MF,sI=()=>Math.round(+$('S').value*1000/DX);
+const mixT=()=>Aw?P.Qa/(P.Q+P.Qa):0;
+
+/* ---------- 3D scene ---------- */
+const T3=window.THREE;if(!T3){$('msg').textContent='The 3D library did not load. Check your connection and reload the page.';throw 0}
+const cv=$('gl');let R;try{R=new T3.WebGLRenderer({canvas:cv,antialias:true})}catch(e){$('msg').textContent='This browser cannot show the 3D river (WebGL is off).';throw e}
+const phone=small.matches||matchMedia('(pointer:coarse)').matches;R.setPixelRatio(Math.min(devicePixelRatio||1,phone?1.5:1.75));R.outputEncoding=T3.sRGBEncoding;R.setClearColor('#cfe0e6');R.shadowMap.enabled=true;R.shadowMap.type=T3.PCFSoftShadowMap;
+const sc=new T3.Scene(),cam=new T3.PerspectiveCamera(30,1,1,500);const sun=new T3.DirectionalLight('#fff1da',.85);sun.position.set(-30,46,26);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-42,right:42,top:34,bottom:-34,near:5,far:130});sun.shadow.bias=-.0008;sun.shadow.normalBias=.06;sc.add(sun,new T3.HemisphereLight('#f3fbff','#8b9a7c',.5));
+const lam=o=>new T3.MeshLambertMaterial(o),mesh=(g,m,x=0,y=0,z=0)=>{const o=new T3.Mesh(g,m);o.position.set(x,y,z);sc.add(o);return o};
+const X0=-28,X1=30,sx=km=>mix(X0,X1,km/3),HW=3.1,zc=x=>1.9*Math.sin(x*.155+.7)+.8*Math.sin(x*.33);
+const hs=(x,y)=>{const v=Math.sin(x*127.1+y*311.7)*43758.5453;return v-Math.floor(v)},ns=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),a=x-i,b=y-j,p=a*a*(3-2*a),q=b*b*(3-2*b);return mix(mix(hs(i,j),hs(i+1,j),p),mix(hs(i,j+1),hs(i+1,j+1),p),q)};
+const MX=-14.2,WX=9.4,MZ=-14.5,chZ=x=>x; /* mine centre */
+const outX=X0+.2,pond=[-27.2,-7.4];
+/* coal mine: the seams dip to the left. High wall on the left (steep, benched), low wall on the right (gentle, on the floor of the lowest seam) */
+const pr=(x,z)=>(((x-MX)/WX)**10+((z-MZ)/5.3)**10)**.1,DP=[-29.2,-14.4],dr=(x,z)=>(((x-DP[0])/4.3)**4+((z-DP[1])/4.5)**4)**.25,YD=[-19.6,-6.9],yd=(x,z)=>Math.hypot((x-YD[0])/4.6,(z-YD[1])/1.9);
+const FL=-.7,SL=.08,TOE=-18.4,low=x=>FL+SL*(x-TOE),rim=(x,z)=>Math.max(low(x)+.22,mix(3.7,.65,ss(-22.5,-6,x))-1.3*ss(1,5.3,z-MZ)),stp=(k,n,w)=>{k=Math.max(0,k)*n;const i=Math.floor(k);return(i+ss(0,w,k-i))/n};
+const pit=(x,z)=>Math.max(FL,low(x),FL+4.5*stp((-21.3-x)/2.3,3,.42),FL+4.5*stp((Math.abs(z-MZ)-3.4)/1.9,3,.5));
+function hgt(x,z){const d=Math.abs(z-zc(x));let y=-.75+1.35*ss(HW-.35,HW+.9,d);const b=z<zc(x)?1:.42;y+=b*ss(HW+1,15,d)*(5.2*ns(x*.13+4,z*.13)+1.6*ns(x*.35,z*.35))+.25*ns(x*.9,z*.9)*ss(HW,HW+2,d);
+ const r=pr(x,z);if(r<1.2)y=mix(y,r<1?Math.min(rim(x,z),pit(x,z)):rim(x,z),ss(1.2,1.01,r));
+ const e=dr(x,z);if(e<1.12){const k=cl((1.1-e)/.85)*3,i=Math.min(2,Math.floor(k)),f=k-i;y=Math.max(y,mix(y,2.2+1.35*(i+ss(0,.42,f))+.12*ns(x*2,z*2),ss(1.12,1,e)))}
+ const yy=yd(x,z);if(yy<1.4)y=mix(y,.95,ss(1.4,1,yy));
+ const pd=Math.hypot(x-pond[0],z-pond[1]);if(pd<3)y=mix(y,.75,ss(3,2,pd));if(pd<1.5)y=mix(y,.2,ss(1.5,1.1,pd));
+ const c=Math.abs(x-outX);if(c<.9&&z>pond[1]&&z<zc(x)-1)y=mix(y,Math.min(y,-.1),ss(.9,.35,c));return y}
+{const w=68,d=33,nx=phone?170:240,nz=phone?105:150,g=new T3.PlaneGeometry(w,d,nx,nz);g.rotateX(-Math.PI/2);g.translate(0,0,-4.5);const p=g.attributes.position,c=new Float32Array(p.count*3),k=new T3.Color(),G1=new T3.Color('#5f8f4a'),G2=new T3.Color('#88a955'),S=new T3.Color('#b9a57d'),M=new T3.Color('#a8764a'),M2=new T3.Color('#4b4643'),O=new T3.Color('#c06a2a');
+ const OB=['#b79a72','#9d8a72','#a8845a','#8f8578','#7d756c'].map(v=>new T3.Color(v)),CL=new T3.Color('#17171a'),DU=new T3.Color('#8d8272'),DV=new T3.Color('#a18c6b');
+ const paintG=(g,low)=>{const p=g.attributes.position,c=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),y=hgt(x,z);p.setY(i,y);const q=Math.abs(z-zc(x));k.copy(G1).lerp(G2,ns(x*.3,z*.3));k.lerp(S,ss(HW+1.5,HW+.3,q));
+  const e=dr(x,z);if(e<1.15){k.lerp(DU,ss(1.15,1,e));if(e<1)k.lerp(DV,ns(x*1.1,z*1.1)*.7)}
+  const r=pr(x,z);if(r<1.2){k.lerp(M,ss(1.2,1.03,r));if(r<1)k.set('#a08c70').multiplyScalar(.94+.12*ns(x*1.7,z*1.7))}
+  const yy=yd(x,z);if(yy<1.25)k.lerp(new T3.Color('#4a4541'),ss(1.25,.9,yy)*.85);
+  const pd=Math.hypot(x-pond[0],z-pond[1]);if(pd<2.3)k.lerp(O,ss(2.3,1.3,pd));if(Math.abs(x-outX)<.75&&z>pond[1]&&z<zc(x)-HW+.6)k.lerp(O,.9);k.convertSRGBToLinear().multiplyScalar(1.12);c.set([k.r,k.g,k.b],i*3)}g.setAttribute('color',new T3.BufferAttribute(c,3));g.computeVertexNormals();if(low)for(let i=0;i<p.count;i++)if(low(p.getX(i),p.getZ(i)))p.setY(i,p.getY(i)-2.5)};
+ const PB=[MX-WX*1.22,MX+WX*1.22,MZ-6.4,MZ+6.9];paintG(g,(x,z)=>x>PB[0]+.5&&x<PB[1]-.5&&z>PB[2]+.45&&z<PB[3]-.45);
+ {const f=new T3.PlaneGeometry(PB[1]-PB[0],PB[3]-PB[2],phone?150:230,phone?120:180);f.rotateX(-Math.PI/2);f.translate((PB[0]+PB[1])/2,0,(PB[2]+PB[3])/2);paintG(f);
+  /* coal seams are drawn per pixel so that their edges stay clean; they dip gently to the right */
+  const cm=lam({vertexColors:true});cm.onBeforeCompile=o=>{o.vertexShader=o.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 wP;').replace('#include <begin_vertex>','#include <begin_vertex>\nwP=position;');o.fragmentShader=o.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 wP;float bd(float d,float a,float b){float w=.05;return smoothstep(a-w,a+w,d)*smoothstep(b+w,b-w,d);}').replace('#include <color_fragment>',`#include <color_fragment>
+   {vec2 e=vec2((wP.x-(${MX.toFixed(2)}))/${WX.toFixed(2)},(wP.z-(${MZ.toFixed(2)}))/5.3);float r=pow(pow(abs(e.x),10.)+pow(abs(e.y),10.),.1);if(r<.995){
+    /* d = height above the floor of the lowest seam, so every layer follows the dip */
+    float d=wP.y-(${FL.toFixed(2)}+${SL.toFixed(2)}*(wP.x-(${TOE.toFixed(2)})))+.04*sin(wP.x*2.1)*sin(wP.z*1.7),lw=smoothstep(.12,.04,d),q=sin(d*2.6)*.5+.5;
+    vec3 c=mix(diffuseColor.rgb*vec3(1.12,.98,.78),diffuseColor.rgb*vec3(.62,.66,.72),smoothstep(.35,.65,q));
+    float s=max(bd(d,.14,.64),max(bd(d,1.84,2.2),bd(d,3.35,3.62)));c=mix(c,vec3(.011,.011,.013),s);
+    float rd=smoothstep(.62,.5,abs(wP.z-(${(MZ+1.7).toFixed(2)})));vec3 f=mix(diffuseColor.rgb*vec3(.72,.72,.74),diffuseColor.rgb*1.35,rd*.8);f=mix(f,vec3(.013),smoothstep(.25,-.25,wP.x+15.8-.5*sin(wP.z*2.3))*(1.-rd));
+    diffuseColor.rgb=mix(c,f,lw);}}`)};
+  const m=mesh(f,cm);m.receiveShadow=m.castShadow=true}
+ const m=mesh(g,lam({vertexColors:true}));m.receiveShadow=m.castShadow=true;
+ /* cut sides of the block */
+ const side=(n,f)=>{const v=[],ix=[];for(let i=0;i<=n;i++){const[x,z]=f(i/n);v.push(x,hgt(x,z),z,x,-5,z);if(i){const a=i*2;ix.push(a-2,a-1,a,a,a-1,a+1)}}const q=new T3.BufferGeometry();q.setAttribute('position',new T3.Float32BufferAttribute(v,3));q.setIndex(ix);q.computeVertexNormals();mesh(q,lam({color:'#8d7256',side:T3.DoubleSide}))};
+ side(nx,t=>[mix(-34,34,t),12]);side(nz,t=>[34,mix(12,-21,t)]);side(nz,t=>[-34,mix(-21,12,t)]);side(nx,t=>[mix(34,-34,t),-21]);const fl=mesh(new T3.PlaneGeometry(400,300),lam({color:'#c4d5da'}),0,-5,0);fl.rotation.x=-Math.PI/2;fl.receiveShadow=true}
+/* trees */
+{const n=phone?420:760,tg=new T3.CylinderGeometry(.06,.09,.6,5),cg=new T3.IcosahedronGeometry(.62,1),t=new T3.InstancedMesh(tg,lam({color:'#6b4f35'}),n),c=new T3.InstancedMesh(cg,lam({color:'#ffffff'}),n),m=new T3.Matrix4(),q=new T3.Quaternion(),k=new T3.Color();let i=0,e=0;while(i<n&&e<9000){e++;const x=hs(e,1.3)*66-33,z=hs(e,7.7)*31-20,d=Math.abs(z-zc(x));if(d<HW+1.3||(z>zc(x)&&(d<HW+2.4||hs(e,2.2)<.45))||pr(x,z)<1.2||dr(x,z)<1.15||yd(x,z)<1.35||Math.hypot(x-pond[0],z-pond[1])<2.8||(Math.abs(x-outX)<1.3&&z<0)||(x>13&&x<24&&z<zc(x)&&z>zc(x)-9.5)||ns(x*.2+9,z*.2)<.42)continue;const s=.65+hs(e,3.1)*.75,y=hgt(x,z);m.compose(new T3.Vector3(x,y+.25*s,z),q,new T3.Vector3(s,s,s));t.setMatrixAt(i,m);m.compose(new T3.Vector3(x,y+.95*s,z),q,new T3.Vector3(s,s*(.85+hs(e,5)*.5),s));c.setMatrixAt(i,m);c.setColorAt(i,k.setHSL(.27+hs(e,9)*.07,.42,.2+hs(e,4)*.12).convertSRGBToLinear().multiplyScalar(1.3));i++}t.count=c.count=i;c.castShadow=true;sc.add(t,c)}
+/* coal stockpiles, conveyor, trucks, excavator */
+{const add=(g,m,p,x=0,y=0,z=0)=>{const o=new T3.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;p.add(o);return o},coal=lam({color:'#1b1b1f',flatShading:true}),yel=lam({color:'#f0b01e'}),dark=lam({color:'#2a2d30'}),grey=lam({color:'#9aa3a6'}),bx=(a,b,c)=>new T3.BoxGeometry(a,b,c);
+ for(const[x,z,R,H]of[[-22,-6.9,1.25,1.25],[-20.1,-6.6,1.45,1.5],[-18,-6.9,1.15,1.1]]){const g=new T3.ConeGeometry(R,H,18,4),p=g.attributes.position;for(let i=0;i<p.count;i++)if(p.getY(i)<H/2-.01){const n=.92+.16*hs(p.getX(i),p.getZ(i));p.setX(i,p.getX(i)*n);p.setZ(i,p.getZ(i)*n)}g.computeVertexNormals();add(g,coal,sc,x,.9+H/2,z)}
+ /* conveyor from the crusher to the middle pile */
+ {const a=new T3.Vector3(-16.4,1.5,-8.4),b=new T3.Vector3(-20,2.75,-6.75),l=a.distanceTo(b),c=add(bx(.3,.12,l),dark,sc);c.position.copy(a).lerp(b,.5);c.lookAt(b);add(bx(1.1,1.3,1),grey,sc,-16.1,1.6,-8.5);for(const t of[.35,.75]){const q=a.clone().lerp(b,t);add(bx(.09,q.y-.8,.09),grey,sc,q.x,(q.y+.8)/2,q.z)}}
+ const truck=(x,z,a,full,up)=>{const g=new T3.Group();add(bx(1.15,.2,.62),dark,g,0,.32,0);const b=add(bx(.78,.36,.72),yel,g,-.16,.6,0);b.rotation.z=.08;add(bx(.3,.36,.6),yel,g,.45,.55,0);if(full)add(new T3.SphereGeometry(.36,10,6),full===1?coal:lam({color:'#8d8272'}),g,-.16,.74,0).scale.set(1,.55,.85);for(const u of[-.33,.38])for(const v of[-.32,.32])add(new T3.CylinderGeometry(.2,.2,.14,12),dark,g,u,.2,v).rotation.x=Math.PI/2;g.position.set(x,hgt(x,z)+.02,z);g.rotation.y=a;if(up)g.rotation.z=Math.atan(SL);g.scale.setScalar(.85);sc.add(g)};
+ truck(-17.3,MZ+1.7,.05,1,1);truck(-12.4,MZ+1.7,0,1,1);truck(-7.6,MZ+1.7,Math.PI,0);truck(-15.4,-7,.15,1);truck(DP[0]-.5,DP[1]+.4,.5,2);truck(DP[0]+1.3,DP[1]+3.1,2.9,2);
+ /* sump at the lowest point, pumped to the pond */
+ {const q=mesh(new T3.CircleGeometry(1,26),lam({color:'#6e3508'}),-20.2,FL+.06,MZ+1.05);q.rotation.x=-Math.PI/2;q.scale.set(1,.75,1);const P=[[-20.3,FL+.1,MZ+1.3],[-20.6,FL+.25,MZ+2.9],[-21,1.1,MZ+4.2],[-22.4,hgt(-22.4,-9)+.25,-9],[-24.6,hgt(-24.6,-8)+.2,-8],[-25.9,.75,-7.5]].map(p=>new T3.Vector3(...p));add(new T3.TubeGeometry(new T3.CatmullRomCurve3(P),40,.11,8),dark,sc)}
+ {const g=new T3.Group();add(bx(1,.24,.8),dark,g,0,.14,0);add(bx(.85,.5,.7),yel,g,0,.55,0);const b1=add(bx(1.15,.15,.15),yel,g,.8,1.05,0);b1.rotation.z=.5;const b2=add(bx(.95,.12,.13),yel,g,1.55,.95,0);b2.rotation.z=-1;add(bx(.34,.32,.4),dark,g,1.8,.5,0);g.scale.setScalar(1.15);g.position.set(-18.9,hgt(-18.9,MZ-.9)+.05,MZ-.9);g.rotation.y=Math.PI-.15;sc.add(g)}}
+/* village */
+for(let i=0;i<11;i++){const x=14.5+(i%4)*2.5+hs(i,2)*.7,z=zc(x)-HW-2.3-Math.floor(i/4)*2.3-hs(i,5)*.4,y=hgt(x,z),a=hs(i,8)*.5-.25,b=mesh(new T3.BoxGeometry(1.25,1,1),lam({color:['#f3e9d8','#e9f0ee','#f1dcc6'][i%3]}),x,y+.35,z),r=mesh(new T3.ConeGeometry(1.05,.6,4),lam({color:['#a8452f','#8c4a3a','#4c6b7c'][i%3]}),x,y+1.13,z);b.rotation.y=a;r.rotation.y=a+Math.PI/4;b.castShadow=r.castShadow=true}
+/* pond and channel */
+const AW=lam({color:'#c9a45a'});{const p=mesh(new T3.CircleGeometry(1.7,30),AW,pond[0],.52,pond[1]);p.rotation.x=-Math.PI/2}
+const chan=(()=>{const z1=zc(outX)-HW+.7,g=new T3.PlaneGeometry(.75,z1-pond[1]-1,1,24);g.rotateX(-Math.PI/2);const p=g.attributes.position;for(let i=0;i<p.count;i++){const z=p.getZ(i)+(z1+pond[1]+1)/2;p.setZ(i,z);p.setX(i,p.getX(i)+outX);p.setY(i,mix(.5,.06,ss(pond[1]+1,z1,z)))}g.computeVertexNormals();const m=new T3.Mesh(g,AW);sc.add(m);return m})();
+/* river ribbon */
+const NU=18,TW=NX+NU,px=new Uint8Array(TW*NZ*4).fill(255),tex=new T3.DataTexture(px,TW,NZ,T3.RGBAFormat);tex.minFilter=tex.magFilter=T3.LinearFilter;
+const rm=new T3.ShaderMaterial({uniforms:{tx:{value:tex},t:{value:0},rp:{value:1}},vertexShader:`varying vec2 q;varying vec3 w;void main(){q=uv;w=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+fragmentShader:`uniform sampler2D tx;uniform float t,rp;varying vec2 q;varying vec3 w;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+void main(){vec3 c=texture2D(tx,q).rgb;vec2 p=vec2(q.x*62.,q.y*6.);float a=ns(vec2(p.x*1.1-t*1.5,p.y*2.6)),b=ns(vec2(p.x*2.6-t*2.3,p.y*5.+7.));float s=smoothstep(.62,.9,a*.55+b*.45);c+=s*.16*rp;c-=smoothstep(.45,.1,a)*.05*rp;float e=min(q.y,1.-q.y);c=mix(c,c*.86,smoothstep(.05,0.,e)*.7);gl_FragColor=vec4(c,1.);}`});
+const XU=X0-(X1-X0)*NU/NX;const riv=(()=>{const n=260,v=[],uv=[],ix=[],m=6;for(let i=0;i<=n;i++){const x=mix(XU,X1,i/n),k=(zc(x+.05)-zc(x-.05))/.1,l=Math.hypot(1,k);for(let j=0;j<=m;j++){const o=(j/m*2-1)*(HW+.25);v.push(x-k/l*o*0,0,zc(x)+o);uv.push(i/n,j/m)}if(i)for(let j=0;j<m;j++){const a=(i-1)*(m+1)+j,b=a+m+1;ix.push(a,a+1,b,b,a+1,b+1)}}const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(v,3));g.setAttribute('uv',new T3.Float32BufferAttribute(uv,2));g.setIndex(ix);return mesh(g,rm)})();
+/* the water beyond the modelled ends */
+for(const[a,b,e]of[[-34,XU,0],[X1,34,1]]){const n=12,v=[],uv=[],ix=[];for(let i=0;i<=n;i++){const x=mix(a,b,i/n);for(const o of[-1,1]){v.push(x,-.01,zc(x)+o*(HW+.25));uv.push(e?.999:.001,(o+1)/2)}if(i){const q=i*2;ix.push(q-2,q-1,q,q,q-1,q+1)}}const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(v,3));g.setAttribute('uv',new T3.Float32BufferAttribute(uv,2));g.setIndex(ix);mesh(g,rm)}
+/* sensor gate */
+const gate=new T3.Group();sc.add(gate);{const m=lam({color:'#11211f'}),w=lam({color:'#ffd23f'});for(const z of[-HW-.5,HW+.5]){const p=new T3.Mesh(new T3.CylinderGeometry(.11,.11,3,10),m);p.position.set(0,1,z);p.castShadow=true;gate.add(p)}const b=new T3.Mesh(new T3.BoxGeometry(.2,.2,HW*2+1.2),w);b.position.y=2.4;b.castShadow=true;gate.add(b);for(const z of[-HW+.3,0,HW-.3]){const s=new T3.Mesh(new T3.CylinderGeometry(.04,.04,2.4,6),m);s.position.set(0,1.2,z);gate.add(s);const q=new T3.Mesh(new T3.SphereGeometry(.24,14,10),w);q.position.set(0,.2,z);gate.add(q)}}
+
+/* ---------- colours ---------- */
+const hx=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),ramp=(st)=>{const s=st.map(([v,c])=>[v,hx(c)]);return v=>{if(v<=s[0][0])return s[0][1];for(let i=1;i<s.length;i++)if(v<=s[i][0]){const k=(v-s[i-1][0])/(s[i][0]-s[i-1][0]);return s[i][1].map((c,j)=>mix(s[i-1][1][j],c,k))}return s[s.length-1][1]}};
+const RS={ph:[[2.5,'#a50026'],[3.5,'#e0452f'],[4.5,'#f99a4a'],[5.5,'#fbe07a'],[6.5,'#7cc46a'],[7.5,'#1a9a78'],[9,'#2b62b0'],[11,'#4a2a86']],fe:[[-1,'#e3f0ee'],[0,'#f7d08a'],[.85,'#e58a33'],[1.5,'#b0451a'],[2.3,'#4f1a10']],mn:[[-1,'#e3f0ee'],[0,'#d3b5e6'],[.6,'#a764c8'],[1.2,'#6a2596'],[2,'#2c0a47']],al:[[-1,'#e3f0ee'],[0,'#a9c9e8'],[.7,'#5a8fc9'],[1.3,'#24528f'],[2,'#0c2347']],t:[[-3,'#e3f0ee'],[-2,'#a8d2e6'],[-1,'#3f8ec4'],[0,'#0b2f6b']]};
+const C={};for(const k in RS)C[k]=ramp(RS[k]);const lg=v=>Math.log10(Math.max(v,1e-9)),W0=hx('#4f928e'),CO=hx('#e07a1e'),CB=hx('#c25a14'),CY=hx('#a55a1e'),CK=hx('#241d1b'),CW=hx('#eceae0');
+const VIEWS={real:'Real colour',ph:'pH',fe:'Dissolved Fe',mn:'Dissolved Mn',al:'Dissolved Al',t:'AMD share, mixing only'};
+const colr=q=>{if(view==='ph')return C.ph(F.pH[q]);if(view==='fe')return C.fe(lg((F.f2[q]+F.d3[q])*MF));if(view==='mn')return C.mn(lg(F.m2[q]*MM));if(view==='al')return C.al(lg(F.da[q]*MA));if(view==='t')return C.t(lg(F.t[q]));
+ let c=W0;const m=(d,k)=>{c=c.map((v,i)=>mix(v,d[i],k))};m(CW,.35*(1-Math.exp(-F.ba[q]*30/300)));m(CB,.72*(1-Math.exp(-F.bf[q]*30/500)));m(CK,.8*(1-Math.exp(-F.bm[q]*30/60)));m(CY,.8*(1-Math.exp(-F.d3[q]*MF*.09)));m(CW,.85*(1-Math.exp(-(F.al[q]-F.da[q])*MA*h*.45)));m(CO,.92*(1-Math.exp(-(F.f3[q]-F.d3[q])*MF*h*.34)));m(CK,.9*(1-Math.exp(-F.m4[q]*MM*h*.3)));return c};
+function paint(){const up=view==='real'?W0:view==='ph'?C.ph(P.pHr):C[view](-9);for(let i=0;i<TW;i++)for(let j=0;j<NZ;j++){const c=i<NU?P.flow?up:colr((NU-1-i)*NZ+j):colr((i-NU)*NZ+j),o=(j*TW+i)*4;px[o]=c[0];px[o+1]=c[1];px[o+2]=c[2]}tex.needsUpdate=true;rm.uniforms.rp.value=view==='real'?1:.45;
+ const w=Aw,f3=view==='real'?null:1;let c;if(view==='real'){c=[...hx('#7fa39a')];const p=solve(w.A,w.ct,w.f3,w.s,w.al,3),d=fD*MF,fl=(w.f3-fD)*MF;c=c.map((v,i)=>mix(v,CY[i],1-Math.exp(-d*.12)));c=c.map((v,i)=>mix(v,CO[i],1-Math.exp(-fl*.2)))}else if(view==='ph')c=C.ph(solve(w.A,w.ct,w.f3,w.s,w.al,3));else if(view==='fe'){solve(w.A,w.ct,w.f3,w.s,w.al,3);c=C.fe(lg((w.f2+fD)*MF))}else if(view==='mn')c=C.mn(lg(P.mn));else if(view==='al'){solve(w.A,w.ct,w.f3,w.s,w.al,3);c=C.al(lg(aD*MA))}else c=C.t(0);AW.color.setRGB(c[0]/255,c[1]/255,c[2]/255).convertSRGBToLinear();chan.visible=on}
+function legend(){const T={ph:[[3,'3'],[4,'4'],[5,'5'],[6,'6'],[7,'7'],[8,'8'],[9,'9']],fe:[[-1,'0.1'],[0,'1'],[1,'10'],[2,'100 mg/L']],mn:[[-1,'0.1'],[0,'1'],[1,'10 mg/L']],al:[[-1,'0.1'],[0,'1'],[1,'10 mg/L']],t:[[-3,'0.1%'],[-2,'1%'],[-1,'10%'],[0,'100%']]},r=RS[view];
+ if(!r){$('leg').innerHTML='<div class="k"><span><i style="background:#e07a1e"></i>Iron floc</span><span><i style="background:#eceae0;box-shadow:0 0 0 1px #8a9a96"></i>Al floc</span><span><i style="background:#c25a14"></i>Stained bed</span><span><i style="background:#241d1b"></i>Mn oxide</span></div>';return}
+ const a=r[0][0],b=view==='mn'||view==='al'?1.3:view==='ph'?9.5:r[r.length-1][0],pc=v=>(v-a)/(b-a)*100,cs=[];for(let i=0;i<=24;i++){cs.push(`rgb(${C[view](mix(a,b,i/24)).map(Math.round)})`)}
+ $('leg').innerHTML=`<b>${VIEWS[view]}</b><div class="bar" style="background:linear-gradient(90deg,${cs})"></div><div class="tk">${T[view].map(([v,l])=>`<span style="left:${pc(v)}%">${l}</span>`).join('')}</div>`}
+
+/* ---------- camera, pointer, labels ---------- */
+const MINE={az:.12,el:.74,d:40,x:-17.5,y:0,z:-12},NEAR={az:0,el:.85,d:44,x:-17.5,y:0,z:-2},HOME={az:.05,el:.8,d:82,x:0,y:0,z:-4},TOP={az:0,el:1.45,d:90,x:0,y:0,z:-4};let c={...HOME},goal=null;
+const look=()=>{const a=cam.aspect,D=c.d*(a<1.5?1.5/a*(small.matches?.72:1):1),e=c.el;cam.position.set(c.x+D*Math.cos(e)*Math.sin(c.az),c.y+D*Math.sin(e),c.z+D*Math.cos(e)*Math.cos(c.az));cam.lookAt(c.x,c.y,c.z)};
+const go=g=>{goal={...g};if(small.matches&&g!==NEAR&&g!==MINE)goal.x=-9;if(small.matches&&g===MINE){goal.x=-20;goal.d=46}if(small.matches&&g===NEAR){goal.x=-20;goal.d=60}if(calm){Object.assign(c,goal);goal=null}};if(small.matches)c.x=-9;$('vr').onclick=()=>go(HOME);$('vt').onclick=()=>go(TOP);$('vm').onclick=()=>go(MINE);
+const ray=new T3.Raycaster(),mp=new T3.Vector2(),pts=new Map();let lp=null,mv=0,pin=0;
+const pick=e=>{cam.updateMatrixWorld();const r=cv.getBoundingClientRect();mp.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mp,cam);const o=ray.intersectObject(riv,false)[0];return o?cl((o.point.x-X0)/(X1-X0)*3,.02,2.98):null};
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);lp=[e.clientX,e.clientY];if(pts.size===1)mv=0;else{mv=99;pin=0}});
+cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pin)zoom(pin/d);pin=d;return}const dx=e.clientX-lp[0],dy=e.clientY-lp[1];mv+=Math.abs(dx)+Math.abs(dy);lp=[e.clientX,e.clientY];if(mv>8)turn(dx,dy)});
+const up=e=>{if(!pts.delete(e.pointerId))return;if(e.type==='pointerup'&&mv<=8&&!pts.size){const k=pick(e);if(k){$('S').value=k;sens()}}lp=pts.size?[...pts.values()][0]:null;pin=0};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+const turn=(dx,dy)=>{goal=null;if(small.matches)c.x=cl(c.x-dx*.09,-26,26);else c.az=cl(c.az-dx*.005,-1.3,1.3);c.el=cl(c.el+dy*.005,.22,1.5)},zoom=f=>{goal=null;c.d=cl(c.d*f,20,110)};
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(cl(e.deltaY,-120,120)*.0014))},{passive:false});
+cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-14,0],ArrowRight:[14,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[e.key];if(k){e.preventDefault();turn(...k)}else if(e.key==='+'||e.key==='=')zoom(.87);else if(e.key==='-')zoom(1.15)});
+const TG=[['Coal mine',()=>[MX,3.6,MZ-6]],['High wall',()=>[-22.5,1.7,MZ+.2],3],['Low wall, 8%',()=>[-11.4,.2,MZ-.5],3],['Overburden dump',()=>[DP[0],7.6,DP[1]]],['AMD enters',()=>[outX+3.2,1.2,zc(outX)-HW-1.6]],['Village',()=>[18.5,3.3,zc(18.5)-HW-5]],['1 km',()=>[sx(1),.3,zc(sx(1))+HW+1.7],1],['2 km',()=>[sx(2),.3,zc(sx(2))+HW+1.7],1],['3 km',()=>[sx(3),.3,zc(sx(3))+HW+1.7],1],['',()=>[gate.position.x,3.4,gate.position.z],2]];
+$('tags').innerHTML=TG.map(t=>`<div class="tag${['',' q',' s',' w'][t[2]||0]}">${t[0]}</div>`).join('');const v3=new T3.Vector3();
+function tags(){const w=cv.clientWidth,H=cv.clientHeight;TG.forEach((t,i)=>{const e=$('tags').children[i];v3.set(...t[1]()).project(cam);let x=(v3.x+1)/2*w;const hw=(t.w||(t.w=e.offsetWidth))/2+4;if(x>0&&x<w&&!t[2])x=cl(x,hw,w-hw);const y=(1-v3.y)/2*H;e.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%)`;e.style.visibility=!(t[2]===3&&small.matches&&c.d>60)&&v3.z<1&&x>20&&x<w-20&&y>(small.matches?36:20)&&y<H-20?'visible':'hidden'})}
+function sens(){const x=sx(+$('S').value);gate.position.set(x,0,zc(x));$('tags').lastChild.textContent='Sensor, '+(+$('S').value).toFixed(2)+' km';$('So').textContent=(+$('S').value).toFixed(2)+' km';hist=[];dirty=true}
+
+/* ---------- readouts ---------- */
+const sig=(v,n=2)=>!isFinite(v)?'–':Math.abs(v)<.005?'0':String(+v.toPrecision(v>=100?3:n)),fT=s=>s<5400?sig(s/60)+' min':s<172800?sig(s/3600)+' h':s<3e7?sig(s/86400)+' days':(+(s/3.156e7).toPrecision(2)).toLocaleString('en')+' years',pv=v=>v.toFixed(1);
+const steady=()=>P.flow&&since>1.15*LX/u,reach=()=>P.flow?Math.min(NX,Math.floor(since/(DX/u))):NX,seen=i=>at('t',i,'m')>(P.flow?mixT()*.5:.002),mode=()=>P.flow?P.tur?'Advection + diffusion':'Advection only':P.tur?'Diffusion only':'Nothing moves';
+function halfAt(f){for(let i=0;i<NX;i++){if(seen(i)&&f(i)<.5)return(i+.5)*DX/1000}return 0}
+const leftFe=i=>feD(i,'m')/(P.fe*at('t',i,'m')),leftAl=i=>alD(i,'m')/(P.al*at('t',i,'m')),leftMn=i=>mnD(i,'m')/(P.mn*at('t',i,'m'));
+function numbers(){const i=sI(),W=['0','h','1'],row=(n,f,k)=>`<tr style="--k:${k}"><td>${n}</td>${W.map(w=>`<td>${f(w)}</td>`).join('')}</tr>`;$('nh').textContent='At '+(+$('S').value).toFixed(2)+' km downstream';
+ $('num').innerHTML=row('AMD share',w=>sig(at('t',i,w)*100)+'%','var(--mut)')+row('pH',w=>pv(at('pH',i,w)),'var(--ph)')+row('Eh (Fe pair), V',w=>{const e=ehAt(i,w).fe;return e===e?e.toFixed(2):'–'},'var(--p3)')+row('Fe dissolved, mg/L',w=>sig(feD(i,w)),'var(--fe)')+row('Fe as floc, mg/L',w=>sig(feF(i,w)),'var(--fl)')+row('Al dissolved, mg/L',w=>sig(alD(i,w)),'var(--al)')+row('Al as floc, mg/L',w=>sig(alF(i,w)),'var(--mut)')+row('Mn dissolved, mg/L',w=>sig(mnD(i,w)),'var(--mn)');
+ let a=0,b=0;for(let q=0;q<NZ;q++){const v=F.t[(NX-1)*NZ+q];a=Math.max(a,v);b+=v/NZ}const e=NX-1,fl=P.fe?leftFe(e):1,ml=P.mn?leftMn(e):1,x=[];
+ x.push(`To carry AMD 1 km, the flow needs <b>${fT(1000/u)}</b>. Mixing alone would need about <b>${fT(5e5/eps)}</b>. Péclet number over 1 km: <b>${(+(1000*u/eps).toPrecision(2)).toLocaleString('en')}</b>.`);if(P.flow)x.push(`The river is <b>${h.toFixed(2)} m</b> deep and runs at <b>${u.toFixed(2)} m/s</b>.`);else x.push('The water stands still here, with the same mixing strength as the river.');if(P.flow)
+ x.push(P.tur?`Full mixing across the river needs about <b>${sig(.4*u*WD*WD/eps/1000)} km</b>.`:`Molecular diffusion alone would need about <b>${fT(WD*WD*.4/eps)}</b> to mix this river.`);
+ if(on&&steady()&&P.rea){x.push(`After 3 km, <b>${Math.round(fl*100)}%</b> of the iron and <b>${Math.round(ml*100)}%</b> of the manganese is still dissolved.`);const tot=P.fe*P.Qa*86.4,bed=tot*(1-(at('f2',e,'m')+at('f3',e,'m'))*MF/(P.fe*at('t',e,'m')));x.push(`About <b>${sig(bed)} kg of iron a day</b> settles on the bed, out of ${sig(tot)} kg a day released.`)}
+ $('cmp').innerHTML=x.join(' ')}
+const erf=x=>{const t=1/(1+.3275911*Math.abs(x)),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return x<0?-y:y};
+const svg=$('chart'),nice=v=>{const p=10**Math.floor(Math.log10(v||1)),m=v/p;return(m<=1?1:m<=2?2:m<=5?5:10)*p};
+const WN={0:'at the AMD bank',m:'averaged across the river',1:'at the far bank'},sp=(k,t)=>`<span style="color:var(--${k});font-weight:600">${t}</span>`;
+/* ---------- Eh–pH diagrams, 25 °C, constants from phreeqc.dat ---------- */
+const EV=.05916,lx=v=>Math.log10(Math.max(v,1e-30)),p10=v=>10**v;
+/* field codes: iron 0 Fe2+, 1 Fe3+, 2 Fe(OH)3, 3 siderite, 4 pyrite, 5 jarosite, 6 schwertmannite; manganese 0 Mn2+, 1 MnO2, 2 MnOOH, 3 Mn3O4, 4 Mn(OH)2, 5 MnCO3 */
+function carb(ph,ct,pe){const h=p10(-ph),d=h*h+K1*h+K1*K2,a=K1*K2/d;return ct*a/(1+a*p10(cl(41.071-10*ph-8*pe,-60,60)))} /* CO3 2-, with methane at very low Eh */
+function fldFe(ph,pe,o){const h=p10(-ph),so=o.so4,dp=pe-13.02,r=p10(33.65-9*ph-8*pe),st=so/(1+r*(1+h*p10(6.994))),hs=st*r,c3=carb(ph,o.ct,pe),q=p10(cl(dp,-60,30));
+ /* dissolved Fe for a unit activity of Fe2+ */
+ const d2=1+p10(ph-9.5)+p10(2.25)*st,d3=q*(1+p10(ph-2.19)+p10(2*ph-5.67)+p10(3*ph-12.56)+p10(4*ph-21.6)+p10(4.04)*st);
+ const S=[[2,4.891-3*ph-dp],[3,-10.89-lx(c3)],[4,-18.479-2*ph-2*pe-2*lx(hs)]];
+ /* K-jarosite with K+ = 1e-4; schwertmannite Fe8O8(OH)6SO4 + 22 H+ = 8 Fe3+ + SO4 + 14 H2O */
+ if(o.ja)S.push([5,(-9.21-6*ph+4-2*lx(st))/3-dp]);if(o.sc)S.push([6,(o.sc-22*ph-lx(st))/8-dp]);let b=S[0];for(const s of S)if(s[1]<b[1])b=s;return b[1]+lx(d2+d3)<lx(o.fe)?b[0]:d3>d2?1:0}
+function fldMn(ph,pe,o){const h=-ph,r=p10(33.65-9*ph-8*pe),st=o.so4/(1+r*(1+p10(6.994-ph))),d=1+p10(ph-10.59)+p10(2.25)*st,S=[[1,41.38+4*h-2*pe],[2,25.34+3*h-pe],[3,(61.03+8*h-2*pe)/3],[4,15.2+2*h],[5,-11.13-lx(carb(ph,o.ct,pe))]];let b=S[0];for(const s of S)if(s[1]<b[1])b=s;return b[1]+lx(d)<lx(o.mn)?b[0]:0}
+const FN={ef:['Fe²⁺','Fe³⁺','Fe(OH)₃','FeCO₃ siderite','FeS₂ pyrite','Jarosite','Schwertmannite'],em:['Mn²⁺','MnO₂','MnOOH','Mn₃O₄','Mn(OH)₂','MnCO₃']},FC={ef:['#cfe6ea','#f3cf8d','#e2915a','#c9bfa6','#d8cf7a','#f2e27c','#eeb469'],em:['#e6d9f2','#8f7f96','#ab9ab2','#c4b2c9','#d9cbdc','#e8c3cf']},PX=[2,11],EY=[-.65,1.35];
+/* Eh of the water: from the Fe2+/Fe3+ pair, and what it would be if dissolved oxygen were in charge */
+function ehAt(i,w){const q=i*NZ+(w==='h'?NZ/2:+w?NZ-1:0);return ehW({A:F.A[q],ct:F.ct[q],f2:F.f2[q],f3:F.f3[q],al:F.al[q],s:F.s[q],o2:F.o2[q]},F.pH[q])}
+function ehW(c,ph){ion(c.s);bal(ph,c.ct,c.f3,c.s,c.al);const so=c.s*g2,a2=c.f2*g2/(1+p10(2.25)*so+p10(ph-9.5)),ok=c.f2*MF>.001&&c.f3*MF>.001;return{ph,fe:ok?EV*(13.02+Math.log10(fA/a2)):NaN,ox:EV*(21.52+.25*Math.log10(Math.max(c.o2,1e-9))-ph)}}
+const FCACHE=new Map();
+function fields(k,o){const key=k+[o.fe,o.mn,o.so4,o.ct].map(v=>lx(v).toFixed(1))+(o.ja||0)+(o.sc||0);if(FCACHE.has(key))return FCACHE.get(key);const W=440,H=330,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),im=x.createImageData(W,H),f=k==='ef'?fldFe:fldMn,col=FC[k].map(hx),n=FN[k].map(()=>0),rows=n.map(()=>({}));
+ const map=o=>{const m=new Uint8Array(W*H);for(let j=0;j<H;j++)for(let i=0;i<W;i++){const ph=mix(PX[0],PX[1],(i+.5)/W),e=mix(EY[1],EY[0],(j+.5)/H);m[j*W+i]=e>1.229-EV*ph||e<-EV*ph?99:f(ph,e/EV,o)}return m},m=map(o);
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++){const v=m[j*W+i];if(v===99)continue;n[v]++;const r=rows[v][j]||(rows[v][j]=[i,i]);if(i<r[0])r[0]=i;if(i>r[1])r[1]=i}
+ for(let q=0;q<W*H;q++){const v=m[q],i=q%W,b=(i<W-1&&m[q+1]!==v)||(q+W<W*H&&m[q+W]!==v),r=b?[40,48,48]:v===99?null:col[v];im.data.set(r?[...r,255]:[128,140,140,40],q*4)}
+ /* limits of the schwertmannite field for the lowest and highest log K */
+ if(k==='ef'&&o.sc)for(const K of[15.5,20.5]){const z=map({...o,sc:K});for(let q=0;q<W*H;q++){const i=q%W,j=q/W|0,a=z[q]===6;if(z[q]===99||(i+j)%12>6)continue;if((i<W-2&&z[q+1]!==99&&(z[q+1]===6)!==a)||(j<H-2&&z[q+W]!==99&&(z[q+W]===6)!==a))for(const d of[0,1,W,W+1])im.data.set([122,30,140,255],(q+d)*4)}}
+ x.putImageData(im,0,0);
+ /* a label goes in the row where the field is widest, away from its ends */
+ const T=n.map((c,v)=>{if(c<500)return null;const R=Object.entries(rows[v]).map(([j,r])=>[+j,r[0],r[1]]);let b=[0,0,0],bs=-1e9;for(const[j,p,q]of R){let s=1e9;for(const d of[-12,0,12]){const o=rows[v][j+d];s=Math.min(s,o?Math.min(o[1],q)-Math.max(o[0],p):0)}if(s>bs){bs=s;b=[(p+q)/2/W,j/H,s/W]}}return[...b,FN[k][v]]}),out={U:c.toDataURL(),T};if(FCACHE.size>10)FCACHE.clear();FCACHE.set(key,out);return out}
+const SCH='<span style="color:var(--sc);font-weight:600">Purple dashes</span>: limits of the schwertmannite field for log K 15.5 and 20.5.';
+const solids=()=>({'0':{},j:{ja:1},s:{sc:18},b:{ja:1,sc:18}})[$('fs').value];
+/* axes, fields and labels; gives back the drawing helpers */
+function ehBase(el,k,o){const W=el.clientWidth,H=el.clientHeight,L=42,Rr=W-8,T=20,B=H-24,id='c'+el.id,f=fields(k,o),x=v=>L+(v-PX[0])/(PX[1]-PX[0])*(Rr-L),y=v=>B-(v-EY[0])/(EY[1]-EY[0])*(B-T);let s=`<clipPath id="${id}"><rect x="${L}" y="${T}" width="${Rr-L}" height="${B-T}"/></clipPath><image href="${f.U}" x="${L}" y="${T}" width="${Rr-L}" height="${B-T}" preserveAspectRatio="none"/>`;
+ for(const e of[-.5,0,.5,1])s+=`<line x1="${L-4}" x2="${L}" y1="${y(e)}" y2="${y(e)}" stroke="var(--mut)"/><text x="${L-6}" y="${y(e)+4}" text-anchor="end">${e}</text>`;for(let p=2;p<=11;p++)s+=`<text x="${x(p)}" y="${H-6}" text-anchor="${p===2?'start':p===11?'end':'middle'}">${p===2?'pH 2':p}</text>`;
+ s+=`<text x="${L}" y="12">Eh, V</text><text x="${Rr}" y="12" text-anchor="end">Fields for ${k==='ef'?sig(o.fe*MF)+' mg/L Fe':sig(o.mn*MM)+' mg/L Mn'}, 25 °C</text>`;
+ const tx=(X,Y,t,a='middle',w=600,c='#1c2626')=>`<text x="${X}" y="${Y}" text-anchor="${a}" style="fill:${c};font-weight:${w}">${t}</text>`;
+ for(const t of f.T)if(t){const wd=t[2]*(Rr-L);if(wd>26)s+=tx(L+t[0]*(Rr-L),T+t[1]*(B-T)+4,wd<t[3].length*6.6?t[3].split(' ')[0]:t[3])}
+ s+=tx(x(2)+8,y(1.229-EV*2)-8,'O₂','start',500,'var(--mut)')+tx(x(2)+8,y(-EV*2)+16,'H₂','start',500,'var(--mut)');
+ return{s,x,y,tx,ln:(D,c,d)=>D.length>1?`<path clip-path="url(#${id})" d="M${D.map(p=>x(p[0]).toFixed(1)+' '+y(p[1]).toFixed(1)).join('L')}" fill="none" stroke="${c}" stroke-width="2.6" ${d?'stroke-dasharray="5 4"':''} stroke-linejoin="round"/>`:'',dot:(p,c,r)=>p[0]>PX[0]&&p[0]<PX[1]&&p[1]>EY[0]?`<circle cx="${x(p[0])}" cy="${y(p[1])}" r="${r}" fill="${c}" stroke="#11211f" stroke-width="1.6"/>`:'',end:s=>{el.innerHTML=s;el.setAttribute('viewBox',`0 0 ${W} ${H}`)}}}
+function chartEh(k){const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const i=sI(),q=i*NZ,src=solve(Aw.A,Aw.ct,Aw.f3,Aw.s,Aw.al,3);ion(F.s[q]);
+ const tot=(F.f2[q]+F.f3[q])*MF,mt=(F.m2[q]+F.m4[q])*MM,has=F.t[q]>1e-4,o=has?{fe:Math.max(F.f2[q]+F.f3[q],1e-8),mn:Math.max(F.m2[q]+F.m4[q],1e-8),so4:F.s[q]*g2,ct:Math.max(F.ct[q],1e-6)}:{fe:P.fe/MF||1e-8,mn:P.mn/MM||1e-8,so4:Aw.s*.4,ct:R0.ct};Object.assign(o,solids());const D=ehBase(svg,k,o),{x,y,tx,ln,dot}=D;let s=D.s;
+ /* path of the water along the AMD bank */
+ const pt=[],ox=[],n=on?reach():NX;{const e=ehW(Aw,src);if(e.fe===e.fe&&on&&e.ph<PX[1]&&e.fe>-EV*e.ph)pt.push([e.ph,e.fe]);}for(let j=0;j<n;j=j<20?j+1:j+6){if(F.t[j*NZ]<1e-4)continue;const e=ehAt(j,0);if(e.fe===e.fe&&e.fe>-EV*e.ph)pt.push([e.ph,e.fe]);ox.push([e.ph,e.ox])}
+ s+=ln(ox,'#0f4fa8',1)+ln(pt,'#b01818');const e=ehAt(i,0);
+ if(pt.length&&on&&Math.abs(pt[0][0]-src)<.01)s+=dot(pt[0],'#fff',4.5)+tx(x(pt[0][0]),y(pt[0][1])-10,'AMD');if(has){s+=dot([e.ph,e.ox],'#9cc4ff',5);if(e.fe===e.fe)s+=dot([e.ph,e.fe],'#ffd23f',6)}
+ D.end(s);
+ const a=k==='ef'?fldFe:fldMn,nm=v=>FN[k][a(e.ph,v/EV,o)].split(' ')[0],R='<span style="color:var(--ph);font-weight:600">Red line</span>',Bl='<span style="color:var(--p3);font-weight:600">Blue dashed line</span>';
+ let h=`${R}: Eh from the Fe²⁺/Fe³⁺ pair along the AMD bank. ${Bl}: Eh if dissolved oxygen were in full control. `;
+ if(!has)h+='No AMD at the sensor yet, so the fields use the undiluted AMD. ';else if(k==='ef')h+=e.fe===e.fe?`At the sensor: pH <b>${pv(e.ph)}</b>, Eh <b>${e.fe.toFixed(2)} V</b>. <b>${Math.round(F.f2[q]/(F.f2[q]+F.f3[q])*100)}%</b> of the iron in the water is still Fe²⁺; oxygen pushes it towards <b>${nm(e.ox)}</b>${nm(e.ox)==='Schwertmannite'&&e.ph>4.5?' on paper, but above about pH 4.5 the solid is usually Fe(OH)₃':''}.`:'At the sensor there is too little Fe²⁺ or Fe³⁺ left to set an Eh.';
+ else h+=`At the sensor, equilibrium with oxygen gives <b>${nm(e.ox)}</b>, yet <b>${Math.round(F.m2[q]/(F.m2[q]+F.m4[q])*100)}%</b> of the manganese in the water is still Mn²⁺${nm(e.ox)!=='Mn²⁺'?', because its oxidation is slow':''}.`;
+ if(k==='ef'&&o.sc)h+=' '+SCH;$('gh').innerHTML=h}
+
+/* ---------- mixing the two starting waters, with no transport ---------- */
+let mixF=null,mixK='';
+const mf=()=>mixF==null?mixT():mixF;
+/* f = share of AMD; ox = true after all Fe2+ has been oxidised */
+function mixAt(f,ox){const c={};for(const k of KEY)c[k]=Aw[k]*f+R0[k]*(1-f);if(ox){c.A-=2*c.f2;c.f3+=c.f2;c.f2=0;c.o2=O2S}const ph=f?solve(c.A,c.ct,c.f3,c.s,c.al,f>.3?3.5:6.5):P.pHr;ion(c.s);if(!f)bal(ph,c.ct,c.f3,c.s,c.al);const d=fD,ad=aD,e=ehW(c,ph);return{f,ph,fe2:c.f2*MF,fe3:d*MF,fl:(c.f3-d)*MF,mn:c.m2*MM,al:ad*MA,af:(c.al-ad)*MA,so:c.s*MS,net:(c.A-2*c.f2)*5e4,fe:e.fe,ox:e.ox,c}}
+function chartMix(){const el=$('mx1'),W=el.clientWidth;if(!W)return;const k=$('mk').value,e2=$('me').value,f=mf(),key=[k,e2,f,W,el.clientHeight,$('fs').value,JSON.stringify(P)].join();if(key===mixK)return;mixK=key;
+ const G=[...Array(161).keys()].map(i=>(i/160)**2),A=G.map(v=>mixAt(v,false)),O=G.map(v=>mixAt(v,true)),m=mixAt(f,false),o=mixAt(f,true),H=el.clientHeight,L=42,Rr=W-8,T=20,B=H-24,x=v=>L+Math.sqrt(v)*(Rr-L);
+ $('Mo').textContent=sig(f*100)+'% AMD'+(f>0&&f<1?', '+((1-f)/f>=1?sig((1-f)/f)+' river : 1 AMD':'1 river : '+sig(f/(1-f))+' AMD'):'');if(document.activeElement!==$('MF'))$('MF').value=Math.sqrt(f)*100;
+ let S,Y,y0=0,ti,h;const gn=q=>D=>D.map(a=>[a.f,q(a)]);
+ if(k==='ph'){ti='pH';y0=2;Y=Math.max(8,Math.ceil(Math.max(...A.map(a=>a.ph))));S=[[gn(a=>a.ph)(A),'ph'],[gn(a=>a.ph)(O),'p3',1]]}
+ else if(k==='eh'){ti='Eh, V';y0=-.2;Y=1.2;S=[[gn(a=>a.fe)(A).filter(p=>p[1]===p[1]&&p[1]>-.2),'ph'],[gn(a=>a.ox)(O),'p3',1]]}
+ else{ti='Dissolved, mg/L';Y=Math.max(1,P.fe,P.mn,P.al);const st=nice(Y/4);Y=st*Math.ceil(Y/st-1e-6);S=[[gn(a=>a.fe2+a.fe3)(A),'fe'],[gn(a=>a.fe3)(O),'fe',1],[gn(a=>a.al)(A),'al'],[gn(a=>a.al)(O),'al',1],[gn(a=>a.mn)(A),'mn']]}
+ const y=v=>B-(v-y0)/(Y-y0)*(B-T),st=k==='ph'?1:k==='eh'?.2:nice(Y/4);let s='';for(let q=y0;q<=Y+1e-9;q+=st)s+=`<line x1="${L}" x2="${Rr}" y1="${y(q)}" y2="${y(q)}" stroke="var(--line)"/><text x="${L-6}" y="${y(q)+4}" text-anchor="end">${+q.toFixed(2)}</text>`;
+ for(const q of[0,1,5,10,25,50,100])s+=`<text x="${x(q/100)}" y="${H-6}" text-anchor="${q?q===100?'end':'middle':'start'}">${q}${q===100?'%':''}</text>`;s+=`<text x="${L}" y="12">River ←</text><text x="${Rr}" y="12" text-anchor="end">${ti} against AMD share → AMD</text>`;
+ if(k==='ph')s+=`<line x1="${L}" x2="${Rr}" y1="${y(6)}" y2="${y(6)}" stroke="var(--mut)" stroke-dasharray="2 4"/>`;s+=`<line x1="${x(f)}" x2="${x(f)}" y1="${T}" y2="${B}" stroke="var(--ink)" stroke-dasharray="2 3"/>`;
+ for(const[d,c,q]of S)if(d.length>1)s+=`<path d="M${d.map(p=>x(p[0]).toFixed(1)+' '+y(p[1]).toFixed(1)).join('L')}" fill="none" stroke="var(--${c})" stroke-width="${q?2.2:3}" ${q?'stroke-dasharray="5 4"':''} stroke-linejoin="round"/>`;
+ el.innerHTML=s;el.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ /* highest AMD share that keeps pH 6 */
+ const lim=D=>{const i=D.findIndex(a=>a.ph<6);return i<0?1:i?mix(D[i-1].f,D[i].f,(D[i-1].ph-6)/(D[i-1].ph-D[i].ph)):0},l1=lim(A),l2=lim(O),tl=l=>l>=1?'at any ratio':l<=0?'at no ratio':`up to <b>${sig(l*100)}%</b> AMD`;
+ $('mh').innerHTML=(k==='ph'?`${sp('ph','Solid')}: just mixed. ${sp('p3','Dashed')}: after all Fe²⁺ has oxidised. `:k==='eh'?`${sp('ph','Solid')}: just mixed, from the Fe²⁺/Fe³⁺ pair. ${sp('p3','Dashed')}: oxygen in control. The starting river has too little iron for an iron-pair Eh. `:`${sp('fe','Fe')}, ${sp('al','Al')} and ${sp('mn','Mn')}, just mixed. Dashed: Fe and Al after all Fe²⁺ has oxidised. The axis is stretched at the low end, so plain dilution looks curved. `)+(l1>=1&&l2>=1?'pH stays at 6 or higher in <b>every</b> mixture, before and after the Fe²⁺ oxidises.':l1<=0&&l2<=0?'<b>No mixture</b> reaches pH 6, because the starting river is already below it.':`pH stays at 6 or higher ${tl(l1)} just after mixing, but only ${tl(l2)} once the Fe²⁺ has oxidised${l2>0&&l2<1?`, so 1 part AMD needs about <b>${sig(1/l2-1)}</b> parts river`:''}.`);
+ /* table */
+ const r=mixAt(0,false),a=mixAt(1,false),row=(n,q,c)=>`<tr style="--k:${c}"><td>${n}</td>${[r,m,o,a].map(v=>`<td>${q(v)}</td>`).join('')}</tr>`,z=v=>v===v?v.toFixed(2):'–';
+ $('mt').innerHTML=row('pH',v=>pv(v.ph),'var(--ph)')+row('Net alkalinity',v=>Math.abs(v.net)<1?sig(v.net):Math.round(v.net),'var(--mut)')+row('Fe²⁺',v=>sig(v.fe2),'var(--f2)')+row('Fe³⁺ dissolved',v=>v.fe3<.05?'<0.05':sig(v.fe3),'var(--fe)')+row('Fe as floc',v=>sig(v.fl),'var(--fl)')+row('Al dissolved',v=>sig(v.al),'var(--al)')+row('Al as floc',v=>sig(v.af),'var(--mut)')+row('Mn',v=>sig(v.mn),'var(--mn)')+row('SO₄',v=>sig(v.so),'var(--bd)')+row('Eh, Fe pair',v=>z(v.fe),'var(--ph)')+row('Eh, oxygen',v=>z(v.ox),'var(--p3)');
+ /* Eh–pH path of the mixture */
+ ion(m.c.s);const q={fe:Math.max(m.c.f2+m.c.f3,1e-8),mn:Math.max(m.c.m2,1e-8),so4:Math.max(m.c.s*g2,1e-7),ct:Math.max(m.c.ct,1e-6),...solids()},D=ehBase($('mx2'),e2,q),in1=A.filter(v=>v.fe===v.fe&&v.fe>-EV*v.ph).map(v=>[v.ph,v.fe]),in2=O.map(v=>[v.ph,v.ox]);let t=D.s+D.ln(in2,'#0f4fa8',1)+D.ln(in1,'#b01818');
+ const lab=(p,n,dy)=>p[0]>PX[0]&&p[0]<PX[1]&&p[1]===p[1]?D.dot(p,'#fff',4.5)+D.tx(cl(D.x(p[0]),76,W-60),D.y(p[1])+dy,n):'';t+=lab([a.ph,a.fe],'Start AMD',-10)+lab([r.ph,r.ox],'Start river',-10);t+=D.dot([o.ph,o.ox],'#9cc4ff',5)+(m.fe===m.fe?D.dot([m.ph,m.fe],'#ffd23f',6):'');D.end(t);
+ $('mg').innerHTML=`${sp('ph','Red line')}: from the starting AMD, adding more and more river water. ${sp('p3','Blue dashed line')}: the same mixtures once oxygen is in control. Yellow and blue dots: the chosen ratio.${e2==='ef'&&q.sc?' '+SCH:''}`}
+
+function chart(){const kk=$('gk').value,eh=kk==='ef'||kk==='em';svg.classList.toggle('eh',eh);$('fs').hidden=kk!=='ef';if(eh){$('wh').hidden=$('lm').hidden=true;return chartEh(kk)}const W=svg.clientWidth;if(!W)return;const H=svg.clientHeight,L=42,Rr=W-8,T=20,B=H-24,k=$('gk').value,wh=$('wh').value,lim=$('lm').getAttribute('aria-pressed')==='true',n=on?reach():NX,I=[...Array(NX).keys()],km=i=>(i+.5)*DX/1000;$('wh').hidden=k==='c'||k==='p'||k==='z'||k==='w'||k==='r';$('lm').hidden=k==='c'||k==='w'||k==='r';
+ let xm=P.flow?3:1,xu=' km',xt=P.flow?[0,.5,1,1.5,2,2.5,3]:[0,.2,.4,.6,.8,1],S=[],Y=1,y0=0,ti='',hint='',ls=[],A='';
+ if(k==='x'||k==='z'||k==='t'){const z=k==='z',tt=k==='t';ti='Dissolved, mg/L';if(z){xm=WD;xu=' m';xt=[0,5,10,15,20]}if(tt){xm=Math.max(30,Math.ceil(simT/60/30)*30);xu=' min';xt=[0,1,2,3].map(q=>xm*q/3)}
+  const i=sI(),J=[...Array(NZ).keys()],g=(f,q)=>z?J.map(j=>[(j+.5)*DZ,f(i*NZ+j)]):0,Tq=q=>F.t[q],D=z?{fe:g(q=>(F.f2[q]+F.d3[q])*MF),mn:g(q=>F.m2[q]*MM),fm:g(q=>Tq(q)*P.fe),mm:g(q=>Tq(q)*P.mn),al:g(q=>F.da[q]*MA),am:g(q=>Tq(q)*P.al)}:tt?{fe:hist.map(o=>[o[0],o[1]]),mn:hist.map(o=>[o[0],o[2]]),fm:hist.map(o=>[o[0],o[3]*P.fe]),mm:hist.map(o=>[o[0],o[3]*P.mn]),al:hist.map(o=>[o[0],o[4]]),am:hist.map(o=>[o[0],o[3]*P.al])}:{fe:I.map(i=>[km(i),feD(i,wh)]),mn:I.map(i=>[km(i),mnD(i,wh)]),fm:I.map(i=>[km(i),at('t',i,wh)*P.fe]),mm:I.map(i=>[km(i),at('t',i,wh)*P.mn]),al:I.map(i=>[km(i),alD(i,wh)]),am:I.map(i=>[km(i),at('t',i,wh)*P.al])};
+  S=[[D.fm,'fe',1],[D.mm,'mn',1],[D.am,'al',1],[D.fe,'fe'],[D.al,'al'],[D.mn,'mn']];let m=.5;const vals=[];for(const s of S)for(const[x,v]of s[0])if(z||tt||x>.12)vals.push(v);m=Math.max(m,...vals);if(lim)m=Math.max(m,7.5);Y=nice(m/4)*Math.ceil(m/nice(m/4)-1e-6);if(lim)ls=[[7,'Fe limit 7','fe'],[4,'Mn limit 4','mn']];
+  hint=`${sp('fe','Fe')}, ${sp('al','Al')} and ${sp('mn','Mn')} ${z?'across the river, AMD bank on the left':WN[wh]}. Dashed: mixing only, no reactions.${lim?' Limits are for mine effluent, not for river water.':''}`}
+ else if(k==='c'){ti='AMD share at the AMD bank, %';Y=100;const T=Math.max(simT,1),e=P.be*h*us,b=mixT()*WD,ut=Math.min(T,LX/u*1e9)*u/1000,x0=[...Array(301).keys()].map(q=>q/300*xm),both=x0.filter(v=>v<=ut).map(v=>{const d=Math.sqrt(2*e*Math.max(v*1000,1)/u);let c=0;for(let m=-3;m<=3;m++)c+=.5*(erf((b-2*m*WD+.5)/d/1.4142)-erf((-b-2*m*WD+.5)/d/1.4142));return[v,c*100]});both.push([Math.min(ut,xm),ut<xm?0:both[both.length-1][1]]);
+  S=[[[[0,100],[Math.min(ut,xm),100],[Math.min(ut,xm),ut<xm?0:100]],'mn'],[both,'fe'],[P.flow?x0.map(v=>[v,100*(1-erf(v*1000/2/Math.sqrt(e*T)))]):I.map(i=>[km(i),at('t',i,'0')*100]),'p3']];const dd=Math.sqrt(2*e*T);hint=`After ${fT(Math.max(T,60))}. ${sp('mn','Advection only')}: travels ${ut>3?'the whole reach':sig(ut)+' km'}, no dilution. ${sp('p3','Diffusion only')}: spreads about <b>${dd<1000?sig(dd)+' m':sig(dd/1000)+' km'}</b>, ${P.flow?'one-dimensional exact solution':'simulated'}. ${sp('fe','Both')}: travels as fast as the flow and dilutes sideways.`}
+ else if(k==='p'){ti='pH';y0=2;Y=P.lime>150?12:9;S=[[I.map(i=>[km(i),at('pH',i,'0')]),'ph'],[I.map(i=>[km(i),at('pH',i,'h')]),'p2'],[I.map(i=>[km(i),at('pH',i,'1')]),'p3']];if(lim)ls=[[6,'pH 6','mut']];hint=`${sp('ph','AMD bank')}, ${sp('p2','middle')}, ${sp('p3','far bank')}. pH values must not be averaged, so there is no mean line.`}
+ else if(k==='r'){ti='Still dissolved, % of mixing only';const ok=seen;S=[[I.filter(ok).map(i=>[km(i),P.fe?leftFe(i)*100:0]),'fe'],[I.filter(ok).map(i=>[km(i),P.mn?leftMn(i)*100:0]),'mn'],[I.filter(ok).map(i=>[km(i),P.al?leftAl(i)*100:0]),'al']];Y=100;const a=P.fe?halfAt(leftFe):0,b=P.mn?halfAt(leftMn):0;hint=`${sp('fe','Fe')} ${a?`is half gone after <b>${a.toFixed(2)} km</b>`:'is still more than half dissolved at 3 km'}. ${sp('mn','Mn')} ${b?`is half gone after <b>${b.toFixed(2)} km</b>`:'is still more than half dissolved at 3 km'}. ${sp('al','Al')} drops out as soon as pH passes about 5. 100% would mean dilution only.`}
+ else{ti='% of the iron released';Y=100;const ok=I.filter(seen),X=v=>L+v/xm*(Rr-L),V=v=>B-v/100*(B-T),d=i=>{const t=P.fe*at('t',i,'m')/100||1;return[at('f2',i,'m')*MF/t,at('d3',i,'m')*MF/t,feF(i,'m')/t]},E=ok.map(d);let lo=ok.map(()=>0);['f2','fe','fl'].forEach((c,q)=>{const hi=lo.map((v,i)=>Math.min(100,v+E[i][q]));if(ok.length>1)A+=`<path d="M${ok.map((i,j)=>X(km(i)).toFixed(1)+' '+V(hi[j]).toFixed(1)).join('L')}L${ok.map((i,j)=>X(km(i)).toFixed(1)+' '+V(lo[j]).toFixed(1)).reverse().join('L')}Z" fill="var(--${c})"/>`;lo=hi});if(ok.length>1)A+=`<path d="M${ok.map((i,j)=>X(km(i)).toFixed(1)+' '+V(100).toFixed(1)).join('L')}L${ok.map((i,j)=>X(km(i)).toFixed(1)+' '+V(lo[j]).toFixed(1)).reverse().join('L')}Z" fill="var(--bd)"/>`;hint=`${sp('f2','Fe²⁺ dissolved')}, ${sp('fe','Fe³⁺ dissolved')}, ${sp('fl','floc in the water')}, ${sp('bd','settled on the bed')}.`}
+ const x=v=>L+v/xm*(Rr-L),y=v=>B-(v-y0)/(Y-y0)*(B-T),st=k==='p'?1:Y===100?25:nice(Y/4);let s=`<clipPath id="cp"><rect x="${L}" y="${T-2}" width="${Rr-L}" height="${B-T+4}"/></clipPath>`+A;
+ for(let q=y0;q<=Y+1e-9;q+=st)s+=`<line x1="${L}" x2="${Rr}" y1="${y(q)}" y2="${y(q)}" stroke="var(--line)"/><text x="${L-6}" y="${y(q)+4}" text-anchor="end">${+q.toFixed(2)}</text>`;
+ xt.forEach((q,i)=>s+=`<text x="${x(q)}" y="${H-6}" text-anchor="${i?i===xt.length-1?'end':'middle':'start'}">${+q.toFixed(1)}${i===xt.length-1?xu:''}</text>`);s+=`<text x="${Rr}" y="12" text-anchor="end">${ti}</text>`;
+ for(const[v,t,c]of ls)if(v<=Y)s+=`<line x1="${L}" x2="${Rr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--${c})" stroke-width="1.2" stroke-dasharray="2 4"/><text x="${Rr-2}" y="${y(v)+(c==='mn'?13:-4)}" text-anchor="end" style="fill:var(--${c})">${t}</text>`;
+ if(k!=='z'&&k!=='t'){const q=+$('S').value;s+=`<line x1="${x(q)}" x2="${x(q)}" y1="${T}" y2="${B}" stroke="var(--mut)" stroke-dasharray="2 3"/>`}
+ for(const[d,c,m]of S)if(d.length>1)s+=`<path clip-path="url(#cp)" d="M${d.map(p=>x(p[0]).toFixed(1)+' '+y(p[1]).toFixed(1)).join('L')}" fill="none" stroke="var(--${c})" stroke-width="${m?1.6:3}" ${m?'stroke-dasharray="5 4"':''} stroke-linejoin="round"/>`;
+ svg.innerHTML=s;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);$('gh').innerHTML=hint+(on&&P.flow&&!steady()?' <b>The AMD is still travelling downstream.</b>':'')}
+function clock(){$('clock').textContent=`${mode()}, ${fT(Math.max(simT,60))}${!P.flow?'':!on?', AMD stopped':steady()?', steady':', AMD arriving'}`}
+function caveats(){const L=[];if(!P.flow){L.push('<b>Still water with river-strength mixing</b> is an idealised case. A real pond or pit lake is stirred by wind, density and inflow, and is often layered.');L.push('The AMD is held at full strength across the river at the inlet. No water volume is added.')}else if(!P.tur)L.push(`Diffusion alone needs about <b>${fT(WD*WD*.4/eps)}</b> to cross this river. Real rivers mix by <b>turbulence</b>.`);else L.push('“Diffusion” here means <b>turbulent mixing</b>. Molecular diffusion is far too slow to matter in a river.');
+ if(!P.rea)L.push('With reactions off, metals only dilute. This is the <b>worst case</b> for metals.');else{L.push(P.al?`The AMD carries <b>${sig(P.al)} mg/L of aluminium</b>, my example value. It strongly controls how much river water is needed.`:'With <b>no aluminium</b> in the AMD, real pH can be lower than shown.');L.push(`Iron oxidation runs at <b>${sig(P.kf)}×</b> the laboratory rate. Field rates can be up to hundreds of times faster.`);if(P.km>0)L.push('Manganese removal assumes a <b>coated, biologically active bed</b>.')}
+ if(P.lime)L.push('Lime goes straight into the channel here. In practice use a <b>settling pond</b>, or the sludge ends up in the river.');if(!on)L.push('The AMD has stopped, but the <b>stained bed stays</b>. Real beds can release metals again.');if(P.Q<2)L.push('At low flow, pools and groundwater matter more than shown.');$('now').innerHTML=L.map(x=>`<li>${x}</li>`).join('')}
+
+/* ---------- controls ---------- */
+const sw=(e,v)=>e.setAttribute('aria-pressed',v),LOG={Q:1,Qa:1,kf:1};
+const FM={Q:v=>sig(v)+' m³/s',Qa:v=>v<.1?sig(v*1000)+' L/s':sig(v)+' m³/s',alk:v=>v+' mg/L CaCO₃',pHr:pv,pHa:pv,fe:v=>v+' mg/L',sh:v=>Math.round(v*100)+'%',mn:v=>v+' mg/L',al:v=>v?v+' mg/L':'none',lime:v=>v?v+' mg/L CaCO₃ eq.':'none',be:v=>v.toFixed(2),kf:v=>sig(v)+'× lab rate',km:v=>v?v+'× sediment test':'none',ws:v=>v?v.toFixed(2)+' mm/s':'none'};
+function ui(){for(const k in FM){const e=$(k);e.value=LOG[k]?Math.log10(P[k]):P[k];e.previousElementSibling.textContent=FM[k](P[k])}sw($('amd'),on);sw($('tur'),P.tur);sw($('flo'),P.flow);for(const o of $('spd').options)o.textContent=(+o.value/60)+(P.flow?' min':' day'+(+o.value>60?'s':''))+' per second';sw($('rea'),P.rea);for(const b of $('views').children)sw(b,b.dataset.v===view);caveats();legend();dirty=true}
+let was=true;const swap=()=>{fresh();if(P.flow!==was){was=P.flow;$('S').value=was?1:.1;go(was?HOME:NEAR);sens()}ui()};
+const chg=()=>{setup();since=0;ui()};
+$('views').innerHTML=Object.entries(VIEWS).map(([k,v])=>`<button data-v="${k}">${v}</button>`).join('');$('views').onclick=e=>{const b=e.target.closest('button');if(b){view=b.dataset.v;ui()}};
+$('case').innerHTML=Object.entries(CASES).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')+'<option value="own" hidden>Your own settings</option>';
+$('case').onchange=e=>{const v=CASES[e.target.value];if(!v)return;Object.assign(P,BASE,v[1]);on=true;if(e.target.value==='adv'||e.target.value==='dif')$('gk').value='c';swap()};
+for(const k in FM)$(k).oninput=e=>{P[k]=LOG[k]?10**+e.target.value:+e.target.value;$('case').value='own';chg()};
+$('amd').onclick=()=>{on=!on;chg()};$('tur').onclick=()=>{P.tur=!P.tur;$('case').value='own';chg()};$('flo').onclick=()=>{P.flow=!P.flow;$('case').value='own';swap()};$('rea').onclick=()=>{P.rea=!P.rea;$('case').value='own';chg()};
+const setPlay=v=>{play=v;$('play').textContent=v?'Pause':'Play'};$('play').onclick=()=>setPlay(!play);$('again').onclick=()=>{fresh();setPlay(true)};
+$('S').oninput=sens;$('fs').onchange=$('mk').onchange=$('me').onchange=()=>{$('ms').value=$('fs').value;dirty=true};$('ms').onchange=()=>{$('fs').value=$('ms').value;dirty=true};$('MF').oninput=e=>{mixF=(+e.target.value/100)**2;dirty=true};$('mr').onclick=()=>{mixF=null;$('MF').blur();dirty=true};$('gk').onchange=$('wh').onchange=()=>{hist=[];dirty=true};$('lm').onclick=()=>{sw($('lm'),$('lm').getAttribute('aria-pressed')!=='true');dirty=true};
+const dlg=$('dlg');$('cv').onclick=$('cv2').onclick=()=>{dlg.showModal();dlg.firstElementChild.scrollTop=0};$('dx').onclick=()=>dlg.close();dlg.onclick=e=>{if(e.target===dlg)dlg.close()};
+const app=$('app'),tb=[...$('tabs').children],tab=t=>{app.dataset.tab=t;for(const b of tb)sw(b,b.dataset.t===t);$('side').scrollTop=0;dirty=true};tab('drop');const SEC={drop:'.s-d',graph:'.s-g',mix:'.s-m',num:'.s-n',set:'.s-s'};for(const b of tb)b.onclick=()=>{if(!small.matches){const e=document.querySelector(SEC[b.dataset.t]);$('side').scrollTo({top:e.offsetTop-$('side').offsetTop,behavior:calm?'auto':'smooth'});for(const q of tb)sw(q,q===b);return}if(app.dataset.tab===b.dataset.t&&!app.classList.contains('shut')){app.classList.add('shut');sw(b,false)}else{app.classList.remove('shut');tab(b.dataset.t)}};
+const time=$('time'),slot=time.parentNode,place=()=>{(small.matches?$('tslot'):slot).append(time);dirty=true};small.addEventListener('change',()=>{place();go(HOME)});place();
+new ResizeObserver(()=>{const w=$('stage').clientWidth,H=$('stage').clientHeight;if(!w||!H)return;R.setSize(w,H,false);cam.aspect=w/H;cam.updateProjectionMatrix();dirty=true}).observe($('stage'));
+
+/* ---------- loop ---------- */
+let last=0,acc=0,tr=0;
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-last)/1000);last=now;if(play&&!document.hidden){const v=+$('spd').value*(P.flow?1:1440);dtS=cl(v/120,900,14400);const e=P.flow?DX/u:dtS;acc=Math.min(acc+dt*v,e*30);const t0=performance.now();let n=0;while(acc>=e&&performance.now()-t0<12){step();acc-=e;n++}if(acc>=e)acc=0;
+  if(n){const i=sI(),w=$('wh').value;hist.push([simT/60,feD(i,w),mnD(i,w),at('t',i,w),alD(i,w)]);if(hist.length>1200)hist=hist.filter((_,q)=>q%2);dirty=true}if(!calm&&P.flow)rm.uniforms.t.value+=dt*mix(.6,1.6,cl(u/1.2))}
+ if(goal){let m=0;for(const k in goal){const d=goal[k]-c[k];c[k]+=d*Math.min(1,dt*5);m=Math.max(m,Math.abs(d))}if(m<.01)goal=null}
+ if(dirty&&now-tr>110){tr=now;dirty=false;paint();clock();chart();numbers();chartMix()}
+ look();R.render(sc,cam);tags()}
+fresh();sens();ui();for(let i=0;i<70;i++)step();$('msg').hidden=true;requestAnimationFrame(frame);
+
+}
+</script>
+</body>
+</html>

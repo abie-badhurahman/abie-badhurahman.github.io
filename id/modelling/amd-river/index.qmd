@@ -1,0 +1,74 @@
+---
+title: "Air asam tambang, Fe dan Mn di sungai"
+description: "Alirkan air asam tambang ke sungai 3D, lalu ikuti pH, besi, aluminium dan mangan saat bercampur, bereaksi dan mengendap."
+image: ../../../modelling/amd-river/amd-river.jpg
+toc: true
+lang: id
+---
+
+Mengapa sungai di hilir tambang batubara bisa menjadi jingga, sementara mangannya terus mengalir tanpa terlihat? Simulator ini mengalirkan air asam tambang (AAT) ke sungai sepanjang 3 km dan menunjukkan peran aliran, pencampuran dan reaksi kimianya.
+
+[Buka simulator](/modelling/amd-river/app/index.html){.btn .btn-primary target="_blank" role="button"}
+
+[![](../../../modelling/amd-river/amd-river.jpg){fig-alt="Sungai 3D di hilir tambang batubara dengan high wall, low wall dan timbunan overburden. Air jingga menyebar dari sisi tambang, di samping grafik besi, aluminium dan mangan" width="100%"}](/modelling/amd-river/app/index.html){target="_blank"}
+
+**Gunakan untuk memahami dan mengajar, bukan untuk perizinan, kajian zona pencampuran atau keputusan pemenuhan baku mutu.** Sungai, tambang dan kualitas AAT di sini adalah contoh, bukan data lokasi nyata. Tampilan simulator berbahasa Inggris.
+
+## Yang bisa dijelajahi
+
+- **Adveksi dan difusi:** nyalakan atau matikan satu per satu. Pada sungai bawaan, aliran membawa AAT sejauh 1 km dalam sekitar 30 menit. Pencampuran saja perlu sekitar 250 hari.
+- **Besi:** Fe²⁺ teroksidasi, membentuk flok jingga dan mengendap, tetapi hanya jika alkalinitas sungai cukup.
+- **Aluminium:** tidak perlu oksigen. Flok putih terbentuk begitu pH naik ke sekitar 5, dan proses ini menghabiskan alkalinitas.
+- **Mangan:** sebagian besar hanya terencerkan. Pada sungai bawaan, 99% masih terlarut setelah 3 km, sedangkan besi tinggal 27%.
+- **Diagram Eh–pH:** ikuti perjalanan air melintasi bidang kestabilan besi dan mangan, dengan jarosit dan schwertmannit yang bisa dinyalakan atau dimatikan.
+- **Rasio pencampuran:** bandingkan air sungai awal, AAT awal dan semua campuran di antaranya.
+
+## Satu hasil untuk dicoba
+
+Di tab *Mixing*, campuran bawaan tetap berada di pH 6 atau lebih dengan AAT sampai 13% sesaat setelah bercampur. Setelah semua Fe²⁺ teroksidasi, batasnya turun ke sekitar 8%, atau kira-kira 11 bagian air sungai untuk 1 bagian AAT. pH yang diukur tepat di titik pencampuran bisa terlihat aman padahal tidak.
+
+## Cara memakai
+
+1. Tekan *Restart* dan lihat AAT mengalir. Ketuk sungai untuk memindahkan sensor.
+2. Pilih tampilan sungai: warna nyata, pH, Fe, Mn atau Al terlarut, atau porsi AAT.
+3. Buka *Graph* dan bandingkan garis utuh dengan garis putus-putus, yaitu pencampuran tanpa reaksi.
+4. Buka *Mixing* dan geser rasionya dari air sungai murni sampai AAT murni.
+5. Di *Settings*, mulai dari kasus yang tersedia (musim kemarau, musim hujan, sungai gambut, penambahan kapur, satu proses saja), lalu masukkan debit dan kualitas air Anda sendiri.
+
+## Metode
+
+Panjang sungai 3 km dan lebarnya 20 m. Kedalaman dan kecepatan dihitung dari debit dengan persamaan Manning. Air dianggap tercampur di seluruh kedalaman, dan transpornya diselesaikan pada 240 × 20 sel. Pencampuran turbulen melintang sungai memakai
+
+$$\varepsilon = \beta\, h\, u_*$$
+
+dengan kedalaman $h$, kecepatan geser $u_*$ dan $\beta$ = 0,6 sebagai nilai bawaan.
+
+pH tidak dirata-ratakan. Di setiap sel, simulator mencampur alkalinitas, karbon anorganik, besi, aluminium dan sulfat, lalu menyelesaikan kesetimbangan asam–basanya. Feri hidroksida (log K 4,891) dan aluminium hidroksida amorf (log K 10,8) dapat terbentuk. Fe²⁺ teroksidasi menurut hukum laju klasik:
+
+$$-\frac{d[\mathrm{Fe^{2+}}]}{dt} = k\,[\mathrm{Fe^{2+}}]\,[\mathrm{OH^-}]^2\,p_{\mathrm{O_2}}$$
+
+dengan $k$ = 8 × 10¹³ M⁻² atm⁻¹ menit⁻¹. Penyisihan mangan mengikuti orde satu, 1,7 × 10⁻⁵ per detik pada pH 7,5, dan makin cepat jika pH naik.
+
+**Pemeriksaan.** pH cocok dengan PHREEQC dengan selisih paling besar 0,15 untuk 66 campuran. Neraca besi dan aluminium tertutup dengan selisih di bawah 0,05%. Pencampuran melintang cocok dengan solusi eksak dengan selisih di bawah 0,5% AAT. Laju reaksinya sendiri belum dikalibrasi terhadap sungai mana pun.
+
+## Catatan penting
+
+- **Kecepatan oksidasi besi tidak pasti.** Pada air tambang di Inggris Raya, konstanta lapangannya sekitar 3 sampai 300 kali nilai yang dipakai di sini. Di bawah pH sekitar 4, bakteri yang mengendalikan lajunya, dan bakteri tidak dimodelkan.
+- **Penyisihan mangan adalah bagian yang paling tidak pasti.** Lajunya berasal dari uji batch dengan sedimen dasar sungai. Di air terbuka nilainya bisa mendekati nol.
+- **Kelarutan schwertmannit tidak punya satu nilai pasti.** Diagram memakai log K 18,0 ± 2,5. Bidangnya terlihat lebar, tetapi pada air tambang mineral ini biasanya terbentuk pada pH 2,8–4,5. Jarosit dan schwertmannit hanya muncul di diagram; perhitungan sungainya memakai feri hidroksida.
+- **Air sungai tidak punya satu nilai Eh yang benar.** Diagram menunjukkan kesetimbangan, bukan kecepatan reaksi.
+- **Garis batas putus-putus adalah baku mutu air limbah tambang,** bukan air sungai: Fe 7 mg/L, Mn 4 mg/L dan pH 6–9, dari Kepmen LH No. 113 Tahun 2003 untuk pertambangan batubara. Periksa aturan yang berlaku untuk lokasi Anda saat ini.
+- **AAT hanya masuk dari sisi pit.** Rembesan dari timbunan overburden belum disertakan, dan gambar tambangnya tidak berskala.
+
+Tombol *Caveats* di simulator memuat daftar lengkapnya.
+
+## Sumber
+
+- Bigham dkk. (1996), [Schwertmannite and the chemical modeling of iron in acid sulfate waters](https://www.osti.gov/biblio/287412).
+- [Kinetics of iron(II) oxidation determined in the field](https://agris.fao.org/search/en/records/65de39fb7c7033e84bea1878), untuk rentang laju di lapangan.
+- Marble dkk., [Environmental factors affecting oxidation of manganese in Pinal Creek, Arizona](https://corpora.tika.apache.org/base/docs/govdocs1/428/428593.pdf), untuk laju mangan.
+- Basis data PHREEQC phreeqc.dat (U.S. Geological Survey), untuk konstanta kestabilan.
+
+## Lisensi
+
+© 2026 Abie Badhurahman – CoRE MEMC. Hak cipta dilindungi. Lihat [lisensi](/modelling/amd-river/LICENSE.txt), [komponen pihak ketiga](/modelling/amd-river/THIRD-PARTY-NOTICES.txt) dan [berkas sitasi](/modelling/amd-river/CITATION.cff) (dalam bahasa Inggris).

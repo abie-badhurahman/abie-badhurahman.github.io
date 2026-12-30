@@ -40,3 +40,9 @@ Olah satu liter air tambang dengan langkah dosis tetap: tambahkan kapur atau koa
 [![](../../modelling/diffusion-advection/diffusion-advection.jpg){fig-alt="Tiga kotak air transparan dengan tetes magenta yang melebar, terbawa arus, atau keduanya" width="100%" style="max-width:720px"}](diffusion-advection/index.qmd)
 
 Jatuhkan setetes warna ke air diam dan air mengalir, lalu nyalakan atau matikan difusi dan adveksinya. [Baca selengkapnya dan buka](diffusion-advection/index.qmd).
+
+## [Air asam tambang, Fe dan Mn di sungai](amd-river/index.qmd)
+
+[![](../../modelling/amd-river/amd-river.jpg){fig-alt="Sungai 3D di hilir tambang batubara dengan air jingga yang menyebar dari sisi tambang, di samping grafik besi, aluminium dan mangan" width="100%" style="max-width:720px"}](amd-river/index.qmd)
+
+Alirkan air asam tambang ke sungai, lalu ikuti pH, besi, aluminium dan mangan saat bercampur, bereaksi dan mengendap. [Baca selengkapnya dan buka](amd-river/index.qmd).

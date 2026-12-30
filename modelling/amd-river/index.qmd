@@ -1,0 +1,78 @@
+---
+title: "Acid mine drainage, Fe and Mn in a river"
+description: "Release acid mine drainage into a 3D river and follow pH, iron, aluminium and manganese as they mix, react and settle."
+image: amd-river.jpg
+toc: true
+resources:
+  - app/index.html
+  - LICENSE.txt
+  - THIRD-PARTY-NOTICES.txt
+  - CITATION.cff
+---
+
+Why does a river below a coal mine turn orange, while its manganese travels on unseen? This simulator releases acid mine drainage (AMD) into 3 km of river and shows what the flow, the mixing and the chemistry each do to it.
+
+[Open the simulator](app/index.html){.btn .btn-primary target="_blank" role="button"}
+
+[![](amd-river.jpg){fig-alt="3D river below a coal mine with a high wall, a low wall and an overburden dump. Orange water spreads from the mine side, beside graphs of iron, aluminium and manganese" width="100%"}](app/index.html){target="_blank"}
+
+**Use it to understand and teach, not for a permit, a mixing-zone study or a compliance decision.** The river, the mine and the AMD quality are examples, not data from a real site.
+
+## What you can explore
+
+- **Advection and diffusion:** switch each one on or off. In the default river, the flow carries AMD 1 km in about 30 minutes. Mixing alone would need about 250 days.
+- **Iron:** Fe²⁺ oxidises, forms orange floc and settles, but only if the river has enough alkalinity.
+- **Aluminium:** it needs no oxygen. White floc forms as soon as pH rises to about 5, and it uses up alkalinity.
+- **Manganese:** it mostly just dilutes. In the default river, 99% is still dissolved after 3 km, against 27% of the iron.
+- **Eh–pH diagrams:** follow the water across the iron and manganese stability fields, with jarosite and schwertmannite switched on or off.
+- **Mixing ratio:** compare the starting river, the starting AMD and every mixture between them.
+
+## One result to try
+
+In the *Mixing* tab, the default mixture stays at pH 6 or higher with up to 13% AMD just after mixing. Once all the Fe²⁺ has oxidised, the limit falls to about 8%, or roughly 11 parts of river water to 1 part of AMD. A pH measured right at the mixing point can look safe when it is not.
+
+## How to use it
+
+1. Press *Restart* and watch the AMD travel. Tap the river to move the sensor.
+2. Choose what the river shows: real colour, pH, dissolved Fe, Mn or Al, or the AMD share.
+3. Open *Graph* and compare the solid lines with the dashed lines, which show mixing without reactions.
+4. Open *Mixing* and move the ratio from pure river to pure AMD.
+5. In *Settings*, start from a case (dry season, wet season, peat river, lime added, one process alone), then enter your own flows and water quality.
+
+## Method
+
+The river is 3 km long and 20 m wide. Depth and speed follow from the flow with Manning's equation. The water is mixed over its depth, and transport is solved on 240 × 20 cells. Turbulent mixing across the river uses
+
+$$\varepsilon = \beta\, h\, u_*$$
+
+with depth $h$, shear velocity $u_*$ and $\beta$ = 0.6 by default.
+
+pH is not averaged. In every cell the simulator mixes alkalinity, inorganic carbon, iron, aluminium and sulfate, then solves the acid–base balance. Ferric hydroxide (log K 4.891) and amorphous aluminium hydroxide (log K 10.8) may form. Fe²⁺ oxidises with the classic rate law:
+
+$$-\frac{d[\mathrm{Fe^{2+}}]}{dt} = k\,[\mathrm{Fe^{2+}}]\,[\mathrm{OH^-}]^2\,p_{\mathrm{O_2}}$$
+
+with $k$ = 8 × 10¹³ M⁻² atm⁻¹ min⁻¹. Manganese removal is first order, 1.7 × 10⁻⁵ per second at pH 7.5, and rises with pH.
+
+**Checks.** pH agreed with PHREEQC within 0.15 for 66 mixtures. Iron and aluminium balances closed within 0.05%. Mixing across the river matched the exact solution within 0.5% AMD. The reaction rates themselves have not been calibrated to any river.
+
+## Caveats
+
+- **Iron oxidation speed is uncertain.** At UK mine discharges, field constants were about 3 to 300 times the value used here. Below about pH 4, bacteria control the rate, and they are not modelled.
+- **Manganese removal is the least certain part.** The rate comes from batch tests with streambed sediment. In open water it can be close to zero.
+- **Schwertmannite has no single solubility.** The diagram uses log K 18.0 ± 2.5. Its field looks wide, but in mine drainage it usually forms at pH 2.8–4.5. Jarosite and schwertmannite appear only in the diagrams; the river itself uses ferric hydroxide.
+- **River water has no single true Eh.** The diagrams show equilibrium, not speed.
+- **The dashed limits are for mine effluent,** not river water: Fe 7 mg/L, Mn 4 mg/L and pH 6–9, from Indonesia's Decree 113/2003 for coal mining. Check which rule applies to your site today.
+- **AMD enters only from the pit side.** Seepage from the overburden dump is not included, and the mine is not drawn to scale.
+
+The *Caveats* button in the simulator gives the full list.
+
+## Sources
+
+- Bigham et al. (1996), [Schwertmannite and the chemical modeling of iron in acid sulfate waters](https://www.osti.gov/biblio/287412).
+- [Kinetics of iron(II) oxidation determined in the field](https://agris.fao.org/search/en/records/65de39fb7c7033e84bea1878), for the range of field rates.
+- Marble et al., [Environmental factors affecting oxidation of manganese in Pinal Creek, Arizona](https://corpora.tika.apache.org/base/docs/govdocs1/428/428593.pdf), for the manganese rate.
+- PHREEQC database phreeqc.dat (U.S. Geological Survey), for the stability constants.
+
+## Licence
+
+© 2026 Abie Badhurahman – CoRE MEMC. All rights reserved. See the [licence](LICENSE.txt), [third-party notices](THIRD-PARTY-NOTICES.txt) and [citation file](CITATION.cff).
