@@ -18,9 +18,9 @@ Change the land cover and follow the water through a live storage-flow flowchart
 
 ## [FloodSim of Landcover Changes](floodsim/index.qmd)
 
-[![](floodsim/floodsim.jpg){fig-alt="3D catchment with forest, plantation, fields and a flooded town whose houses call Heeelp" width="100%" style="max-width:720px"}](floodsim/index.qmd)
+[![](floodsim/floodsim.jpg){fig-alt="3D catchment with two dams above a town, with speech balloons over the houses" width="100%" style="max-width:720px"}](floodsim/index.qmd)
 
-Paint forest, plantation, agriculture or settlement, and watch a 2D flood and its hydrographs change in seconds. [Read more and open it](floodsim/index.qmd).
+Paint land cover, build dams and levees, and watch a 2D flood and its hydrographs change in seconds. [Read more and open it](floodsim/index.qmd).
 
 ## [Pyrite oxidation rate laws](pyrite-oxidation/index.qmd)
 

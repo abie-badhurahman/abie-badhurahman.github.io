@@ -19,9 +19,9 @@ Ubah tutupan lahan dan ikuti airnya lewat diagram alur simpanan-aliran. [Baca se
 
 ## [FloodSim Perubahan Tutupan Lahan](floodsim/index.qmd)
 
-[![](../../modelling/floodsim/floodsim.jpg){fig-alt="Catchment 3D dengan hutan, perkebunan, lahan pertanian dan kota terendam yang rumahnya berteriak Heeelp" width="100%" style="max-width:720px"}](floodsim/index.qmd)
+[![](../../modelling/floodsim/floodsim.jpg){fig-alt="Catchment 3D dengan dua bendungan di hulu kota, dengan balon ucapan di atas rumah-rumah" width="100%" style="max-width:720px"}](floodsim/index.qmd)
 
-Ubah lahan menjadi hutan, perkebunan, pertanian atau permukiman, lalu lihat banjir 2D dan hidrografnya berubah dalam hitungan detik. [Baca selengkapnya dan buka](floodsim/index.qmd).
+Ubah tutupan lahan, bangun bendungan dan tanggul, lalu lihat banjir 2D dan hidrografnya berubah dalam hitungan detik. [Baca selengkapnya dan buka](floodsim/index.qmd).
 
 ## [Hukum laju oksidasi pirit](pyrite-oxidation/index.qmd)
 

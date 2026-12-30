@@ -1,6 +1,6 @@
 ---
 title: "FloodSim Perubahan Tutupan Lahan"
-description: "Ubah tutupan lahan pada catchment 3D yang tetap menjadi hutan, perkebunan, pertanian atau permukiman, lalu lihat banjir 2D dan hidrografnya berubah."
+description: "Ubah tutupan lahan serta bangun bendungan dan tanggul pada catchment 3D yang tetap, lalu lihat banjir 2D dan hidrografnya berubah."
 image: ../../../modelling/floodsim/floodsim.jpg
 toc: true
 aliases:
@@ -8,11 +8,11 @@ aliases:
 lang: id
 ---
 
-Apa yang terjadi pada banjir saat hutan hilang? Ubah tutupan lahan pada satu catchment yang tetap, dan simulator menghitung ulang banjirnya setiap kali Anda selesai menyapukan kuas. Permukiman muncul sebagai rumah 3D, dan lingkungan yang terendam berteriak "Heeelp!".
+Apa yang terjadi pada banjir saat hutan hilang? Ubah tutupan lahan pada satu catchment yang tetap, dan simulator menghitung ulang banjirnya setiap kali Anda selesai menyapukan kuas. Anda juga bisa menggambar bendungan beserta waduknya, dan tanggul. Permukiman muncul sebagai rumah 3D. Lingkungan yang terendam berteriak "Kebanjiran!", dan yang tetap kering berkat bendungan atau tanggul Anda mengucapkan "Terima kasih".
 
 [Buka FloodSim](/modelling/floodsim/app/index.html){.btn .btn-primary target="_blank" role="button"}
 
-[![](../../../modelling/floodsim/floodsim.jpg){fig-alt="Catchment 3D dengan hutan, perkebunan, lahan pertanian dan kota di tepi sungai; rumah yang terendam berteriak Heeelp" width="100%"}](/modelling/floodsim/app/index.html){target="_blank"}
+[![](../../../modelling/floodsim/floodsim.jpg){fig-alt="Catchment 3D dengan dua bendungan dan waduknya di hulu kota, dengan balon ucapan di atas rumah-rumah" width="100%"}](/modelling/floodsim/app/index.html){target="_blank"}
 
 **Medannya buatan dan belum ada yang dikalibrasi.** Gunakan untuk menjelaskan mekanisme dan membandingkan skenario, bukan untuk desain atau peta bahaya banjir. Tampilan simulator berbahasa Inggris.
 
@@ -25,20 +25,25 @@ Apa yang terjadi pada banjir saat hutan hilang? Ubah tutupan lahan pada satu cat
 
 Satu-satunya suara adalah meong di bagian akhir.
 
+**Koreksi, 30 Desember 2026.** Video ini direkam dengan versi pertama simulator, yang menghasilkan air terlalu dalam. Karena itu, angka 138 bangunan terendam di video terlalu tinggi. Kesalahan ini sudah diperbaiki di simulator di atas; debit puncaknya hanya berubah sedikit.
+
 ## Yang bisa dijelajahi
 
 - **Tutupan lahan dan debit puncak:** bagaimana hutan, perkebunan, pertanian dan permukiman mengubah besar dan waktu banjir untuk hujan yang sama.
 - **Letak perubahan:** perubahan yang sama di hulu dan di tepi sungai tidak menghasilkan banjir yang sama.
 - **Titik sungai mana saja:** pilih outlet, kota atau cabang sungai, atau tambahkan titik sendiri, lalu bandingkan hidrografnya.
+- **Bendungan dan waduk:** bagaimana waduk kosong memangkas puncak banjir, dan betapa kecil bantuannya jika waduk sudah penuh.
+- **Tanggul:** di mana tanggul melindungi rumah, dan di mana tanggul justru menahan air hujan di belakangnya.
 - **Kota:** berapa bangunan yang terendam air lebih dari 0,3 m.
 
 ## Cara memakai
 
 1. Pilih tutupan lahan, lalu seret pada catchment. Di ponsel, satu jari untuk mengubah lahan dan dua jari untuk memutar dan memperbesar.
 2. Tekan *Play*, atau seret pada hidrograf untuk berpindah waktu.
-3. Pilih hidrograf dari namanya, atau pakai *Add hydrograph point* (di ponsel: *Add point*) lalu ketuk sungainya.
-4. Ubah hujan, kelompok tanah dan kebasahan awal tanah.
-5. Tekan *Keep current as reference* untuk membandingkan perubahan berikutnya dengan tutupan saat ini. Garis putus-putus menunjukkan acuannya.
+3. Pilih *Dam* lalu tarik garis melintasi sungai, kemudian atur tinggi, saluran keluar bawah, pelimpah dan isi waduk di awal. Menggambar di atas bendungan akan memindahkannya. Pilih *Levee* lalu seret di sepanjang tepi sungai untuk membuat tanggul.
+4. Pilih hidrograf dari namanya, atau pakai *Add hydrograph point* (di ponsel: *Add point*) lalu ketuk sungainya.
+5. Ubah hujan, kelompok tanah dan kebasahan awal tanah.
+6. Tekan *Same cover, no structures* untuk melihat pengaruh bendungan dan tanggul saja, atau *Keep current as reference* untuk membandingkan perubahan berikutnya dengan kondisi saat ini. Garis putus-putus menunjukkan acuannya.
 
 ## Metode dan batasan
 
@@ -53,10 +58,13 @@ Hujan jatuh merata pada sel 20 m di area seluas 4,8 km². *Curve number* SCS set
 
 Limpasan lalu bergerak di atas medan dengan persamaan air dangkal 2D bentuk *local inertial*, metode yang dipakai LISFLOOD-FP (Bates, Horritt dan Fewtrell, 2010; de Almeida dkk., 2012). Sel berisi bangunan menyisakan separuh luasnya untuk air dan meloloskan 30% lebarnya. Debit di suatu titik adalah aliran bersih yang keluar dari seluruh lahan di hulunya.
 
+Bendungan menutup lembah dari sisi ke sisi. Air lewat melalui saluran keluar bawah (aliran orifis, koefisien 0,62) dan pelimpah yang berada 2 m di bawah puncak bendungan (aliran ambang, koefisien 1,7). Jika muka air waduk melebihi puncak bendungan, air melimpas di atasnya. Tanggul menaikkan jalur tanah selebar 20 m.
+
 Dalam pengujian, neraca airnya menutup dengan galat di bawah 0,001%. Untuk hujan tetap pada lereng rata, kedalamannya cocok dengan solusi gelombang kinematik dengan selisih di bawah 2%.
 
 - Urutan antartutupan lahan terutama ditentukan oleh *curve number* dan kekasaran yang dipilih. Model ini menunjukkan cara banjir bergerak, bukan membuktikan bahwa satu tutupan lebih buruk daripada yang lain.
 - Permukaan kasar memperlambat dan memperdalam air, sehingga di hutan luas genangan di atas 0,3 m bisa lebih besar daripada di permukiman.
+- Bendungan dan tanggul tidak pernah jebol, walaupun air melimpas di atasnya. Pintu air tidak dioperasikan selama hujan, dan rembesan serta sedimen di waduk tidak dimodelkan.
 - Air tanah, aliran dasar, evaporasi, drainase kota, erosi dan debris tidak dimodelkan.
 - Sel 20 m tidak bisa menggambarkan selokan atau alur kecil, dan kecepatan aliran dibatasi pada kecepatan kritis.
 
