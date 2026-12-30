@@ -25,10 +25,10 @@ Satu-satunya suara adalah meong di bagian akhir.
 
 ## Yang bisa dijelajahi
 
-- **Adveksi dan difusi:** nyalakan atau matikan satu per satu. Pada sungai bawaan, aliran membawa AAT sejauh 1 km dalam sekitar 30 menit. Pencampuran saja perlu sekitar 250 hari.
+- **Adveksi dan difusi:** pilih keduanya, adveksi saja atau difusi saja. Pada sungai bawaan, aliran membawa AAT sejauh 1 km dalam sekitar 30 menit. Pencampuran saja perlu sekitar 150 hari.
 - **Besi:** Fe²⁺ teroksidasi, membentuk flok jingga dan mengendap, tetapi hanya jika alkalinitas sungai cukup.
 - **Aluminium:** tidak perlu oksigen. Flok putih terbentuk begitu pH naik ke sekitar 5, dan proses ini menghabiskan alkalinitas.
-- **Mangan:** sebagian besar hanya terencerkan. Pada sungai bawaan, 99% masih terlarut setelah 3 km, sedangkan besi tinggal 27%.
+- **Mangan:** sebagian besar hanya terencerkan. Pada sungai bawaan, 99% masih terlarut setelah 3 km, sedangkan besi tinggal 25%.
 - **Diagram Eh–pH:** ikuti perjalanan air melintasi bidang kestabilan besi dan mangan, dengan jarosit dan schwertmannit yang bisa dinyalakan atau dimatikan.
 - **Rasio pencampuran:** bandingkan air sungai awal, AAT awal dan semua campuran di antaranya.
 
@@ -50,7 +50,11 @@ Panjang sungai 3 km dan lebarnya 20 m. Kedalaman dan kecepatan dihitung dari deb
 
 $$\varepsilon = \beta\, h\, u_*$$
 
-dengan kedalaman $h$, kecepatan geser $u_*$ dan $\beta$ = 0,6 sebagai nilai bawaan.
+dengan kedalaman $h$, kecepatan geser $u_*$ dan $\beta$ = 1 sebagai nilai bawaan, untuk sungai yang berkelok jelas. Nilainya sekitar 0,15 pada saluran lurus dan 0,6 pada kelokan landai. Dispersi mengaburkan muka AAT di sepanjang sungai, dengan kekuatan penuh
+
+$$K = 0{,}011\,\frac{u^2 W^2}{h\,u_*}$$
+
+dengan kecepatan $u$ dan lebar $W$ (Fischer dkk., 1979). $K$ tumbuh dari nol di tambang sampai nilai ini di tempat AAT sudah tercampur merata melintang sungai. Pertumbuhan ini adalah penyederhanaan, dan rumusnya sendiri bisa meleset sekitar empat kali.
 
 pH tidak dirata-ratakan. Di setiap sel, simulator mencampur alkalinitas, karbon anorganik, besi, aluminium dan sulfat, lalu menyelesaikan kesetimbangan asam–basanya. Feri hidroksida (log K 4,891) dan aluminium hidroksida amorf (log K 10,8) dapat terbentuk. Fe²⁺ teroksidasi menurut hukum laju klasik:
 

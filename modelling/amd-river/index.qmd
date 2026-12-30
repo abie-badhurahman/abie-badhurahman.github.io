@@ -30,10 +30,10 @@ The only sound is a meow at the end.
 
 ## What you can explore
 
-- **Advection and diffusion:** switch each one on or off. In the default river, the flow carries AMD 1 km in about 30 minutes. Mixing alone would need about 250 days.
+- **Advection and diffusion:** choose both, advection only or diffusion only. In the default river, the flow carries AMD 1 km in about 30 minutes. Mixing alone would need about 150 days.
 - **Iron:** Fe²⁺ oxidises, forms orange floc and settles, but only if the river has enough alkalinity.
 - **Aluminium:** it needs no oxygen. White floc forms as soon as pH rises to about 5, and it uses up alkalinity.
-- **Manganese:** it mostly just dilutes. In the default river, 99% is still dissolved after 3 km, against 27% of the iron.
+- **Manganese:** it mostly just dilutes. In the default river, 99% is still dissolved after 3 km, against 25% of the iron.
 - **Eh–pH diagrams:** follow the water across the iron and manganese stability fields, with jarosite and schwertmannite switched on or off.
 - **Mixing ratio:** compare the starting river, the starting AMD and every mixture between them.
 
@@ -55,7 +55,11 @@ The river is 3 km long and 20 m wide. Depth and speed follow from the flow with 
 
 $$\varepsilon = \beta\, h\, u_*$$
 
-with depth $h$, shear velocity $u_*$ and $\beta$ = 0.6 by default.
+with depth $h$, shear velocity $u_*$ and $\beta$ = 1 by default, for a river with clear bends. It is about 0.15 in straight channels and 0.6 in gentle bends. Dispersion blurs the AMD front along the river, with full strength
+
+$$K = 0.011\,\frac{u^2 W^2}{h\,u_*}$$
+
+where $u$ is speed and $W$ is width (Fischer and others, 1979). $K$ grows from zero at the mine to this value where the AMD has mixed across the river. That build-up is a simplification, and the formula itself can be wrong by a factor of about four.
 
 pH is not averaged. In every cell the simulator mixes alkalinity, inorganic carbon, iron, aluminium and sulfate, then solves the acid–base balance. Ferric hydroxide (log K 4.891) and amorphous aluminium hydroxide (log K 10.8) may form. Fe²⁺ oxidises with the classic rate law:
 
