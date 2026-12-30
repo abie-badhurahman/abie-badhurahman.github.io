@@ -14,6 +14,15 @@ Mengapa sungai di hilir tambang batubara bisa menjadi jingga, sementara manganny
 
 **Gunakan untuk memahami dan mengajar, bukan untuk perizinan, kajian zona pencampuran atau keputusan pemenuhan baku mutu.** Sungai, tambang dan kualitas AAT di sini adalah contoh, bukan data lokasi nyata. Tampilan simulator berbahasa Inggris.
 
+## Tonton dalam 30 detik
+
+```{=html}
+<video src="../../../modelling/amd-river/video/amd-river-30s-id.mp4" poster="../../../modelling/amd-river/video/amd-river-30s-id-poster.jpg" controls playsinline preload="none" width="720" height="1280" style="display:block;width:100%;max-width:360px;height:auto;margin:0 auto;border-radius:6px"
+  aria-label="Video 30 detik: kucing Moojaboo mengalirkan air tambang ke sungai. Besi membuat sungai jingga lalu mengendap, mangan tetap terlarut, dan pH yang awalnya aman kemudian turun"><a href="../../../modelling/amd-river/video/amd-river-30s-id.mp4">Unduh videonya</a></video>
+```
+
+Satu-satunya suara adalah meong di bagian akhir.
+
 ## Yang bisa dijelajahi
 
 - **Adveksi dan difusi:** nyalakan atau matikan satu per satu. Pada sungai bawaan, aliran membawa AAT sejauh 1 km dalam sekitar 30 menit. Pencampuran saja perlu sekitar 250 hari.

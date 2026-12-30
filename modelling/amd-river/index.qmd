@@ -5,6 +5,7 @@ image: amd-river.jpg
 toc: true
 resources:
   - app/index.html
+  - video/
   - LICENSE.txt
   - THIRD-PARTY-NOTICES.txt
   - CITATION.cff
@@ -17,6 +18,15 @@ Why does a river below a coal mine turn orange, while its manganese travels on u
 [![](amd-river.jpg){fig-alt="3D river below a coal mine with a high wall, a low wall and an overburden dump. Orange water spreads from the mine side, beside graphs of iron, aluminium and manganese" width="100%"}](app/index.html){target="_blank"}
 
 **Use it to understand and teach, not for a permit, a mixing-zone study or a compliance decision.** The river, the mine and the AMD quality are examples, not data from a real site.
+
+## Watch it in 30 seconds
+
+```{=html}
+<video src="video/amd-river-30s-en.mp4" poster="video/amd-river-30s-en-poster.jpg" controls playsinline preload="none" width="720" height="1280" style="display:block;width:100%;max-width:360px;height:auto;margin:0 auto;border-radius:6px"
+  aria-label="A 30-second video: the cat Moojaboo lets mine water into a river. Iron turns the river orange and settles, manganese stays dissolved, and the pH that looked safe at first falls later"><a href="video/amd-river-30s-en.mp4">Download the video</a></video>
+```
+
+The only sound is a meow at the end.
 
 ## What you can explore
 
