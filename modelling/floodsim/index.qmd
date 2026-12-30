@@ -26,12 +26,12 @@ What happens to a flood when the forest goes? Paint the land cover on one fixed 
 
 ```{=html}
 <video src="video/floodsim-30s-en.mp4" poster="video/floodsim-30s-en-poster.jpg" controls playsinline preload="none" width="720" height="1280" style="display:block;width:100%;max-width:360px;height:auto;margin:0 auto;border-radius:6px"
-  aria-label="A 30-second video: the cat Moojaboo paints plantation, farms and a town on a forested catchment, and the same rain then gives a higher and earlier flood peak"><a href="video/floodsim-30s-en.mp4">Download the video</a></video>
+  aria-label="A 30-second video: the cat Moojaboo turns forest into a town, and 107 buildings flood. He draws two dams, and the same rain floods only 4. When the dams are already full, 91 buildings flood"><a href="video/floodsim-30s-en.mp4">Download the video</a></video>
 ```
 
 The only sound is a meow at the end.
 
-**Correction, 30 December 2026.** The video was recorded with the first version of the simulator, which made the water too deep. Its count of 138 buildings in water is therefore too high. The error is fixed in the simulator above; peak discharges changed very little.
+**Correction, 30 December 2026.** An earlier video on this page said 138 buildings were in water. That count was too high, because the first version of the simulator made the water too deep. This new video uses the corrected version and a different painted town, so the two counts cannot be compared directly.
 
 ## What you can explore
 

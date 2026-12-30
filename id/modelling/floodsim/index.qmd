@@ -20,12 +20,12 @@ Apa yang terjadi pada banjir saat hutan hilang? Ubah tutupan lahan pada satu cat
 
 ```{=html}
 <video src="../../../modelling/floodsim/video/floodsim-30s-id.mp4" poster="../../../modelling/floodsim/video/floodsim-30s-id-poster.jpg" controls playsinline preload="none" width="720" height="1280" style="display:block;width:100%;max-width:360px;height:auto;margin:0 auto;border-radius:6px"
-  aria-label="Video 30 detik: kucing Moojaboo mengubah catchment berhutan menjadi perkebunan, pertanian dan kota, lalu hujan yang sama menghasilkan puncak banjir yang lebih tinggi dan lebih cepat"><a href="../../../modelling/floodsim/video/floodsim-30s-id.mp4">Unduh videonya</a></video>
+  aria-label="Video 30 detik: kucing Moojaboo mengubah hutan menjadi kota, dan 107 bangunan terendam. Ia menggambar dua bendungan, dan hujan yang sama hanya merendam 4 bangunan. Saat waduknya sudah penuh, 91 bangunan terendam"><a href="../../../modelling/floodsim/video/floodsim-30s-id.mp4">Unduh videonya</a></video>
 ```
 
 Satu-satunya suara adalah meong di bagian akhir.
 
-**Koreksi, 30 Desember 2026.** Video ini direkam dengan versi pertama simulator, yang menghasilkan air terlalu dalam. Karena itu, angka 138 bangunan terendam di video terlalu tinggi. Kesalahan ini sudah diperbaiki di simulator di atas; debit puncaknya hanya berubah sedikit.
+**Koreksi, 30 Desember 2026.** Video sebelumnya di halaman ini menyebut 138 bangunan terendam. Angka itu terlalu tinggi, karena versi pertama simulator menghasilkan air terlalu dalam. Video baru ini memakai versi yang sudah diperbaiki dan bentuk kota yang berbeda, sehingga kedua angka itu tidak bisa dibandingkan langsung.
 
 ## Yang bisa dijelajahi
 
