@@ -1,6 +1,6 @@
 ---
 title: "FloodSim of Landcover Changes"
-description: "Paint forest, plantation, agriculture or settlement on a fixed 3D catchment and watch a 2D flood and its hydrographs respond."
+description: "Paint land cover and build dams and levees on a fixed 3D catchment, and watch a 2D flood and its hydrographs respond."
 image: floodsim.jpg
 toc: true
 aliases:
@@ -14,11 +14,11 @@ resources:
   - CITATION.cff
 ---
 
-What happens to a flood when the forest goes? Paint the land cover on one fixed catchment and the simulator recalculates the flood after every brush stroke. Settlements grow 3D houses, and flooded neighbourhoods call "Heeelp!".
+What happens to a flood when the forest goes? Paint the land cover on one fixed catchment and the simulator recalculates the flood after every brush stroke. You can also draw dams with reservoirs, and levees. Settlements grow 3D houses. Flooded neighbourhoods call for help, and those kept dry by your dam or levee say "Terima kasih" (thank you).
 
 [Open FloodSim](app/index.html){.btn .btn-primary target="_blank" role="button"}
 
-[![](floodsim.jpg){fig-alt="A 3D catchment with forest, plantation, fields and a town along the river, where flooded houses call Heeelp" width="100%"}](app/index.html){target="_blank"}
+[![](floodsim.jpg){fig-alt="A 3D catchment with two dams and their reservoirs above a town, with speech balloons over the houses" width="100%"}](app/index.html){target="_blank"}
 
 **The terrain is generated and nothing is calibrated.** Use it to explain mechanisms and compare scenarios, not for design or flood hazard mapping.
 
@@ -31,20 +31,25 @@ What happens to a flood when the forest goes? Paint the land cover on one fixed 
 
 The only sound is a meow at the end.
 
+**Correction, 30 December 2026.** The video was recorded with the first version of the simulator, which made the water too deep. Its count of 138 buildings in water is therefore too high. The error is fixed in the simulator above; peak discharges changed very little.
+
 ## What you can explore
 
 - **Land cover and the peak:** how forest, plantation, agriculture and settlement change the size and timing of the flood under the same storm.
 - **Where you paint:** the same change upstream or beside the river does not give the same flood.
 - **Any river point:** select the outlet, the town or a branch, or add your own point, and compare the hydrographs.
+- **Dams and reservoirs:** how an empty reservoir cuts the peak, and how little the same dam helps when it is already full.
+- **Levees:** where they protect houses, and where they trap rain behind them.
 - **The town:** how many buildings stand in more than 0.3 m of water.
 
 ## How to use it
 
 1. Choose a land cover and drag on the catchment. On a phone, one finger paints and two fingers turn and zoom.
 2. Press *Play*, or drag along the hydrograph to move through time.
-3. Choose hydrographs by name, or use *Add hydrograph point* and tap a river.
-4. Change the rain, the soil group and the wetness of the ground.
-5. Press *Keep current as reference* to compare your next change with the current cover. The dashed lines show the reference.
+3. Choose *Dam* and draw a line across a river, then set the height, bottom outlet, spillway and starting water level. Drawing over a dam moves it. Choose *Levee* and drag along the river bank.
+4. Choose hydrographs by name, or use *Add hydrograph point* and tap a river.
+5. Change the rain, the soil group and the wetness of the ground.
+6. Press *Same cover, no structures* to see what the dams and levees alone do, or *Keep current as reference* to compare your next change with the present state. The dashed lines show the reference.
 
 ## Method and limits
 
@@ -59,10 +64,13 @@ Rain falls evenly on 20 m cells over 4.8 km². The SCS curve number of each land
 
 The runoff then moves over the terrain with the 2D local inertial form of the shallow water equations, the method used in LISFLOOD-FP (Bates, Horritt and Fewtrell, 2010; de Almeida and others, 2012). A built-up cell keeps half its ground for water and lets 30% of its width pass. Discharge at a point is the net flow leaving all the land upstream of it.
 
+A dam closes the valley from side to side. Water passes through a bottom outlet (orifice flow, coefficient 0.62) and over a spillway 2 m below the crest (weir flow, coefficient 1.7). If the reservoir rises above the crest, water runs over the wall. A levee raises a strip of ground 20 m wide.
+
 In tests, the water balance closed to within 0.001%. For steady rain on a plain slope, depths matched the kinematic wave solution within 2%.
 
 - The ranking of land covers comes mostly from the curve numbers and roughness you choose. The model shows how the flood moves; it does not prove that one cover is worse than another.
 - Rough ground slows and deepens water, so forest can have more land under 0.3 m of water than settlement.
+- Dams and levees never fail, even when water runs over them. Gates are not operated during the storm, and there is no seepage or sediment in the reservoir.
 - There is no groundwater, baseflow, evaporation, storm drainage, erosion or debris.
 - Cells of 20 m cannot show drains or small channels, and flow is capped at critical speed.
 
