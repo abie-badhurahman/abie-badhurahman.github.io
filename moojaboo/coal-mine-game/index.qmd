@@ -20,11 +20,11 @@ You have a coal lease, $100 million and a forest. Choose the machines, do the jo
 
 **This is a teaching game, not a mine plan.** All costs, scores and design values are invented or simplified for play.
 
-## Watch it in 38 seconds
+## Watch it in 41 seconds
 
 ```{=html}
-<video src="video/coal-mine-game-38s.mp4" poster="video/coal-mine-game-38s-poster.jpg" controls playsinline preload="none" width="720" height="1280" style="display:block;width:100%;max-width:360px;height:auto;margin:0 auto;border-radius:6px"
-  aria-label="A 38-second video: the cat Moojaboo walks through a coal open pit, from the first ponds to blasting, digging, shipping and the pit lake"><a href="video/coal-mine-game-38s.mp4">Download the video</a></video>
+<video src="video/coal-mine-game-41s.mp4" poster="video/coal-mine-game-41s-poster.jpg" controls playsinline preload="none" width="720" height="1280" style="display:block;width:100%;max-width:360px;height:auto;margin:0 auto;border-radius:6px"
+  aria-label="A 41-second video: the cat Moojaboo walks through a coal open pit, from the first ponds to blasting, digging, shipping and the pit lake"><a href="video/coal-mine-game-41s.mp4">Download the video</a></video>
 ```
 
 ## Two ways in

@@ -14,11 +14,11 @@ Kamu punya konsesi batu bara, modal $100 juta, dan sebidang hutan. Pilih alatnya
 
 **Ini gim untuk belajar, bukan rencana tambang.** Semua biaya, skor dan angka desain dikarang atau disederhanakan untuk permainan. Tampilan gim berbahasa Inggris.
 
-## Tonton dalam 38 detik
+## Tonton dalam 41 detik
 
 ```{=html}
-<video src="../../../moojaboo/coal-mine-game/video/coal-mine-game-38s.mp4" poster="../../../moojaboo/coal-mine-game/video/coal-mine-game-38s-poster.jpg" controls playsinline preload="none" width="720" height="1280" style="display:block;width:100%;max-width:360px;height:auto;margin:0 auto;border-radius:6px"
-  aria-label="Video 38 detik: kucing Moojaboo menelusuri tambang terbuka batu bara, dari kolam pertama, peledakan, penggalian dan pengapalan sampai danau bekas tambang"><a href="../../../moojaboo/coal-mine-game/video/coal-mine-game-38s.mp4">Unduh videonya</a></video>
+<video src="../../../moojaboo/coal-mine-game/video/coal-mine-game-41s.mp4" poster="../../../moojaboo/coal-mine-game/video/coal-mine-game-41s-poster.jpg" controls playsinline preload="none" width="720" height="1280" style="display:block;width:100%;max-width:360px;height:auto;margin:0 auto;border-radius:6px"
+  aria-label="Video 41 detik: kucing Moojaboo menelusuri tambang terbuka batu bara, dari kolam pertama, peledakan, penggalian dan pengapalan sampai danau bekas tambang"><a href="../../../moojaboo/coal-mine-game/video/coal-mine-game-41s.mp4">Unduh videonya</a></video>
 ```
 
 ## Dua cara bermain
