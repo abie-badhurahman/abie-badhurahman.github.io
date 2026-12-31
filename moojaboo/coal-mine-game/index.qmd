@@ -1,0 +1,61 @@
+---
+title: "Let's mine the coal out of here!"
+description: "A 3D game with Moojaboo: run a coal open pit through 13 stages, from the first borehole to the pit lake, and live with your early mistakes."
+image: coal-mine-game.jpg
+toc: true
+title-block-banner: false
+resources:
+  - app/
+  - video/
+  - LICENSE.txt
+  - THIRD-PARTY-NOTICES.txt
+  - CITATION.cff
+---
+
+You have a coal lease, $100 million and a forest. Choose the machines, do the job, and see what your early decisions cost you later. Moojaboo watches every step, and he does not hide his opinion.
+
+[Play the game](app/index.html){.btn .btn-primary target="_blank" role="button"}
+
+[![](coal-mine-game.jpg){fig-alt="A 3D coal mine beside a river, with a pit, a waste dump, settling ponds, a coal plant and a village" width="100%"}](app/index.html){target="_blank"}
+
+**This is a teaching game, not a mine plan.** All costs, scores and design values are invented or simplified for play.
+
+## Watch it in 38 seconds
+
+```{=html}
+<video src="video/coal-mine-game-38s.mp4" poster="video/coal-mine-game-38s-poster.jpg" controls playsinline preload="none" width="720" height="1280" style="display:block;width:100%;max-width:360px;height:auto;margin:0 auto;border-radius:6px"
+  aria-label="A 38-second video: the cat Moojaboo walks through a coal open pit, from the first ponds to blasting, digging, shipping and the pit lake"><a href="video/coal-mine-game-38s.mp4">Download the video</a></video>
+```
+
+## Two ways in
+
+- **Try it yourself:** take one coal block through all 13 stages. It takes about 15 minutes, and the ground is different in every game.
+- **Follow the story:** walk through the same stages with nothing at risk.
+
+## The 13 stages
+
+1. **Before mining:** exploration drilling, then public consultation, land agreements and permits.
+2. **Getting ready:** settling ponds first, then roads and jetties, land clearing with a log yard, and topsoil under a cover crop.
+3. **Mining:** blasting, overburden, waste rock that can form acid, and coal.
+4. **Selling:** weighing, crushing, hazardous waste from the workshop, and barging.
+5. **Water and closure:** a storm over the pit, the compliance point, reclamation, and a pit lake that has to be safe for the village beside it.
+
+## What it tries to show
+
+- Early choices come back. A badly placed load of acid-forming rock makes the storm and the pit lake harder.
+- Water is judged at the discharge point, before the river dilutes it.
+- Communities come before the first tree falls, not after.
+- Mining proceeds along strike, with waste tipped back behind the face.
+
+## Good to know
+
+- **Rules are simplified.** Where the game mentions an Indonesian regulation, check the current text before you rely on it.
+- **The pit lake pH is a game rule.** A real lake needs a water balance, geochemical modelling and a check on whether it mixes.
+- **Your progress stays in your own browser.** Your answers and scores are not sent anywhere.
+- The game is in English. It needs an internet connection and a browser with WebGL.
+
+Found a mistake? Please [email me](mailto:abiebadhurahman@gmail.com).
+
+## Licence
+
+© 2026 Abie Badhurahman – CoRE MEMC. All rights reserved. See the [licence](LICENSE.txt), [third-party notices](THIRD-PARTY-NOTICES.txt) and [citation file](CITATION.cff).

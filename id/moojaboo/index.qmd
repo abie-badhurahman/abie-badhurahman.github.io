@@ -19,3 +19,9 @@ Penjelasan singkat mingguan tentang pertambangan dan lingkungan, bersama Moojabo
 [![](../../moojaboo/quiz/quiz.jpg){fig-alt="Moojaboo dengan api menyembur dari matanya di atas sebuah soal kuis" width="100%" style="max-width:720px"}](quiz/index.qmd)
 
 Lima babak, 25 soal, berpacu dengan waktu. [Baca selengkapnya dan main](quiz/index.qmd).
+
+## [Let's mine the coal out of here!](coal-mine-game/index.qmd)
+
+[![](../../moojaboo/coal-mine-game/coal-mine-game.jpg){fig-alt="Tambang batu bara 3D di tepi sungai, dengan pit, kolam, pabrik pengolahan dan desa" width="100%" style="max-width:720px"}](coal-mine-game/index.qmd)
+
+Kelola tambang terbuka batu bara 3D lewat 13 tahap, dari lubang bor pertama sampai danau bekas tambang. [Baca selengkapnya dan main](coal-mine-game/index.qmd).

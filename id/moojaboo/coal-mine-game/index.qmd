@@ -1,0 +1,55 @@
+---
+title: "Let's mine the coal out of here!"
+description: "Gim 3D bersama Moojaboo: kelola tambang terbuka batu bara lewat 13 tahap, dari lubang bor pertama sampai danau bekas tambang, dan tanggung sendiri akibat keputusan awalmu."
+image: ../../../moojaboo/coal-mine-game/coal-mine-game.jpg
+toc: true
+lang: id
+---
+
+Kamu punya konsesi batu bara, modal $100 juta, dan sebidang hutan. Pilih alatnya, kerjakan tambangnya, lalu lihat berapa harga keputusan awalmu di kemudian hari. Moojaboo mengawasi setiap langkah, dan ia tidak menyembunyikan pendapatnya.
+
+[Main gimnya](/moojaboo/coal-mine-game/app/index.html){.btn .btn-primary target="_blank" role="button"}
+
+[![](../../../moojaboo/coal-mine-game/coal-mine-game.jpg){fig-alt="Tambang batu bara 3D di tepi sungai, dengan pit, timbunan, kolam pengendap, pabrik pengolahan dan desa" width="100%"}](/moojaboo/coal-mine-game/app/index.html){target="_blank"}
+
+**Ini gim untuk belajar, bukan rencana tambang.** Semua biaya, skor dan angka desain dikarang atau disederhanakan untuk permainan. Tampilan gim berbahasa Inggris.
+
+## Tonton dalam 38 detik
+
+```{=html}
+<video src="../../../moojaboo/coal-mine-game/video/coal-mine-game-38s.mp4" poster="../../../moojaboo/coal-mine-game/video/coal-mine-game-38s-poster.jpg" controls playsinline preload="none" width="720" height="1280" style="display:block;width:100%;max-width:360px;height:auto;margin:0 auto;border-radius:6px"
+  aria-label="Video 38 detik: kucing Moojaboo menelusuri tambang terbuka batu bara, dari kolam pertama, peledakan, penggalian dan pengapalan sampai danau bekas tambang"><a href="../../../moojaboo/coal-mine-game/video/coal-mine-game-38s.mp4">Unduh videonya</a></video>
+```
+
+## Dua cara bermain
+
+- **Try it yourself (coba sendiri):** bawa satu blok batu bara melewati 13 tahap. Lamanya sekitar 15 menit, dan kondisi tanahnya berbeda di setiap permainan.
+- **Follow the story (ikuti ceritanya):** telusuri tahap yang sama tanpa risiko apa pun.
+
+## Ke-13 tahapnya
+
+1. **Sebelum menambang:** pengeboran eksplorasi, lalu konsultasi publik, kesepakatan lahan dan perizinan.
+2. **Persiapan:** kolam pengendap lebih dulu, baru jalan dan dermaga, pembukaan lahan dengan tempat penimbunan kayu, dan tanah pucuk yang ditanami *cover crop*.
+3. **Penambangan:** peledakan, pengupasan *overburden*, batuan yang berpotensi membentuk asam, dan batu bara.
+4. **Penjualan:** penimbangan, peremukan, limbah B3 dari bengkel, dan pengangkutan dengan tongkang.
+5. **Air dan pascatambang:** hujan badai di atas pit, titik penaatan, reklamasi, dan danau bekas tambang yang harus aman bagi desa di dekatnya.
+
+## Yang ingin ditunjukkan
+
+- Keputusan awal akan kembali. Batuan pembentuk asam yang salah tempat menyulitkan penanganan air saat badai dan danau bekas tambang di akhir.
+- Air dinilai di titik penaatan, sebelum diencerkan oleh sungai.
+- Urusan dengan masyarakat dimulai sebelum pohon pertama ditebang, bukan sesudahnya.
+- Penambangan maju searah *strike*, dan batuan penutup ditimbun kembali di belakang muka tambang.
+
+## Catatan
+
+- **Aturannya disederhanakan.** Jika gim ini menyebut peraturan Indonesia, periksa dulu naskah yang berlaku sebelum dijadikan acuan.
+- **pH danau di gim ini hanyalah aturan main.** Danau yang sebenarnya memerlukan neraca air, pemodelan geokimia, dan pemeriksaan apakah airnya tercampur atau berlapis.
+- **Kemajuan permainanmu tersimpan di perambanmu sendiri.** Jawaban dan skormu tidak dikirim ke mana pun.
+- Gim ini memerlukan koneksi internet dan peramban yang mendukung WebGL.
+
+Menemukan kesalahan? Silakan [kirim surel](mailto:abiebadhurahman@gmail.com).
+
+## Lisensi
+
+© 2026 Abie Badhurahman – CoRE MEMC. Hak cipta dilindungi. Lihat [lisensi](/moojaboo/coal-mine-game/LICENSE.txt), [komponen pihak ketiga](/moojaboo/coal-mine-game/THIRD-PARTY-NOTICES.txt) dan [berkas sitasi](/moojaboo/coal-mine-game/CITATION.cff) (dalam bahasa Inggris).
