@@ -23,6 +23,7 @@ Seberapa kenal kamu dengan dunia tambang? Moojaboo bertanya, waktu berjalan, lal
 ## Cara mainnya
 
 - Setiap babak berisi lima soal dengan empat pilihan. Jawaban benar bernilai satu poin.
+- Moojaboo mengomentari skor tiap babak, lalu memberi penilaian akhir setelah kelima babak dimainkan.
 - Kebanyakan soal memberi waktu 7 detik. Soal panjang 15 detik dan soal hitungan 20 detik. Hitung mundurnya berhenti begitu kamu menjawab, dan bisa dimatikan di layar awal.
 - Setelah menjawab, kamu mendapat penjelasan singkat, gambar atau simulasi kecil, dan sumbernya.
 - Skor terbaik tersimpan di perambanmu sendiri. Jawaban dan skormu tidak dikirim ke mana pun.

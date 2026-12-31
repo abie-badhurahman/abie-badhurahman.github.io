@@ -29,6 +29,7 @@ How well do you know the mining world? Moojaboo asks, the clock runs, and he let
 ## How it works
 
 - Each round has five questions with four choices. A right answer is worth one point.
+- Moojaboo comments on every round score, and gives his overall verdict once you have played all five.
 - Most questions give you 7 seconds. Long ones give you 15, and calculations 20. The clock stops once you answer, and you can switch it off on the start screen.
 - After each answer you get a short explanation, a picture or a small interactive, and the source.
 - Your best scores stay in your own browser. Your answers and scores are not sent anywhere.

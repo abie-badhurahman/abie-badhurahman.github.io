@@ -48,6 +48,7 @@ header h1{flex:1;font:400 21px/1.1 Anton,sans-serif;letter-spacing:1.5px;color:#
 #clock circle{fill:rgba(15,18,21,.85);stroke:#4A4F55;stroke-width:6}#arc{fill:none!important;stroke:#7FC29B!important;stroke-dasharray:100 100}
 #sec{position:absolute;inset:0;display:grid;place-items:center;font:700 clamp(23px,6.4cqw,38px)/1 "Space Grotesk",sans-serif}
 #clock.hurry #arc{stroke:#FF5A3C!important}#clock.hurry #sec{color:#FF8A70;animation:pop .35s}
+.soft #say{font:600 clamp(14px,3.8cqw,23px)/1.25 Inter,sans-serif}
 @keyframes pop{0%{transform:scale(.3)}65%{transform:scale(1.1)}}
 @media(min-width:641px){#stage{margin:0;border-radius:20px;position:relative}}
 @media(max-height:620px){#stage{position:relative}}
@@ -89,7 +90,7 @@ header h1{flex:1;font:400 21px/1.1 Anton,sans-serif;letter-spacing:1.5px;color:#
 #ph{direction:rtl}.fig .vol{font:700 21px/1.25 "Space Grotesk",sans-serif;color:var(--hot)}
 .pools{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:3px}.pools i{aspect-ratio:2;background:#4FA3C7;border-radius:2px}
 .duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.duo div{padding:12px;border-radius:12px;background:#2A2E32}.duo span{display:block;font-size:14px;color:var(--soft)}.duo b{font:700 22px/1.25 "Space Grotesk",sans-serif;color:var(--hot)}
-.late{font:700 21px/1.2 "Space Grotesk",sans-serif;color:#FF8A70}.rounds{display:grid;gap:9px}.rounds .go{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 18px;text-align:left}.rounds small{font:600 15px Inter,sans-serif;padding:3px 9px;border-radius:8px;background:#14100B;color:#F6E9CC}
+.tally{padding:10px 14px;border-radius:12px;background:var(--card);font-weight:600}.late{font:700 21px/1.2 "Space Grotesk",sans-serif;color:#FF8A70}.rounds{display:grid;gap:9px}.rounds .go{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 18px;text-align:left}.rounds small{font:600 15px Inter,sans-serif;padding:3px 9px;border-radius:8px;background:#14100B;color:#F6E9CC}
 .bars{display:grid;gap:11px}.bars p{display:flex;justify-content:space-between;color:var(--ink)!important;font-size:15px!important}.bars i{display:block;height:20px;border-radius:5px;background:#2A2E32}.bars i b{display:block;height:100%;border-radius:5px}
 .mohs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.mohs div{padding:6px 1px;border-radius:9px;background:#2A2E32;text-align:center;font-size:13px;letter-spacing:-.3px}.mohs b{display:block;font-size:16px}.mohs .on{background:#F6E9CC;color:#14100B}
 .mix{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}.mix i{aspect-ratio:1;border-radius:4px;background:#8A9299}.mix .on{background:#E9B531}
@@ -279,7 +280,7 @@ const burn=on=>{burning=on;age=0;cv.width=W;cv.height=H;
  if(!raf)raf=requestAnimationFrame(loop)};
 calm.addEventListener('change',()=>burn(burning));
 
-const mood=(m,t)=>{stage.className='';void stage.offsetWidth;stage.className=m;say.textContent=t;burn(m==='no')};
+const mood=(m,t)=>{stage.className='';void stage.offsetWidth;stage.className=m;say.textContent=t;burn(m.startsWith('no'))};
 // Countdown in seconds: 7 for quick questions, 15 for long ones, 20 for calculations. Time only runs while the page is visible.
 const SEC=[[7,7,7,7,7],[7,15,20,15,15],[7,7,15,7,15],[7,7,7,15,7],[15,15,15,20,20]];let LIMIT=7,left=0,tick=0,prev=0,timed=true;try{timed=localStorage.getItem('moojaboo-quiz-timer')!=='off'}catch{}
 const face7=()=>{const n=Math.ceil(left),c=$('clock');$('arc').style.strokeDasharray=`${Math.max(0,left/LIMIT*100)} 100`;if($('sec').textContent!==String(n)){$('sec').textContent=n;c.className='';if(n<=3){void c.offsetWidth;c.className='hurry'}}};
@@ -290,12 +291,25 @@ const arm=()=>{clearInterval(tick);const on=timed&&s.at>=0&&s.at<5&&s.ans[s.at]=
 const score=()=>s.ans.filter((a,i)=>a===Q[i].a).length;
 const draw=()=>{const u=UI[s.lang],L=s.lang;document.documentElement.lang=L;$('lang').textContent=L==='id'?'EN':'ID';$('lang').setAttribute('aria-label',L==='id'?'Switch to English':'Ganti ke bahasa Indonesia');
  $('bar').innerHTML=Q.map((q,i)=>`<i class="${s.ans[i]!=null?(s.ans[i]===q.a?'r':'w'):i===s.at?'now':''}"></i>`).join('');
- if(s.at<0){play.innerHTML=`<h2 tabindex="-1">${u.title}</h2><p>${u.intro}</p><div class="rounds">${RS.map((_,i)=>`<button class="go" data-r="${i}" type="button"><span>${RT(L,i)}</span>${best[i]!=null?`<small>${best[i]}/5</small>`:''}</button>`).join('')}</div><button class="go alt" id="timer" type="button" aria-pressed="${timed}">${timed?u.on:u.off}</button>`;return}
- if(s.at>4){play.innerHTML=`<p class="big">${score()}<small> / 5</small></p><p>${RT(L,s.r)}</p><h2 tabindex="-1">${u.score[score()]}</h2><div class="list">${Q.map((q,i)=>`<p><span>${i+1}. ${q[L].o[q.a]}</span><span style="color:${s.ans[i]===q.a?'#7FC29B':'#F08A78'}">${s.ans[i]===q.a?'Yes':'Nooo'}</span></p>`).join('')}</div><button class="go" data-r="${(s.r+1)%5}" type="button">${RT(L,(s.r+1)%5)}</button><button class="go alt" data-r="${s.r}" type="button">${u.again}</button><button class="go alt" id="home" type="button">${u.home}</button>`;return}
+ if(s.at<0){play.innerHTML=`<h2 tabindex="-1">${u.title}</h2><p>${u.intro}</p>${tally()}<div class="rounds">${RS.map((_,i)=>`<button class="go" data-r="${i}" type="button"><span>${RT(L,i)}</span>${best[i]!=null?`<small>${best[i]}/5</small>`:''}</button>`).join('')}</div><button class="go alt" id="timer" type="button" aria-pressed="${timed}">${timed?u.on:u.off}</button>`;return}
+ if(s.at>4){play.innerHTML=`<p class="big">${score()}<small> / 5</small></p><p>${RT(L,s.r)}</p><h2 tabindex="-1">${u.score[score()]}</h2>${tally()}<div class="list">${Q.map((q,i)=>`<p><span>${i+1}. ${q[L].o[q.a]}</span><span style="color:${s.ans[i]===q.a?'#7FC29B':'#F08A78'}">${s.ans[i]===q.a?'Yes':'Nooo'}</span></p>`).join('')}</div><button class="go" data-r="${(s.r+1)%5}" type="button">${RT(L,(s.r+1)%5)}</button><button class="go alt" data-r="${s.r}" type="button">${u.again}</button><button class="go alt" id="home" type="button">${u.home}</button>`;return}
  const q=Q[s.at],t=q[L],a=s.ans[s.at],done=a!=null;
  play.innerHTML=`<h2 tabindex="-1">${t.q}</h2><div id="opts">${t.o.map((o,i)=>done&&i!==a&&i!==q.a?'':`<button type="button" data-i="${i}" ${done?'disabled':''} class="${done?(i===q.a?'good':'bad'):''}"><b>${'ABCD'[i]}</b><span>${o}</span>${done?`<em>${i===q.a?u.ok:u.you}</em>`:''}</button>`).join('')}</div>`+
  (done?`${a<0?`<p class="late">${u.late}</p>`:''}<p>${t.e}</p><div class="fig">${fig(L,t)}${s.r||s.at?`<p>${t.c}</p>`:''}</div>${extra(L)}<p class="src">${u.src}: ${q.src.replace(/&/g,'&amp;')}</p><button class="go" id="go" type="button">${s.at<4?u.next:u.end}</button>`:'');if(done&&!s.r&&s.at===0)setGas('ok');slide()};
-const face=()=>{const u=UI[s.lang];if(s.at<0)mood('',u.hello);else if(s.at>4)mood('',u.bye);else if(s.ans[s.at]==null)mood('',Q[s.at][s.lang].h);else s.ans[s.at]===Q[s.at].a?mood('yes',YES):mood('no',NO)};
+// Moojaboo's verdicts. Round: index = points 0-5. Overall: first row whose minimum the total reaches (needs all 5 rounds).
+const VERDICT={id:{round:['Nol?! Nooo!','Satu benar. Itu tebakan, ya?','Hmm. Saya pernah lihat yang lebih baik.','Lumayan. Saya angkat satu alis.','Hampir sempurna! Saya hampir bangga.','Sempurna! Kamu mengintip catatan saya?'],
+ all:[[25,'25 dari 25! Sekarang kamu bos tambangnya.'],[20,'Hebat! Kamu boleh jadi asisten saya.'],[15,'Bagus! Kamu masuk kru saya.'],[10,'Separuh benar. Separuhnya tidur siang?'],[5,'Kamu masih di pos satpam.'],[0,'Nooo! Ulangi semua dari awal!']],
+ left:(n)=>`${5-n} babak selesai. Tinggal ${n} lagi!`,total:(t,n)=>`Total skor terbaik: ${t} dari 25 (${n} dari 5 babak)`},
+en:{round:['Zero?! Nooo!','One right. That was a guess, wasn’t it?','Hmm. I have seen better.','Not bad. I raised one eyebrow.','Almost perfect! I am almost proud.','Perfect! Did you peek at my notes?'],
+ all:[[25,'25 out of 25! You run this mine now.'],[20,'Great! You can be my assistant.'],[15,'Good! You are on my crew.'],[10,'Half right. Was the other half a nap?'],[5,'You are still at the front gate.'],[0,'Nooo! Start again from the top!']],
+ left:(n)=>`${5-n} round${n===4?'':'s'} done. Only ${n} to go!`,total:(t,n)=>`Best total: ${t} of 25 (${n} of 5 rounds)`}};
+const played=()=>RS.filter((_,i)=>best[i]!=null).length,total=()=>RS.reduce((n,_,i)=>n+(best[i]||0),0);
+const verdict=()=>{const v=VERDICT[s.lang],n=played(),t=total(),k=score();
+ if(n===5)return mood(t<5?'no soft':t>=20?'yes soft':'',v.all.find(r=>t>=r[0])[1]);
+ if(s.at>4)return mood(k===0?'no soft':k>=4?'yes soft':'',v.round[k]);
+ mood('',n?v.left(5-n):UI[s.lang].hello)};
+const tally=()=>played()?`<p class="tally">${VERDICT[s.lang].total(total(),played())}</p>`:'';
+const face=()=>{const u=UI[s.lang];if(s.at<0||s.at>4)verdict();else if(s.ans[s.at]==null)mood('',Q[s.at][s.lang].h);else s.ans[s.at]===Q[s.at].a?mood('yes',YES):mood('no',NO)};
 const show=top=>{draw();face();arm();if(top){scrollTo(0,0);play.querySelector('h2').focus({preventScroll:true})}};
 play.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.gas){setGas(b.dataset.gas);return}
