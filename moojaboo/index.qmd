@@ -25,3 +25,9 @@ Short weekly explainers on mining and the environment, with Moojaboo. New posts 
 [![](quiz/quiz.jpg){fig-alt="Moojaboo with fire shooting from his eyes above a quiz question" width="100%" style="max-width:720px"}](quiz/index.qmd)
 
 Five rounds, 25 questions, against the clock. [Read more and play](quiz/index.qmd).
+
+## [Let's mine the coal out of here!](coal-mine-game/index.qmd)
+
+[![](coal-mine-game/coal-mine-game.jpg){fig-alt="A 3D coal mine beside a river, with a pit, ponds, a coal plant and a village" width="100%" style="max-width:720px"}](coal-mine-game/index.qmd)
+
+Run a 3D coal open pit through 13 stages, from the first borehole to the pit lake. [Read more and play](coal-mine-game/index.qmd).

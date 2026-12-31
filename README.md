@@ -38,6 +38,7 @@ A custom domain (e.g. abiebadhurahman.com) is optional, ~USD 10–15/year.
 | Pyrite oxidation rate laws | The app is one file, `modelling/pyrite-oxidation/app/index.html` (English only). Pages are in `modelling/pyrite-oxidation/` and `id/modelling/pyrite-oxidation/`. If you change default parameters, check both pages and the video. |
 | Moojaboo's Water Treatment Sim in Beaker Lite 2 | `modelling/beaker-lite/app/`: `index.html` is the page and `chem.js` the chemistry (English only). Pages are in `modelling/beaker-lite/` and `id/modelling/beaker-lite/`. If you change default waters or doses, check both pages and the video. |
 | Diffusion and advection in 3D | The app is one file, `modelling/diffusion-advection/app/index.html` (English only). Pages and videos for both languages are in `modelling/diffusion-advection/` and `id/modelling/diffusion-advection/`. If you change the classroom demo values, check both pages and the videos. |
+| Let's mine the coal out of here! | The app is `moojaboo/coal-mine-game/app/index.html` plus two Moojaboo photos (English only). Pages are in `moojaboo/coal-mine-game/` and `id/moojaboo/coal-mine-game/`. If you change the stages or the site layout, check both pages and the video. |
 | Add publication | Edit `publications.qmd` |
 | CV | Login page `cv/` — the PDF is published only encrypted (`cv/cv.enc`, AES-256-GCM, key = PBKDF2-SHA256 of `username:password`, 600k iterations). Ask Claude to re-encrypt when the CV or password changes. |
 | Photo | Put `profile.jpg` in `files/`, uncomment `image:` in `index.qmd` |
